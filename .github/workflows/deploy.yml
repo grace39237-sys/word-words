@@ -1,0 +1,30 @@
+# Deploy the learning site (word.totalh.net) to InfinityFree on every push to main.
+# Secrets FTP_SERVER / FTP_USERNAME / FTP_PASSWORD must be set in the repo's
+# GitHub Settings -> Secrets and variables -> Actions before the first deploy.
+# The deploy never deletes server files, so audio/ and mango_key.php on the
+# server (which are not in this repo) are left untouched.
+name: Deploy to InfinityFree
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: htdocs/
+          local-dir: ./
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.github/**
