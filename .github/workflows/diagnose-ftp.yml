@@ -2,7 +2,7 @@ name: Diagnose FTP layout (read-only)
 
 # One-time diagnostic: list the FTP directory tree to find where the live
 # site actually serves from. Read-only (LIST only, no uploads/deletes).
-# Delete this file (and the branch) after the diagnosis.
+# Delete this file, diagnose_ftp.py, and the diagnose-ftp branch after use.
 on:
   workflow_dispatch:
 
@@ -10,48 +10,10 @@ jobs:
   list:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: List FTP directories (read-only)
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          python3 - <<'PY'
-          import ftplib, os
-          host = os.environ['FTP_SERVER']
-          user = os.environ['FTP_USERNAME']
-          pw = os.environ['FTP_PASSWORD']
-          ftp = ftplib.FTP(host, user, pw, timeout=30)
-          print('WELCOME:', ftp.getwelcome())
-          print('PWD after login:', ftp.pwd())
-          paths = [
-              '/',
- '/htdocs',
-              '/htdocs/bible',
-              '/htdocs/data',
-              '/htdocs/word.totalh.net',
-              '/htdocs/word.totalh.net/htdocs',
-              '/htdocs/word.totalh.net/htdocs/bible',
-              '/htdocs/word.totalh.net/htdocs/data',
-              '/htdocs/htdocs',
-              '/htdocs/htdocs/word.totalh.net/htdocs/bible',
-              '/htdocs/totalh.net',
-              '/htdocs/totalh.net/htdocs',
-              '/htdocs/totalh.net/htdocs/bible',
-              '/htdocs/totalh.net/htdocs/data',
-          ]
-          for p in paths:
-              print('\n=== ' + p + ' ===')
-              try:
-                  items = []
-                  ftp.cwd(p)
-                  ftp.retrlines('LIST', items.append)
-                  for it in items:
-                      print(it)
-                  if not items:
-                      print('(empty)')
-              except Exception as e:
-                  print('ERROR:', e)
-          ftp.quit()
-          print('\nDONE')
-          PY
+        run: python3 diagnose_ftp.py
