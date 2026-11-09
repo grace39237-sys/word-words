@@ -1,0 +1,539 @@
+'use strict';
+/* quiz.js: quiz engine (buildQuiz, startQuiz, renderQuestion, all quiz types) + matching game */
+
+/* ---------- quiz ---------- */
+function pickOthers(arr, gi, n) {
+  var pool = arr.filter(function (x) { return x.gi !== gi; });
+  shuffleArr(pool);
+  return pool.slice(0, n);
+}
+function blankWord(ex, word) {
+  var esc = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return ex.replace(new RegExp('(^|[^a-zA-Z])(' + esc + '(?:s|es)?)(?![a-zA-Z])', 'gi'), '$1______');
+}
+function buildQuiz(pack, qtype) {
+  var ws = [];
+  for (var i = pack.from; i < pack.to; i++) ws.push({ gi: i, w: W()[i].w, img: W()[i].img, def: W()[i].def, ex: W()[i].ex });
+  var withImg = ws.filter(function (x) { return x.img; });
+  var withDef = ws.filter(function (x) { return x.def; });
+  var withEx = ws.filter(function (x) { return x.ex; });
+  var withListen = ws.filter(function (x) { return x.ex && x.ex.split(' ').length <= 12; });
+  var online = canShowImg();
+  var cand = shuffleArr(ws.slice());
+  var qs = [];
+  for (var k = 0; k < cand.length && qs.length < 10; k++) {
+    var c = cand[k];
+    var types = [];
+    if (qtype === 'picture') {
+      if (online && c.img && withImg.length >= 4) { types.push('w2i'); types.push('i2w'); }
+    } else if (qtype === 'define') {
+      if (c.def && withDef.length >= 4) types.push('d2w');
+    } else if (qtype === 'sentence') {
+      if (c.ex && withEx.length >= 4) types.push('e2w');
+    } else if (qtype === 'listen') {
+      if (c.ex && c.ex.split(' ').length <= 12 && withListen.length >= 4) types.push('listen');
+    } else if (qtype === 'spell') {
+      if (online && c.img && withImg.length >= 4) types.push('spell');
+    } else if (qtype === 'mix') {
+      if (online && c.img && withImg.length >= 4) { types.push('w2i'); types.push('i2w'); }
+      if (c.def && withDef.length >= 4) types.push('d2w');
+      if (c.ex && withEx.length >= 4) types.push('e2w');
+      if (c.ex && c.ex.split(' ').length <= 12) types.push('listen');
+    }
+    if (!types.length) continue;
+    var t = types[Math.floor(Math.random() * types.length)];
+    var q = { type: t, gi: c.gi, word: c.w };
+    if (t === 'w2i') {
+      q.opts = shuffleArr(pickOthers(withImg, c.gi, 3).concat([c]));
+      q.answer = c.gi;
+    } else if (t === 'i2w' || t === 'd2w') {
+      q.opts = shuffleArr(pickOthers(ws, c.gi, 3).concat([c]));
+      q.answer = c.w;
+      if (t === 'i2w') q.promptImg = c.img;
+      q.promptDef = c.def;
+    } else if (t === 'e2w') {
+      q.opts = shuffleArr(pickOthers(ws, c.gi, 3).concat([c]));
+      q.answer = c.w;
+      q.promptEx = blankWord(c.ex, c.w);
+      q.ae = c.ae;
+    } else if (t === 'listen') {
+      var lwords = c.ex.split(' ');
+      q.tiles = shuffleArr(lwords.map(function (w, i) { return { w: w, i: i }; }));
+      q.answer = lwords.map(function (_, i) { return i; });
+      q.word = c.w;
+    } else if (t === 'spell') {
+      q.promptImg = c.img;
+      q.promptDef = c.def;
+    }
+    qs.push(q);
+  }
+  return qs;
+}
+function startQuiz(qtype) {
+  try { stopAuto(); } catch (e) {}
+  lastQType = qtype || lastQType;
+  var qs = buildQuiz(curPack, lastQType);
+  if (!qs.length) {
+    var msg = 'Not enough content for this quiz.';
+    if (lastQType === 'picture' || lastQType === 'spell') {
+      msg = 'This quiz needs pictures. Connect to the internet and try again.';
+    } else if (lastQType === 'listen') {
+      msg = 'This quiz needs sentence audio. Not enough audio yet for this level.';
+    }
+    toast(msg);
+    return;
+  }
+  quiz = { qs: qs, qi: 0, score: 0, answered: false, triedWrong: false, autoAdvance: (lastQType !== 'spell') };
+  show('quiz');
+  renderQuestion();
+}
+function renderQuestion() {
+  try {
+  vocabCrumbs('❓ Quiz');
+  var q = quiz.qs[quiz.qi];
+  quiz.answered = false;
+  quiz.triedWrong = false;
+  $('quizCount').textContent = 'Question ' + (quiz.qi + 1) + ' of ' + quiz.qs.length;
+  $('quizScore').textContent = 'Score: ' + quiz.score;
+  $('quizFeedback').textContent = '';
+  $('quizFeedback').className = 'feedback';
+  $('quizNext').hidden = true;
+
+  var prompt = $('quizPrompt');
+  prompt.innerHTML = '';
+  var opts = $('quizOpts');
+  opts.innerHTML = '';
+  var spell = $('quizSpell');
+  spell.hidden = true;
+
+  if (q.type === 'w2i') {
+    prompt.textContent = q.word;
+    q.opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.className = 'opt';
+      b.setAttribute('data-gi', o.gi);
+      var im = document.createElement('img');
+      im.src = o.img;
+      im.alt = 'picture option';
+      b.appendChild(im);
+      b.addEventListener('click', function () { answerMCQ(String(o.gi) === String(q.answer), b); });
+      opts.appendChild(b);
+    });
+  } else if (q.type === 'i2w') {
+    var im = document.createElement('img');
+    im.src = q.promptImg;
+    im.alt = 'What is this?';
+    prompt.appendChild(im);
+    if (q.promptDef) {
+      im.className = 'hintable';
+      im.title = 'Tap for a hint';
+      var hint = document.createElement('div');
+      hint.className = 'hintbox';
+      hint.hidden = true;
+      hint.textContent = '💡 ' + q.promptDef;
+      prompt.appendChild(hint);
+      im.addEventListener('click', function () { hint.hidden = !hint.hidden; });
+    }
+    q.opts.forEach(function (o) { makeWordOpt(o, q, opts); });
+  } else if (q.type === 'd2w' || q.type === 'e2w') {
+    if (q.type === 'd2w') {
+      prompt.textContent = q.promptDef;
+    } else {
+      var exP = document.createElement('p');
+      exP.className = 'exsentence';
+      exP.textContent = q.promptEx;
+      prompt.appendChild(exP);
+      var exHint = document.createElement('p');
+      exHint.className = 'exhint';
+      exHint.textContent = 'Which word fits in the blank?';
+      prompt.appendChild(exHint);
+    }
+    q.opts.forEach(function (o) { makeWordOpt(o, q, opts); });
+  } else if (q.type === 'listen') {
+    var lh = document.createElement('p');
+    lh.className = 'exhint';
+    lh.textContent = 'Listen and tap the words in order';
+    prompt.appendChild(lh);
+    var lrow = document.createElement('div');
+    lrow.className = 'listenplay';
+    var lb1 = document.createElement('button');
+    lb1.className = 'bigbtn blue listenbtn';
+    lb1.textContent = '🔊 Play';
+    lb1.addEventListener('click', function () { playAudio(exampleAudioPath(q.word), 1); });
+    var lb2 = document.createElement('button');
+    lb2.className = 'bigbtn gray listenbtn';
+    lb2.textContent = '🐢 Slow';
+    lb2.addEventListener('click', function () { playAudio(exampleAudioPath(q.word), 0.65); });
+    lrow.appendChild(lb1); lrow.appendChild(lb2);
+    prompt.appendChild(lrow);
+    var lans = document.createElement('div');
+    lans.className = 'listenans';
+    var lbank = document.createElement('div');
+    lbank.className = 'listenbank';
+    q.tiles.forEach(function (t) {
+      var tile = document.createElement('button');
+      tile.className = 'listentile';
+      tile.textContent = t.w;
+      tile.setAttribute('data-i', t.i);
+      tile.addEventListener('click', function () { listenTap(tile, lans, lbank); });
+      lbank.appendChild(tile);
+    });
+    var lchk = document.createElement('button');
+    lchk.className = 'bigbtn green listenchk';
+    lchk.textContent = 'Check ✓';
+    lchk.addEventListener('click', function () { answerListen(q, lans); });
+    var lwrap = document.createElement('div');
+    lwrap.className = 'listenwrap';
+    lwrap.appendChild(lans); lwrap.appendChild(lbank); lwrap.appendChild(lchk);
+    var lrow2 = document.createElement('div');
+    lrow2.className = 'listenplay';
+    var lhint = document.createElement('button');
+    lhint.className = 'bigbtn orange listenbtn';
+    lhint.textContent = '💡 Hint';
+    lhint.addEventListener('click', function () { listenHint(q, lans, lbank); });
+    var lskip = document.createElement('button');
+    lskip.className = 'bigbtn gray listenbtn';
+    lskip.textContent = '⏭ Skip';
+    lskip.addEventListener('click', function () { nextQuestion(); });
+    lrow2.appendChild(lhint); lrow2.appendChild(lskip);
+    lwrap.appendChild(lrow2);
+    opts.appendChild(lwrap);
+    setTimeout(function () { if (!quiz.answered) playAudio(q.ae, 1); }, 400);
+  } else if (q.type === 'spell') {
+    var im2 = document.createElement('img');
+    im2.src = q.promptImg;
+    im2.alt = 'Type the word';
+    prompt.appendChild(im2);
+    if (q.promptDef) {
+      im2.className = 'hintable';
+      im2.title = 'Tap for a hint';
+      var hint2 = document.createElement('div');
+      hint2.className = 'hintbox';
+      hint2.hidden = true;
+      hint2.textContent = '💡 ' + q.promptDef;
+      prompt.appendChild(hint2);
+      im2.addEventListener('click', function () { hint2.hidden = !hint2.hidden; });
+    }
+    spell.hidden = false;
+    $('spellInput').value = '';
+    $('spellInput').disabled = false;
+    setTimeout(function () { $('spellInput').focus(); }, 100);
+  }
+  } catch (err) {
+    var qp = $('quizPrompt');
+    if (qp) qp.innerHTML = '<p style="color:red">Quiz Error: ' + esc(String(err && err.message || err)) + '</p>';
+  }
+}
+function makeWordOpt(o, q, opts) {
+  var b = document.createElement('button');
+  b.className = 'opt';
+  b.setAttribute('data-w', o.w);
+  var sp = document.createElement('span');
+  sp.className = 'optword';
+  sp.textContent = o.w;
+  b.appendChild(sp);
+  // Audio button: path constructed from word
+  b.classList.add('hasaudio');
+  var ab = document.createElement('span');
+  ab.className = 'optaudio';
+  ab.textContent = '🔊';
+  ab.setAttribute('role', 'button');
+  ab.setAttribute('aria-label', 'Hear ' + o.w);
+  ab.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    playAudio(wordAudioPath(o.w));
+  });
+  b.appendChild(ab);
+  b.addEventListener('click', function () { answerMCQ(o.w === q.answer, b); });
+  opts.appendChild(b);
+}
+function answerMCQ(right, btn) {
+  if (quiz.answered) return;
+  if (btn.disabled) return;
+  var q = quiz.qs[quiz.qi];
+  var btns = $('quizOpts').querySelectorAll('.opt');
+  var markCorrect = function () {
+    btns.forEach(function (b) {
+      var isAns = (q.type === 'w2i')
+        ? b.getAttribute('data-gi') === String(q.answer)
+        : b.getAttribute('data-w') === q.answer;
+      if (isAns) b.classList.add('correct');
+    });
+  };
+  var fb = $('quizFeedback');
+  if (right) {
+    quiz.answered = true;
+    if (!quiz.triedWrong) quiz.score++;
+    btns.forEach(function (b) { b.disabled = true; });
+    markCorrect();
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback ok';
+    playSfx('correct');
+    $('quizScore').textContent = 'Score: ' + quiz.score;
+    if (q.type === 'e2w' && q.ae) {
+      playAudio(q.ae);
+      var advDone = false;
+      var advNext = function () {
+        if (advDone) return;
+        advDone = true;
+        if (audioEl) audioEl.onended = null;
+        nextQuestion();
+      };
+      var advTo = setTimeout(advNext, 6000);
+      if (audioEl) {
+        audioEl.onended = function () { clearTimeout(advTo); advNext(); };
+      }
+    } else if (quiz.autoAdvance) {
+      setTimeout(nextQuestion, 450);
+    } else {
+      $('quizNext').hidden = false;
+    }
+  } else {
+    quiz.triedWrong = true;
+    btn.classList.add('wrong');
+    btn.disabled = true;
+    fb.textContent = '✗ Try again!';
+    fb.className = 'feedback no';
+    playSfx('wrong');
+  }
+}
+function listenTap(tile, ans, bank) {
+  if (quiz.answered) return;
+  if (tile.parentNode === bank) ans.appendChild(tile);
+  else bank.appendChild(tile);
+  var fb = $('quizFeedback');
+  fb.textContent = ''; fb.className = 'feedback';
+}
+function listenHint(q, ans, bank) {
+  if (quiz.answered) return;
+  var p = 0;
+  while (p < q.answer.length && p < ans.children.length &&
+         parseInt(ans.children[p].getAttribute('data-i'), 10) === q.answer[p]) {
+    p++;
+  }
+  if (p >= q.answer.length) return;
+  while (ans.children.length > p) bank.appendChild(ans.children[p]);
+  var need = q.answer[p], tile = null;
+  for (var i = 0; i < bank.children.length; i++) {
+    if (parseInt(bank.children[i].getAttribute('data-i'), 10) === need) { tile = bank.children[i]; break; }
+  }
+  if (tile) ans.appendChild(tile);
+  quiz.triedWrong = true;
+  var fb = $('quizFeedback');
+  fb.textContent = '💡 Hint used — no point for this one.';
+  fb.className = 'feedback';
+}
+function answerListen(q, ans) {
+  if (quiz.answered) return;
+  var fb = $('quizFeedback');
+  var picked = [];
+  for (var i = 0; i < ans.children.length; i++) {
+    picked.push(parseInt(ans.children[i].getAttribute('data-i'), 10));
+  }
+  if (!picked.length) { toast('Tap the words first!'); return; }
+  var ok = picked.length === q.answer.length;
+  if (ok) {
+    for (var j = 0; j < picked.length; j++) {
+      if (picked[j] !== q.answer[j]) { ok = false; break; }
+    }
+  }
+  if (ok) {
+    quiz.answered = true;
+    if (!quiz.triedWrong) quiz.score++;
+    for (var k = 0; k < ans.children.length; k++) ans.children[k].disabled = true;
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback ok';
+    playSfx('correct');
+    $('quizScore').textContent = 'Score: ' + quiz.score;
+    if (quiz.autoAdvance) setTimeout(nextQuestion, 900);
+    else $('quizNext').hidden = false;
+  } else {
+    quiz.triedWrong = true;
+    fb.textContent = '✗ Try again! Listen once more.';
+    fb.className = 'feedback no';
+    playSfx('wrong');
+  }
+}
+function answerSpell() {
+  if (quiz.answered) return;
+  var q = quiz.qs[quiz.qi];
+  var got = $('spellInput').value.trim().toLowerCase();
+  if (!got) { toast('Type the word first!'); return; }
+  quiz.answered = true;
+  $('spellInput').disabled = true;
+  var fb = $('quizFeedback');
+  if (got === q.word.toLowerCase()) {
+    quiz.score++;
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback ok';
+    playSfx('correct');
+  } else {
+    fb.textContent = '✗ The answer is "' + q.word + '"';
+    fb.className = 'feedback no';
+    playSfx('wrong');
+  }
+  $('quizScore').textContent = 'Score: ' + quiz.score;
+  $('quizNext').hidden = false;
+}
+function nextQuestion() {
+  quiz.qi++;
+  if (quiz.qi >= quiz.qs.length) showResult();
+  else renderQuestion();
+}
+function showResult() {
+  var total = quiz.qs.length;
+  var s = quiz.score;
+  $('resultScore').textContent = 'You scored ' + s + ' / ' + total;
+  var em = '🎉';
+  if (s <= 4) em = '💪';
+  else if (s <= 7) em = '👍';
+  else if (s <= 9) em = '🌟';
+  $('resultEmoji').textContent = em;
+  var prev = getBest(curPack.id);
+  if (s > prev) {
+    setBest(curPack.id, s);
+    $('resultBest').textContent = '🏆 New best score!';
+  } else {
+    $('resultBest').textContent = prev ? 'Best score: ' + prev + ' / ' + total : '';
+  }
+  show('result');
+}
+
+/* ---------- matching quiz ---------- */
+var match = null;
+var matchMode = 'pic';
+function matchPool() {
+  var pool = [];
+  for (var i = curPack.from; i < curPack.to; i++) {
+    var w = W()[i];
+    if (matchMode === 'pic' && w.img) pool.push({ gi: i, w: w.w, img: w.img });
+    else if (matchMode === 'def' && w.def) pool.push({ gi: i, w: w.w, def: w.def });
+  }
+  return pool;
+}
+function setMatchMode(m) {
+  if (matchMode === m) return;
+  var prev = matchMode;
+  matchMode = m;
+  if (matchPool().length < 5) {
+    matchMode = prev;
+    toast(m === 'def' ? 'Not enough definitions for this mode.' : 'Not enough pictures for this mode.');
+    return;
+  }
+  $('matchModePic').classList.toggle('sel', m === 'pic');
+  $('matchModeDef').classList.toggle('sel', m === 'def');
+  match.rounds = 0; match.score = 0;
+  newMatchRound();
+}
+function startMatching() {
+  matchMode = 'pic';
+  $('matchModePic').classList.add('sel');
+  $('matchModeDef').classList.remove('sel');
+  if (matchPool().length < 5) {
+    toast('Matching needs pictures. Connect to the internet and try again.');
+    return;
+  }
+  match = { rounds: 0, score: 0 };
+  newMatchRound();
+  show('match');
+}
+function newMatchRound() {
+  var picks = shuffleArr(matchPool().slice()).slice(0, 5);
+  match.round = { pics: shuffleArr(picks.slice()), words: shuffleArr(picks.slice()), selPic: -1, selWord: -1, done: 0, tries: 0, lock: false };
+  match.rounds++;
+  renderMatching();
+}
+function renderMatching() {
+  try { vocabCrumbs('🧩 Matching'); } catch (e) {}
+  var r = match.round;
+  $('matchCount').textContent = 'Round ' + match.rounds + ' · Matched ' + r.done + ' / 5';
+  $('matchScore').textContent = 'Score: ' + match.score;
+  var fb = $('matchFeedback');
+  fb.textContent = matchMode === 'def' ? 'Tap a definition, then tap its word! 🧩' : 'Tap a picture, then tap its word! 🧩';
+  fb.className = 'feedback';
+  var pc = $('matchPics'); pc.innerHTML = '';
+  var wc = $('matchWords'); wc.innerHTML = '';
+  r.pics.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.className = 'matchcard' + (matchMode === 'def' ? ' def' : '');
+    if (matchMode === 'def') {
+      b.textContent = p.def;
+    } else {
+      var im = document.createElement('img');
+      im.src = p.img;
+      im.alt = 'picture';
+      b.appendChild(im);
+    }
+    var chk = document.createElement('span');
+    chk.className = 'matchcheck';
+    chk.textContent = '✓';
+    b.appendChild(chk);
+    b.addEventListener('click', function () { matchTap('pic', i); });
+    pc.appendChild(b);
+  });
+  r.words.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.className = 'matchcard word';
+    b.textContent = p.w;
+    var chk = document.createElement('span');
+    chk.className = 'matchcheck';
+    chk.textContent = '✓';
+    b.appendChild(chk);
+    b.addEventListener('click', function () { matchTap('word', i); });
+    wc.appendChild(b);
+  });
+}
+function matchClearSel(side) {
+  var col = $(side === 'pic' ? 'matchPics' : 'matchWords');
+  for (var i = 0; i < col.children.length; i++) col.children[i].classList.remove('sel');
+}
+function matchTap(side, idx) {
+  var r = match.round;
+  if (r.lock) return;
+  var col = $(side === 'pic' ? 'matchPics' : 'matchWords');
+  var el = col.children[idx];
+  if (el.classList.contains('done')) return;
+  var fb = $('matchFeedback');
+  if (side === 'pic') {
+    if (r.selPic === idx) { r.selPic = -1; el.classList.remove('sel'); return; }
+    matchClearSel('pic'); r.selPic = idx; el.classList.add('sel');
+  } else {
+    if (r.selWord === idx) { r.selWord = -1; el.classList.remove('sel'); return; }
+    matchClearSel('word'); r.selWord = idx; el.classList.add('sel');
+  }
+  if (r.selPic < 0 || r.selWord < 0) return;
+  r.tries++;
+  var p = r.pics[r.selPic], wd = r.words[r.selWord];
+  var pb = $('matchPics').children[r.selPic], wb = $('matchWords').children[r.selWord];
+  if (p.gi === wd.gi) {
+    pb.classList.add('done'); wb.classList.add('done');
+    pb.classList.remove('sel'); wb.classList.remove('sel');
+    r.done++;
+    match.score += 10;
+    fb.textContent = '✅ Nice!';
+    fb.className = 'feedback ok';
+    playSfx('correct');
+    if (r.done >= 5) {
+      $('matchCount').textContent = 'Round ' + match.rounds + ' complete! 🎉';
+      $('matchScore').textContent = 'Score: ' + match.score;
+      fb.textContent = '🎉 All matched in ' + r.tries + ' tries!';
+      setTimeout(newMatchRound, 2000);
+    } else {
+      $('matchCount').textContent = 'Round ' + match.rounds + ' · Matched ' + r.done + ' / 5';
+      $('matchScore').textContent = 'Score: ' + match.score;
+    }
+  } else {
+    r.lock = true;
+    fb.textContent = '❌ Try again!';
+    fb.className = 'feedback no';
+    playSfx('wrong');
+    pb.classList.add('wrong'); wb.classList.add('wrong');
+    setTimeout(function () {
+      pb.classList.remove('wrong'); wb.classList.remove('wrong');
+      pb.classList.remove('sel'); wb.classList.remove('sel');
+      r.lock = false;
+    }, 650);
+  }
+  r.selPic = -1; r.selWord = -1;
+}
+

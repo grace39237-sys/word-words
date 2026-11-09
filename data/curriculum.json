@@ -1,0 +1,402 @@
+{
+  "grades": [
+    {
+      "id": "p1",
+      "name": "Primary 1",
+      "subjects": {
+        "english": [
+          "Our School",
+          "Our Home",
+          "Our Community",
+          "The Human Body and Health",
+          "Weather",
+          "Accidents and Safety",
+          "Living Together",
+          "Food and Nutrition",
+          "Our Transport",
+          "Things We Make",
+          "Our Environment",
+          "Peace and Security"
+        ],
+        "mathematics": [
+          "Our School",
+          "Our Home",
+          "Our Community",
+          "The Human Body and Health",
+          "Weather",
+          "Accidents and Safety",
+          "Living Together",
+          "Food and Nutrition",
+          "Our Transport",
+          "Things We Make",
+          "Our Environment",
+          "Peace and Security"
+        ],
+        "sst": [
+          "Our School",
+          "Our Home",
+          "Our Community",
+          "The Human Body and Health",
+          "Weather",
+          "Accidents and Safety",
+          "Living Together",
+          "Food and Nutrition",
+          "Our Transport",
+          "Things We Make",
+          "Our Environment",
+          "Peace and Security"
+        ],
+        "science": [
+          "Our School",
+          "Our Home",
+          "Our Community",
+          "The Human Body and Health",
+          "Weather",
+          "Accidents and Safety",
+          "Living Together",
+          "Food and Nutrition",
+          "Our Transport",
+          "Things We Make",
+          "Our Environment",
+          "Peace and Security"
+        ]
+      }
+    },
+    {
+      "id": "p2",
+      "name": "Primary 2",
+      "subjects": {
+        "english": [
+          "Our School and Neighbourhood",
+          "Our Home and Community",
+          "Human Body and Health",
+          "Food and Nutrition",
+          "Our Environment",
+          "Things We Make",
+          "Transport in Our Community",
+          "Accidents and Safety",
+          "Peace and Security",
+          "Child Protection",
+          "Measures",
+          "Recreation, Festivals and Holiday"
+        ],
+        "mathematics": [
+          "Our School and Neighbourhood",
+          "Our Home and Community",
+          "Human Body and Health",
+          "Food and Nutrition",
+          "Our Environment",
+          "Things We Make",
+          "Transport in Our Community",
+          "Accidents and Safety",
+          "Peace and Security",
+          "Child Protection",
+          "Measures",
+          "Recreation, Festivals and Holiday"
+        ],
+        "sst": [
+          "Our School and Neighbourhood",
+          "Our Home and Community",
+          "Human Body and Health",
+          "Food and Nutrition",
+          "Our Environment",
+          "Things We Make",
+          "Transport in Our Community",
+          "Accidents and Safety",
+          "Peace and Security",
+          "Child Protection",
+          "Measures",
+          "Recreation, Festivals and Holiday"
+        ],
+        "science": [
+          "Our School and Neighbourhood",
+          "Our Home and Community",
+          "Human Body and Health",
+          "Food and Nutrition",
+          "Our Environment",
+          "Things We Make",
+          "Transport in Our Community",
+          "Accidents and Safety",
+          "Peace and Security",
+          "Child Protection",
+          "Measures",
+          "Recreation, Festivals and Holiday"
+        ]
+      }
+    },
+    {
+      "id": "p3",
+      "name": "Primary 3",
+      "subjects": {
+        "english": [
+          "Our Home and Community",
+          "Our Sub-County / Division",
+          "Livelihood in Our Sub-County",
+          "Environment in Our Sub-County/Division",
+          "Environment and Weather in Our Sub-County",
+          "Living Things in Our Sub-County/Division",
+          "Common Plants",
+          "Managing Resources",
+          "Keeping Peace in Our Sub-County/Division",
+          "Culture and Gender",
+          "Health in Our Sub-County",
+          "Basic Technology in Our Sub-County/Division",
+          "Energy in Our Sub-County"
+        ],
+        "mathematics": [
+          "Our Home and Community",
+          "Our Sub-County / Division",
+          "Livelihood in Our Sub-County",
+          "Environment in Our Sub-County/Division",
+          "Environment and Weather in Our Sub-County",
+          "Living Things in Our Sub-County/Division",
+          "Common Plants",
+          "Managing Resources",
+          "Keeping Peace in Our Sub-County/Division",
+          "Culture and Gender",
+          "Health in Our Sub-County",
+          "Basic Technology in Our Sub-County/Division",
+          "Energy in Our Sub-County"
+        ],
+        "sst": [
+          "Our Home and Community",
+          "Our Sub-County / Division",
+          "Livelihood in Our Sub-County",
+          "Environment in Our Sub-County/Division",
+          "Environment and Weather in Our Sub-County",
+          "Living Things in Our Sub-County/Division",
+          "Common Plants",
+          "Managing Resources",
+          "Keeping Peace in Our Sub-County/Division",
+          "Culture and Gender",
+          "Health in Our Sub-County",
+          "Basic Technology in Our Sub-County/Division",
+          "Energy in Our Sub-County"
+        ],
+        "science": [
+          "Our Home and Community",
+          "Our Sub-County / Division",
+          "Livelihood in Our Sub-County",
+          "Environment in Our Sub-County/Division",
+          "Environment and Weather in Our Sub-County",
+          "Living Things in Our Sub-County/Division",
+          "Common Plants",
+          "Managing Resources",
+          "Keeping Peace in Our Sub-County/Division",
+          "Culture and Gender",
+          "Health in Our Sub-County",
+          "Basic Technology in Our Sub-County/Division",
+          "Energy in Our Sub-County"
+        ]
+      }
+    },
+    {
+      "id": "p4",
+      "name": "Primary 4",
+      "subjects": {
+        "english": [
+          "Describing People and Objects",
+          "Giving Directions",
+          "What I Like and How I Feel",
+          "Behaviour",
+          "Buying and Selling",
+          "Time",
+          "Expression of the Future",
+          "Democracy"
+        ],
+        "mathematics": [
+          "Set Concepts",
+          "Whole Numbers",
+          "Operations on Whole Numbers",
+          "Patterns and Sequences",
+          "Fractions",
+          "2-Dimensional Geometry",
+          "3-Dimensional Geometry",
+          "Data Handling",
+          "Money",
+          "Time",
+          "Length, Mass, Capacity",
+          "Equations"
+        ],
+        "sst": [
+          "Location of Our District in Uganda",
+          "Physical Features in Our District",
+          "Vegetation in Our District",
+          "People in Our District",
+          "Our Leaders in the District",
+          "How to Meet People's Needs in Our District"
+        ],
+        "science": [
+          "Plant Life",
+          "Growing Crops",
+          "Weather Changes Around Us",
+          "Our Food",
+          "Human Body Organs",
+          "The Teeth",
+          "Sanitation",
+          "Vectors and Diseases",
+          "Keeping Rabbits"
+        ]
+      }
+    },
+    {
+      "id": "p5",
+      "name": "Primary 5",
+      "subjects": {
+        "english": [
+          "Vehicle Repair and Maintenance",
+          "Print Media",
+          "Travelling",
+          "Communication",
+          "Culture",
+          "Peace and Security",
+          "Services"
+        ],
+        "mathematics": [
+          "Set Concepts",
+          "Whole Numbers",
+          "Operations on Whole Numbers",
+          "Money",
+          "Patterns and Sequences",
+          "Fractions",
+          "Lines",
+          "Integers",
+          "Data Handling",
+          "Time",
+          "Length",
+          "Algebra"
+        ],
+        "sst": [
+          "Physical Features in Uganda",
+          "The People of Pre-Colonial Uganda",
+          "Climate of Uganda",
+          "The Government of Uganda",
+          "How Uganda Became a Nation"
+        ],
+        "science": [
+          "Occupations in Our Community",
+          "Keeping Poultry and Bees",
+          "Keeping Rabbits",
+          "Keeping Goats",
+          "Measurements",
+          "Heat Energy",
+          "Bacteria and Fungi",
+          "Soil",
+          "Types of Changes",
+          "Primary Health Care",
+          "Food and Nutrition",
+          "Accidents",
+          "Disease Vectors",
+          "Immunisation",
+          "The Teeth and Digestive System"
+        ]
+      }
+    },
+    {
+      "id": "p6",
+      "name": "Primary 6",
+      "subjects": {
+        "english": [
+          "Safety on the Road",
+          "Debating",
+          "Family Relationships",
+          "Occupations",
+          "Hotels",
+          "Using a Dictionary"
+        ],
+        "mathematics": [
+          "Set Concepts",
+          "Whole Numbers",
+          "Operations on Whole Numbers",
+          "Patterns and Sequences",
+          "Fractions",
+          "Data Handling",
+          "Money",
+          "Time",
+          "Length",
+          "Lines",
+          "Integers",
+          "Algebra"
+        ],
+        "sst": [
+          "Natural Resources",
+          "The Road to Independence in East Africa",
+          "Responsible Living in East Africa",
+          "Transport and Communication in East Africa"
+        ],
+        "science": [
+          "Bacteria and Fungi",
+          "Classification of Animals",
+          "Classification of Plants",
+          "Resources in the Environment",
+          "Occupations in Our Community",
+          "Keeping Goats",
+          "Keeping Cattle",
+          "Science at Home and in Our Community",
+          "Primary Health Care",
+          "Food and Nutrition",
+          "Sanitation",
+          "Accidents and First Aid",
+          "Alcohol",
+          "The Circulatory System",
+          "Respiratory System",
+          "Reproductive System",
+          "Sound Energy"
+        ]
+      }
+    },
+    {
+      "id": "p7",
+      "name": "Primary 7",
+      "subjects": {
+        "english": [
+          "School Holidays",
+          "Letter Writing",
+          "Examinations",
+          "Electronic Media",
+          "Rights",
+          "Environmental Protection",
+          "Ceremonies"
+        ],
+        "mathematics": [
+          "Set Concepts",
+          "Whole Numbers",
+          "Operations on Whole Numbers",
+          "Patterns and Sequences",
+          "Fractions",
+          "Integers",
+          "Data Handling",
+          "Money",
+          "Lines",
+          "Time",
+          "Length",
+          "Algebra"
+        ],
+        "sst": [
+          "Location of Africa on the Map of the World",
+          "Economic Developments in Africa",
+          "Foreign Influence in Africa",
+          "World Organisations",
+          "Climate of Africa",
+          "Nationalism and the Road to Independence of Africa",
+          "Vegetation of Africa",
+          "Post Independent Africa"
+        ],
+        "science": [
+          "Accidents and First Aid",
+          "Science at Home and in Our Community",
+          "Muscular and Skeletal Systems",
+          "Respiratory System",
+          "Reproductive System",
+          "The Excretory System",
+          "Light Energy",
+          "Electricity and Magnetism",
+          "Simple Machines and Friction",
+          "Interdependence of Things in the Environment",
+          "Resources in the Environment",
+          "Population and Health"
+        ]
+      }
+    }
+  ]
+}

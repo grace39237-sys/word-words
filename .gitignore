@@ -1,0 +1,26 @@
+# Audio is never stored in this repo (deployed separately; the server copy is kept)
+audio*/
+# Server-only secret — lives ONLY in mango_key.php on the server, never here
+mango_key.php
+# User feedback data
+feedback.json
+# Editor / OS artefacts
+.DS_Store
+# Old versioned files
+*.bak
+app.v*.js
+index.html.v*
+styles.v*.css
+sw.js.bak
+sw.js.v*
+# Local tooling / scratch (never part of the site)
+node_modules/
+package.json
+package-lock.json
+tools/
+preview/
+ref_maps/
+backups/
+mascot_flux_test.png
+video_storyboard.md
+extract_audio.php

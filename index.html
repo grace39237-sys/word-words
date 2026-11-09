@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>WordWords - English Vocabulary</title>
+<meta name="description" content="Learn English words with pictures. Flashcards and quizzes for primary school students. Works offline.">
+<meta name="theme-color" content="#8a7bd6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.v23.css?v=29">
+</head>
+<body>
+<div id="offlinebar" class="offlinebar" hidden>📴 You're offline — connect to the internet to study.</div>
+
+<header class="topbar">
+  <button id="backBtn" class="iconbtn" hidden aria-label="Back">←</button>
+  <h1 id="appTitle">📚 WordWords</h1>
+  <div id="appCrumbs" class="crumbs topcrumbs" hidden></div>
+</header>
+
+<main id="app">
+
+  <!-- HOME : subjects -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <svg class="mascot" viewBox="0 0 140 140" aria-hidden="true">
+        <defs>
+          <radialGradient id="mBody" cx="35%" cy="26%" r="85%">
+            <stop offset="0" stop-color="#ffedb3"/><stop offset=".55" stop-color="#f3c76e"/><stop offset="1" stop-color="#e5a35e"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="70" cy="130" rx="38" ry="7" fill="rgba(85,75,140,.18)"/>
+        <path d="M70 32 C70 24 70 19 71 13" stroke="#5cb87f" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M71 15 C60 5 46 9 44 19 C56 23 66 21 71 15Z" fill="#7cc79c"/>
+        <path d="M71 15 C82 3 98 7 100 18 C88 23 77 21 71 15Z" fill="#5cb87f"/>
+        <circle cx="120" cy="86" r="11" fill="#e5ad6d"/>
+        <path d="M70 30 C110 30 128 60 128 90 C128 115 104 127 70 127 C36 127 12 115 12 90 C12 60 30 30 70 30Z" fill="url(#mBody)"/>
+        <ellipse cx="46" cy="54" rx="16" ry="8" fill="#fff" opacity=".4" transform="rotate(-25 46 54)"/>
+        <g class="m-wave"><circle cx="20" cy="86" r="11" fill="#e5ad6d"/></g>
+        <g class="m-eye"><ellipse cx="50" cy="78" rx="15" ry="17" fill="#fff"/><circle cx="53" cy="81" r="8.5" fill="#3d3a6e"/><circle cx="56" cy="77" r="3" fill="#fff"/><circle cx="50" cy="85" r="1.6" fill="#fff"/></g>
+        <g class="m-eye"><ellipse cx="90" cy="78" rx="15" ry="17" fill="#fff"/><circle cx="87" cy="81" r="8.5" fill="#3d3a6e"/><circle cx="90" cy="77" r="3" fill="#fff"/><circle cx="84" cy="85" r="1.6" fill="#fff"/></g>
+        <circle cx="30" cy="100" r="8" fill="#e295ad" opacity=".55"/>
+        <circle cx="110" cy="100" r="8" fill="#e295ad" opacity=".55"/>
+        <path d="M57 98 Q70 120 83 98 Z" fill="#7a2d1a"/>
+        <path d="M63 108 Q70 114 77 108 Q70 104 63 108Z" fill="#dd8f97"/>
+      </svg>
+      <div class="hero-bubble">
+        <div class="hero-title">Hello! Let's learn today.</div>
+        <div class="hero-sub">Pick something to start</div>
+      </div>
+    </div>
+    <div id="subjectList" class="subjectgrid"></div>
+  </section>
+
+  <!-- GRADES -->
+  <section id="view-grades" class="view" hidden>
+    <h2 id="gradesTitle"></h2>
+    <div id="gradeList" class="gradelist"></div>
+  </section>
+
+  <!-- STUDY BOOKS -->
+  <section id="view-books" class="view" hidden>
+    <h2>📖 Study Books</h2>
+    <div id="bookList" class="gradelist"></div>
+  </section>
+
+  <!-- COMING SOON -->
+  <section id="view-coming" class="view" hidden>
+    <div class="resultcard">
+      <div id="comingEmoji" class="resultemoji">🚧</div>
+      <h2 id="comingTitle"></h2>
+      <p id="comingText" class="subtitle"></p>
+    </div>
+  </section>
+
+  <!-- UNITS (curriculum) -->
+  <section id="view-units" class="view" hidden>
+    <h2 id="unitsTitle"></h2>
+    <div id="unitList" class="gradelist"></div>
+  </section>
+
+  <!-- UNIT COMING SOON -->
+  <section id="view-unitcoming" class="view" hidden>
+    <div class="resultcard">
+      <div class="resultemoji">🚧</div>
+      <h2 id="unitComingTitle"></h2>
+      <p id="unitComingText" class="subtitle"></p>
+    </div>
+  </section>
+
+  <!-- OXFORD : levels -->
+  <section id="view-oxford" class="view" hidden>
+    <div id="packList" class="packlist"></div>
+  </section>
+
+  <!-- CLASS WORD : pick a grade -->
+  <section id="view-classword" class="view" hidden>
+    <div id="cwList" class="packlist"></div>
+  </section>
+
+  <!-- STORIES : reading levels -->
+  <section id="view-stories" class="view" hidden>
+    <p class="subtitle">Aesop's fables, retold in easy English.<br>Pick your level.</p>
+    <div id="storyLevels" class="packlist"></div>
+    <div id="storyList" class="packlist"></div>
+  </section>
+
+  <!-- BIBLE : verses by level -->
+  <section id="view-bible" class="view" hidden>
+    <p class="subtitle">Bible verses in easy English.<br>Pick your level.</p>
+    <div id="bibleLevels" class="packlist"></div>
+    <div id="bibleList" class="packlist"></div>
+  </section>
+
+  <!-- READER : story/verse text -->
+  <section id="view-reader" class="view" hidden>
+    <h2 id="readerTitle"></h2>
+    <p id="readerRef" class="muted"></p>
+    <div class="btnrow">
+      <button id="readerL1" class="chipbtn">🌱 Starter</button>
+      <button id="readerL2" class="chipbtn">🌿 Easy</button>
+      <button id="readerL3" class="chipbtn">🌳 Intermediate</button>
+      <button id="readerPlayAll" class="chipbtn">▶ Play All</button>
+    </div>
+    <div id="readerBody" class="readerbody"></div>
+    <p id="readerMoral" class="readermoral"></p>
+  </section>
+
+  <!-- LEVEL : choose study mode -->
+  <section id="view-mode" class="view" hidden>
+    <h2 id="modeTitle"></h2>
+    <p id="modeInfo" class="muted"></p>
+    <div class="btnrow">
+      <button id="btnCards" class="bigbtn blue tall">🃏 Study Flashcards</button>
+    </div>
+    <div class="progress"><div id="modeProgFill" class="progressfill"></div></div>
+    <div class="btnrow">
+      <button id="btnQuizMix" class="bigbtn pink tall">🎲 Random Quiz</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnQuizPic" class="bigbtn green">🖼️ Picture Quiz</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnQuizDef" class="bigbtn teal">📝 Definition Quiz</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnQuizSen" class="bigbtn blue">📖 Sentence Quiz</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnQuizListen" class="bigbtn cyan">🎧 Listening Quiz</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnQuizSpell" class="bigbtn orange">✏️ Spelling Quiz</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnMatch" class="bigbtn purple">🧩 Matching Quiz</button>
+    </div>
+    <p id="modeBestText" class="muted"></p>
+    <p id="modeDlHint" class="muted"></p>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section id="view-cards" class="view" hidden>
+    <div class="cardnav">
+      <span id="cardCount" class="muted"></span>
+      <button id="btnAuto" class="sbtn" title="Auto study mode">▶ Auto</button>
+      <button id="btnCardsSettings" class="sbtn" title="Flashcard settings">⚙️ Settings</button>
+    </div>
+    <div class="cardwrap">
+      <button id="btnCardPrev" class="cardarrow left" aria-label="Previous card">◀</button>
+      <div id="flashcard" class="flashcard" role="button" tabindex="0" aria-label="Flip card">
+      <div class="fc-front"><span id="fcWord"></span> <button id="fcPlayW" class="audiobtn" title="Play word">🔊</button><div id="fcIpa" class="ipa"></div><span class="tap">tap to flip ↻</span></div>
+      <div class="fc-back" hidden>
+        <img id="fcImg" class="fcimg" alt="">
+        <p id="fcDef" class="fcdef"></p>
+        <p id="fcEx" class="fcex"></p>
+        <p><button id="fcPlayW2" class="audiobtn" title="Play word">🔊 Word</button> <button id="fcPlayE" class="audiobtn" title="Play example">🔊 Example</button> <button id="fcPlayM" class="audiobtn" title="Play meaning">🔊 Meaning</button></p>
+        <p id="fcWordBack" class="fcwordback"></p>
+      </div>
+      </div>
+      <button id="btnCardNext" class="cardarrow right" aria-label="Next card">▶</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnKnow" class="bigbtn green">👍 I know it</button>
+      <button id="btnLearn" class="bigbtn orange">📖 Still learning</button>
+    </div>
+    <div class="btnrow">
+      <button id="btnFeedback" class="smallbtn">🐛 Report a problem</button>
+    </div>
+    <!-- First-run tutorial -->
+    <div id="cardsHelp" class="help-overlay" hidden>
+      <div class="help-card">
+        <h3>🃏 How to use flashcards</h3>
+        <div class="help-row"><span>👆</span><p><strong>Tap the card</strong> to flip it over</p></div>
+        <div class="help-row"><span>◀ ▶</span><p>Tap the <strong>arrows at the card sides</strong> for next / previous card</p></div>
+        <div class="help-row"><span>👍</span><p>Tap <strong>"I know it"</strong> or <strong>"Still learning"</strong> at the bottom</p></div>
+        <div class="help-row"><span>⚙️</span><p>Open <strong>Settings</strong> to turn word / meaning / example sounds on or off</p></div>
+        <div class="help-row"><span>Abc "_"</span><p>In <strong>Settings</strong>, show or hide the meaning and example text</p></div>
+        <div class="help-row"><span>🔀</span><p>In <strong>Settings</strong>, shuffle the card order</p></div>
+        <button id="cardsHelpOk" class="bigbtn green">Got it! 👍</button>
+      </div>
+    </div>
+    <!-- Flashcard settings -->
+    <div id="cardsSettings" class="help-overlay" hidden>
+      <div class="help-card">
+        <h3>⚙️ Flashcard Settings</h3>
+        <label class="set-row"><input type="checkbox" id="setAudioW"> <span>🗣️ Word sound</span></label>
+        <label class="set-row"><input type="checkbox" id="setAudioM"> <span>💡 Meaning sound</span></label>
+        <label class="set-row"><input type="checkbox" id="setAudioE"> <span>📝 Example sound</span></label>
+        <label class="set-row"><input type="checkbox" id="setTextM"> <span>Abc Show meaning words</span></label>
+        <label class="set-row"><input type="checkbox" id="setTextE"> <span>"…" Show example sentence</span></label>
+        <label class="set-row"><input type="checkbox" id="setShuffle"> <span>🔀 Shuffle cards</span></label>
+        <button id="cardsSettingsHelp" class="bigbtn gray">❓ How to use</button>
+        <button id="cardsSettingsOk" class="bigbtn green">Done</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEEDBACK MODAL -->
+  <div id="fbModal" class="fbmodal" hidden>
+    <div class="fbbox">
+      <h3>🐛 Report a problem</h3>
+      <p id="fbWord" class="muted"></p>
+      <label class="fbitem"><input type="checkbox" id="fbSound"> 🔇 No sound</label>
+      <label class="fbitem"><input type="checkbox" id="fbPhoto"> 🖼️ Change the photo</label>
+      <label class="fbitem"><input type="checkbox" id="fbDefEx"> 📝 Change meaning / example</label>
+      <label class="fbitem"><input type="checkbox" id="fbIpa"> 🔤 Wrong pronunciation symbol</label>
+      <label class="fbitem"><input type="checkbox" id="fbTypo"> ✏️ Typo</label>
+      <label class="fbitem"><input type="checkbox" id="fbOther"> 💬 Other</label>
+      <input type="text" id="fbNote" class="fbnote" placeholder="Details (optional)">
+      <div class="btnrow">
+        <button id="fbSend" class="bigbtn blue">Send</button>
+        <button id="fbCancel" class="bigbtn gray">Cancel</button>
+      </div>
+      <p id="fbMsg" class="muted"></p>
+    </div>
+  </div>
+
+  <!-- Quiz feedback modal -->
+  <div id="qfbModal" class="fbmodal" hidden>
+    <div class="fbbox">
+      <h3>🐛 Report a problem</h3>
+      <p id="qfbQ" class="muted"></p>
+      <label class="fbitem"><input type="checkbox" id="qfbImage"> 🖼️ Image problem</label>
+      <label class="fbitem"><input type="checkbox" id="qfbQuestion"> ❓ Wrong question</label>
+      <label class="fbitem"><input type="checkbox" id="qfbAnswer"> ✅ Wrong answer</label>
+      <label class="fbitem"><input type="checkbox" id="qfbTypo"> ✏️ Typo</label>
+      <label class="fbitem"><input type="checkbox" id="qfbOther"> 💬 Suggestion</label>
+      <input type="text" id="qfbNote" class="fbnote" placeholder="Details (optional)">
+      <div class="btnrow">
+        <button id="qfbSend" class="bigbtn blue">Send</button>
+        <button id="qfbCancel" class="bigbtn gray">Cancel</button>
+      </div>
+      <p id="qfbMsg" class="muted"></p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section id="view-quiz" class="view" hidden>
+    <div class="cardnav"><span id="quizCount" class="muted"></span><span id="quizScore" class="muted"></span></div>
+    <div id="quizPrompt" class="quizprompt"></div>
+    <div id="quizOpts" class="quizopts"></div>
+    <div id="quizSpell" class="quizspell" hidden>
+      <input id="spellInput" type="text" autocomplete="off" autocapitalize="off" placeholder="Type the word…" aria-label="Type the word">
+      <button id="spellCheck" class="bigbtn blue">Check ✓</button>
+    </div>
+    <p id="quizFeedback" class="feedback"></p>
+    <div class="btnrow"><button id="quizNext" class="bigbtn blue" hidden>Next ▶</button></div>
+  </section>
+
+  <!-- MATCHING -->
+  <section id="view-match" class="view" hidden>
+    <div class="cardnav"><span id="matchCount" class="muted"></span><span id="matchScore" class="muted"></span></div>
+    <div class="btnrow matchmodes">
+      <button id="matchModePic" class="smallbtn sel">🖼️ Pictures</button>
+      <button id="matchModeDef" class="smallbtn">📝 Definitions</button>
+    </div>
+    <div class="matchwrap">
+      <div id="matchPics" class="matchcol"></div>
+      <div id="matchWords" class="matchcol"></div>
+    </div>
+    <p id="matchFeedback" class="feedback"></p>
+    <div class="btnrow"><button id="matchNew" class="bigbtn purple">🔀 New round</button></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="view-result" class="view" hidden>
+    <div class="resultcard">
+      <div id="resultEmoji" class="resultemoji">🎉</div>
+      <h2 id="resultScore"></h2>
+      <p id="resultBest" class="muted"></p>
+      <div class="btnrow">
+        <button id="btnRetry" class="bigbtn green">🔁 Try again</button>
+        <button id="btnResultBack" class="bigbtn gray">🏠 Packs</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUBJECT QUIZ -->
+  <section id="view-sq_grades" class="view" hidden>
+    <div id="sqGradesCrumbs" class="crumbs"></div>
+    <h2 id="sqGradesTitle" style="text-align:center">🔬 Science Quiz</h2>
+    <p class="muted" style="text-align:center">Pick a grade</p>
+    <div id="sqGradeList" class="subjectgrid"></div>
+  </section>
+  <section id="view-sq_terms" class="view" hidden>
+    <div id="sqTermsCrumbs" class="crumbs"></div>
+    <h2 id="sqTermsTitle" style="text-align:center">Terms</h2>
+    <div id="sqTermList"></div>
+    <div class="btnrow"><button id="sqTermsBack" class="bigbtn gray">← Back</button></div>
+  </section>
+  <section id="view-sq_units" class="view" hidden>
+    <h2 id="sqUnitsTitle">Units</h2>
+    <div id="sqUnitList" class="subjectgrid"></div>
+    <div class="btnrow"><button id="sqUnitsBack" class="bigbtn gray">← Back</button></div>
+  </section>
+  <section id="view-sq_types" class="view" hidden>
+    <div id="sqTypesCrumbs" class="crumbs"></div>
+    <h2 id="sqTypesTitle" style="text-align:center">Unit</h2>
+    <p class="muted" style="text-align:center">Pick a question type</p>
+    <div id="sqTypeList" class="subjectgrid"></div>
+    <div class="btnrow"><button id="sqTypesBack" class="bigbtn gray">← Back</button></div>
+  </section>
+  <section id="view-sq_quiz" class="view" hidden>
+    <div class="quizhead" style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center">
+      <span id="sqQCount" class="muted"></span>
+      <span class="muted">|</span>
+      <span id="sqQScore" class="muted"></span>
+      <span class="muted">|</span>
+      <span id="sqQDiff" class="muted"></span>
+      <button id="sqHintBtn" class="smallbtn orange">💡 Hint</button>
+      <button id="sqFeedbackBtn" class="smallbtn">🐛</button>
+      <div id="sqQUnit" class="muted" style="width:100%"></div>
+    </div>
+    <div id="sqQArea" style="text-align:center"></div>
+  </section>
+  <section id="view-sq_result" class="view" hidden>
+    <div class="resultcard">
+      <div class="resultemoji">🏆</div>
+      <h2 id="sqResultScore"></h2>
+      <p id="sqResultMsg" class="muted"></p>
+      <div class="btnrow">
+        <button id="sqResultHome" class="bigbtn green">📚 Back to Types</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/common.js?v=36"></script>
+<script src="js/data.js?v=31"></script>
+<script src="js/home.js?v=34"></script>
+<script src="js/flashcards.js?v=32"></script>
+<script src="js/quiz.js?v=32"></script>
+<script src="js/reader.js?v=31"></script>
+<script src="js/feedback.js?v=31"></script>
+<script src="js/subject_quiz.js?v=33"></script>
+<script src="js/ai_explain.js?v=43"></script>
+  <div id="modeToast" class="modetoast" hidden></div>
+</body>
+</html>

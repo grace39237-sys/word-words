@@ -1,0 +1,444 @@
+'use strict';
+/* WordWords - vocabulary web app. Vanilla JS, no dependencies. */
+/* common.js: global state, helpers, storage, navigation, audio engine, init */
+
+/* ---------- global state ---------- */
+var WORDS = [];
+var CLASSW = null; // class-word mode word list (null = oxford mode)
+function W() { return CLASSW || WORDS; }
+var PACKS = [];
+
+var SUBJECTS = [
+  { id: 'classword', name: 'Class Word', icon: '🏫', color: 'linear-gradient(135deg,#fff6d9,#ffecb0)', desc: 'Kindergarten · Primary 1–7', wide: true },
+  { id: 'plus', name: 'Oxford Plus', icon: '📚', color: 'linear-gradient(135deg,#d2fbf0,#b6f5e3)', desc: '7,089 words · 20 levels', wide: true },
+  { id: 'studybooks', name: 'Books', icon: '📖', color: 'linear-gradient(135deg,#ffedd5,#fed7aa)', desc: 'English · Term 1 · Read, choose, learn', wide: true },
+  { id: 'engquiz', name: 'English Quiz', icon: '📝', color: 'linear-gradient(135deg,#ffe4ec,#ffd1e0)', desc: 'P1–P7 · Grammar + Comprehension', wide: true },
+  { id: 'mathquiz', name: 'Math Quiz', icon: '🔢', color: 'linear-gradient(135deg,#d9f7e8,#bff0d6)', desc: 'P1–P7 · 7 question types', wide: true },
+  { id: 'socquiz', name: 'Social Quiz', icon: '🌍', color: 'linear-gradient(135deg,#fff3d6,#ffe9b3)', desc: 'P1–P7 · 7 question types', wide: true },
+  { id: 'sciquiz', name: 'Science Quiz', icon: '🔬', color: 'linear-gradient(135deg,#e9e2ff,#d5c8ff)', desc: 'P1–P7 · 7 question types', wide: true },
+  { id: 'stories', name: 'Stories', icon: '📖', color: 'linear-gradient(135deg,#fef3c7,#fde68a)', desc: "Aesop's fables · 3 levels", wide: true },
+  { id: 'bible', name: 'Bible', icon: '✝️', color: 'linear-gradient(135deg,#ede9fe,#ddd6fe)', desc: 'verses · 3 levels', wide: true }
+];
+var GRADES = [
+  { id: 'kg', name: 'Kindergarten', short: 'Kindergarten' },
+  { id: 'p1', name: 'Primary 1', short: 'P.1' },
+  { id: 'p2', name: 'Primary 2', short: 'P.2' },
+  { id: 'p3', name: 'Primary 3', short: 'P.3' },
+  { id: 'p4', name: 'Primary 4', short: 'P.4' },
+  { id: 'p5', name: 'Primary 5', short: 'P.5' },
+  { id: 'p6', name: 'Primary 6', short: 'P.6' },
+  { id: 'p7', name: 'Primary 7', short: 'P.7' }
+];
+var DATA_OK = false;
+var CURR = null; // curriculum data (grades p1-p7 x 4 subjects)
+var CLASSWORDS = null; // class words: {KG:[...], P1:[...], ...}
+var SUBJ2CURR = { english: 'english', math: 'mathematics', social: 'sst', science: 'science' };
+var curSubject = null;
+var curGrade = null;
+var curUnit = null;
+var curPack = null;
+var cardOrder = [];
+var cardIdx = 0;
+var cardFlipped = false;
+var quiz = null; // {qs:[], qi:0, score:0, answered:false}
+var lastQType = 'picture';
+
+/* ---------- helpers ---------- */
+function $(id) { return document.getElementById(id); }
+function shuffleArr(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function () { t.hidden = true; }, 2600);
+}
+
+/* ---------- storage ---------- */
+function masterKey(id) { return 'wsp_master_' + id; }
+function bestKey(id) { return 'wsp_best_' + id; }
+function getMastered(id) {
+  try { return JSON.parse(localStorage.getItem(masterKey(id)) || '[]'); }
+  catch (e) { return []; }
+}
+function setMastered(id, arr) { localStorage.setItem(masterKey(id), JSON.stringify(arr)); }
+function getBest(id) { return parseInt(localStorage.getItem(bestKey(id)) || '0', 10); }
+function setBest(id, v) { localStorage.setItem(bestKey(id), String(v)); }
+function canShowImg() {
+  return navigator.onLine;
+}
+
+/* ---------- navigation ---------- */
+var VIEWS = ['home', 'grades', 'books', 'units', 'unitcoming', 'coming', 'oxford', 'classword', 'mode', 'cards', 'quiz', 'match', 'result', 'stories', 'bible', 'reader', 'sq_grades', 'sq_terms', 'sq_units', 'sq_types', 'sq_quiz', 'sq_result'];
+var BACKTO = { grades: 'home', units: 'grades', unitcoming: 'units', coming: 'grades', oxford: 'home', classword: 'home', mode: 'oxford', cards: 'mode', quiz: 'mode', match: 'mode', result: 'mode', stories: 'home', bible: 'home', reader: 'home', sq_grades: 'home', sq_terms: 'sq_grades', sq_units: 'sq_terms', sq_types: 'sq_units', sq_quiz: 'sq_types', sq_result: 'home' };
+function show(name) {
+  try { stopAuto(); } catch (e) {}
+  VIEWS.forEach(function (v) { $('view-' + v).hidden = (v !== name); });
+  $('backBtn').hidden = (name === 'home');
+  var titles = { home: '📚 WordWords', grades: '🎒 Pick your class', books: '📖 Books', units: '📑 Units', unitcoming: '🚧 Coming soon', coming: '🚧 Coming soon', oxford: '📚 Oxford Plus', classword: '🏫 Class Word', mode: '📦 Level', cards: '🃏 Flashcards', quiz: '❓ Quiz', match: '🧩 Matching', result: '🏆 Result', stories: '📖 Stories', bible: '✝️ Bible', reader: '📖 Reading', sq_grades: '🔬 Science Quiz', sq_terms: '📅 Terms', sq_units: '📑 Units', sq_types: '❓ Question Types', sq_quiz: '❓ Quiz', sq_result: '🏆 Result' };
+  // Reset to title mode (render functions can override with setTopCrumbs)
+  var ac = $('appCrumbs');
+  if (name === 'home') {
+    // Home: centered branding
+    $('appTitle').hidden = false;
+    if (ac) ac.hidden = true;
+    $('appTitle').textContent = '📚 WordWords';
+    $('appTitle').style.textAlign = 'center';
+    $('appTitle').style.width = '100%';
+  } else {
+    $('appTitle').hidden = false;
+    $('appTitle').style.textAlign = '';
+    $('appTitle').style.width = '';
+    if (ac) ac.hidden = true;
+    $('appTitle').textContent = titles[name] || '📚 WordWords';
+  }
+  window.scrollTo(0, 0);
+}
+function goBack() {
+  try { stopAuto(); } catch (e) {}
+  var cur = VIEWS.filter(function (v) { return !$('view-' + v).hidden; })[0];
+  var to = BACKTO[cur] || 'home';
+  // in class-word mode, 'mode' goes back to the class grade list
+  if (cur === 'mode' && CLASSW) { openClassWord(); return; }
+  if (to === 'mode' && curPack) { openMode(curPack); }
+  else if (to === 'oxford') { show('oxford'); renderOxford(); }
+  else if (to === 'classword') { openClassWord(); }
+  else if (to === 'units' && curSubject && curGrade) {
+    var u = getUnits(curSubject, curGrade);
+    if (u) renderUnits(curSubject, curGrade, u);
+    else renderComing(curSubject, curGrade);
+  }
+  else if (to === 'grades' && curSubject) { renderGrades(curSubject); }
+  else if (to === 'home') { show('home'); renderHome(); }
+  else show(to);
+}
+
+/* ---------- offline banner ---------- */
+function updateOfflineBar() {
+  $('offlinebar').hidden = navigator.onLine;
+}
+
+/* ---------- audio ---------- */
+var audioEl = null;
+// Audio path: constructed from word, not stored in data.
+// e.g. "Human Rights" -> "audio/human-rights_w.mp3"
+function audioStem(word) {
+  return String(word).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+function wordAudioPath(word) { return 'audio/' + audioStem(word) + '_w.mp3'; }
+function exampleAudioPath(word) { return 'audio/' + audioStem(word) + '_e.mp3'; }
+function meaningAudioPath(word) { return 'audio/' + audioStem(word) + '_m.mp3'; }
+// Check if audio file exists (HEAD request, cached)
+var audioExistsCache = {};
+function audioExists(path, callback) {
+  if (path in audioExistsCache) { callback(audioExistsCache[path]); return; }
+  fetch(path, {method: 'HEAD'}).then(function(r) {
+    var exists = r.ok;
+    audioExistsCache[path] = exists;
+    callback(exists);
+  }).catch(function() {
+    audioExistsCache[path] = false;
+    callback(false);
+  });
+}
+/* ---------- quiz sound effects (Web Audio, no files) ---------- */
+var sfxCtx = null;
+function playSfx(type) {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!sfxCtx) sfxCtx = new AC();
+    var ctx = sfxCtx;
+    if (ctx.state === 'suspended') ctx.resume();
+    var now = ctx.currentTime;
+    var tone = function (freq, start, dur, wave, vol) {
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = wave || 'sine';
+      o.frequency.setValueAtTime(freq, now + start);
+      g.gain.setValueAtTime(0.0001, now + start);
+      g.gain.exponentialRampToValueAtTime(vol || 0.25, now + start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + start); o.stop(now + start + dur + 0.05);
+    };
+    if (type === 'correct') {
+      tone(659.25, 0, 0.18); tone(783.99, 0.14, 0.32);
+    } else {
+      tone(160, 0, 0.25, 'sawtooth', 0.16); tone(110, 0.03, 0.25, 'sawtooth', 0.14);
+    }
+  } catch (e) {}
+}
+
+function playAudio(url, rate) {
+  if (!url) return;
+  try {
+    if (!audioEl) audioEl = new Audio();
+    audioEl.src = url;
+    try { audioEl.playbackRate = rate || 1; } catch (e) {}
+    audioEl.play().catch(function () {});
+  } catch (e) {}
+}
+function playWordAudio() {
+  var w = W()[cardOrder[cardIdx]];
+  if (w && w.w) playAudio(wordAudioPath(w.w));
+}
+function playExampleAudio() {
+  var w = W()[cardOrder[cardIdx]];
+  if (w && w.w) playAudio(exampleAudioPath(w.w));
+}
+function playMeaningAudio() {
+  var w = W()[cardOrder[cardIdx]];
+  if (w && w.w) playAudio(meaningAudioPath(w.w));
+}
+function isMuted() { return !window.audioW && !window.audioM && !window.audioE; }
+// Audio files to play for a word. isFront=true: front side (word), false: back side (meaning+example)
+// Paths are constructed from the word; files that 404 are skipped via onerror in playSeq.
+function getAudioFiles(w, isFront) {
+  if (!w || !w.w) return [];
+  if (isFront) return window.audioW ? [wordAudioPath(w.w)] : [];
+  var f = [];
+  if (window.audioM) f.push(meaningAudioPath(w.w));
+  if (window.audioE) f.push(exampleAudioPath(w.w));
+  return f;
+}
+var curAudio = null;
+function stopAudio() { try { if (curAudio) { curAudio.pause(); curAudio = null; } } catch (e) {} }
+function playSeq(files, ondone) {
+  files = files.filter(function (f) { return f; });
+  if (!files.length) { curAudio = null; if (ondone) ondone(); return; }
+  var next = function () { playSeq(files.slice(1), ondone); };
+  stopAudio();
+  var a = new Audio(files[0]);
+  curAudio = a;
+  a.onended = next;
+  a.onerror = next;
+  a.play().catch(next);
+}
+
+// Suppress automatic PWA install prompt
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+});
+
+/* ---------- init ---------- */
+function init() {
+  updateOfflineBar();
+  window.addEventListener('online', updateOfflineBar);
+  window.addEventListener('offline', updateOfflineBar);
+
+  $('backBtn').addEventListener('click', goBack);
+  $('btnCards').addEventListener('click', startCards);
+  $('btnQuizMix').addEventListener('click', function () { startQuiz('mix'); });
+  $('btnQuizPic').addEventListener('click', function () { startQuiz('picture'); });
+  $('btnQuizDef').addEventListener('click', function () { startQuiz('define'); });
+  $('btnQuizSen').addEventListener('click', function () { startQuiz('sentence'); });
+  $('btnQuizSpell').addEventListener('click', function () { startQuiz('spell'); });
+  $('btnQuizListen').addEventListener('click', function () { startQuiz('listen'); });
+  $('matchModePic').addEventListener('click', function () { setMatchMode('pic'); });
+  $('matchModeDef').addEventListener('click', function () { setMatchMode('def'); });
+  $('btnMatch').addEventListener('click', startMatching);
+  $('matchNew').addEventListener('click', newMatchRound);
+  $('flashcard').addEventListener('click', function () {
+    flipCard();
+  });
+  $('fcPlayW').addEventListener('click', function (e) { e.stopPropagation(); playWordAudio(); });
+  $('fcPlayW2').addEventListener('click', function (e) { e.stopPropagation(); playWordAudio(); });
+  $('fcPlayE').addEventListener('click', function (e) { e.stopPropagation(); playExampleAudio(); });
+  $('fcPlayM').addEventListener('click', function (e) { e.stopPropagation(); playMeaningAudio(); });
+  // Mode change toast
+  var toastTimer = null;
+  window.showModeToast = function (msg) {
+    var t = $('modeToast');
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 1500);
+  };
+  // Audio toggles: individual on/off for Word, Meaning, Example (default all ON)
+  function getAudioToggle(key, def) {
+    try { var v = localStorage.getItem('ww_audio_' + key); return v === null ? def : v === '1'; }
+    catch (e) { return def; }
+  }
+  function setAudioToggle(key, on) {
+    try { localStorage.setItem('ww_audio_' + key, on ? '1' : '0'); } catch (e) {}
+  }
+  window.setAudioToggle = setAudioToggle;
+  window.audioW = getAudioToggle('word', true);
+  window.audioM = getAudioToggle('meaning', true);
+  window.audioE = getAudioToggle('example', true);
+  function styleToggleBtn(btn, on, cat) {
+    if (!btn) return;
+    // cat: 'audio' (blue tint), 'text' (yellow tint)
+    var bgOn = cat === 'audio' ? '#dbeafe' : '#fef3c7';
+    var bgOff = '#f3f4f6';
+    if (on) {
+      btn.style.border = '2px solid #22c55e';
+      btn.style.background = bgOn;
+      btn.style.color = '#1f2937';
+    } else {
+      btn.style.border = '2px solid #d1d5db';
+      btn.style.background = bgOff;
+      btn.style.color = '#9ca3af';
+    }
+  }
+  function updAudioBtns() {
+    var bW = $('btnAudioW'), bM = $('btnAudioM'), bE = $('btnAudioE');
+    if (bW) { bW.textContent = '🗣️'; bW.title = window.audioW ? 'Word audio on' : 'Word audio off'; styleToggleBtn(bW, window.audioW, 'audio'); }
+    if (bM) { bM.textContent = '💡'; bM.title = window.audioM ? 'Meaning audio on' : 'Meaning audio off'; styleToggleBtn(bM, window.audioM, 'audio'); }
+    if (bE) { bE.textContent = '📝'; bE.title = window.audioE ? 'Example audio on' : 'Example audio off'; styleToggleBtn(bE, window.audioE, 'audio'); }
+  }
+  updAudioBtns();
+  window.updAudioBtns = updAudioBtns;
+  var bW = $('btnAudioW');
+  if (bW) bW.addEventListener('click', function() {
+    window.audioW = !window.audioW; setAudioToggle('word', window.audioW); updAudioBtns();
+    showModeToast('🗣️ Word audio ' + (window.audioW ? 'on' : 'off'));
+  });
+  var bM = $('btnAudioM');
+  if (bM) bM.addEventListener('click', function() {
+    window.audioM = !window.audioM; setAudioToggle('meaning', window.audioM); updAudioBtns();
+    showModeToast('💡 Meaning audio ' + (window.audioM ? 'on' : 'off'));
+  });
+  var bE = $('btnAudioE');
+  if (bE) bE.addEventListener('click', function() {
+    window.audioE = !window.audioE; setAudioToggle('example', window.audioE); updAudioBtns();
+    showModeToast('📝 Example audio ' + (window.audioE ? 'on' : 'off'));
+  });
+  // Text display toggles: show/hide meaning and example text (default ON)
+  window.textM = getAudioToggle('textmeaning', true);
+  window.textE = getAudioToggle('textexample', true);
+  // Reuse getAudioToggle/setAudioToggle with different keys (they use ww_audio_ prefix, we'll use ww_text_)
+  function getTextToggle(key, def) {
+    try { var v = localStorage.getItem('ww_text_' + key); return v === null ? def : v === '1'; }
+    catch (e) { return def; }
+  }
+  function setTextToggle(key, on) {
+    try { localStorage.setItem('ww_text_' + key, on ? '1' : '0'); } catch (e) {}
+  }
+  window.setTextToggle = setTextToggle;
+  window.textM = getTextToggle('meaning', true);
+  window.textE = getTextToggle('example', true);
+  function updTextBtns() {
+    var bTM = $('btnTextM'), bTE = $('btnTextE');
+    if (bTM) { bTM.textContent = 'Abc'; bTM.title = window.textM ? 'Show meaning text' : 'Hide meaning text'; styleToggleBtn(bTM, window.textM, 'text'); }
+    if (bTE) { bTE.textContent = '"_"'; bTE.title = window.textE ? 'Show example text' : 'Hide example text'; styleToggleBtn(bTE, window.textE, 'text'); }
+  }
+  updTextBtns();
+  window.updTextBtns = updTextBtns;
+  var bTM = $('btnTextM');
+  if (bTM) bTM.addEventListener('click', function() {
+    window.textM = !window.textM; setTextToggle('meaning', window.textM); updTextBtns();
+    showModeToast('Meaning text ' + (window.textM ? 'shown' : 'hidden'));
+    renderCard();
+  });
+  var bTE = $('btnTextE');
+  if (bTE) bTE.addEventListener('click', function() {
+    window.textE = !window.textE; setTextToggle('example', window.textE); updTextBtns();
+    showModeToast('Example text ' + (window.textE ? 'shown' : 'hidden'));
+    renderCard();
+  });
+  $('flashcard').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); }
+  });
+  var bp = $('btnCardPrev'); if (bp) bp.addEventListener('click', prevCard);
+  var bn = $('btnCardNext'); if (bn) bn.addEventListener('click', nextCard);
+  $('btnAuto').addEventListener('click', toggleAuto);
+  $('btnKnow').addEventListener('click', function () { markCard(true); });
+  $('btnLearn').addEventListener('click', function () { markCard(false); });
+  // Shuffle toggle button (default ON)
+  window.shuffleOn = true;
+  try { var so = localStorage.getItem('ww_shuffle'); if (so !== null) window.shuffleOn = (so === '1'); } catch (e) {}
+  var shBtn = $('btnShuffle');
+  function updShuffleBtn() { if (shBtn) { shBtn.classList.toggle('on', window.shuffleOn); shBtn.title = window.shuffleOn ? 'Shuffle on' : 'Shuffle off'; shBtn.style.opacity = window.shuffleOn ? '1' : '0.4'; } }
+  updShuffleBtn();
+  if (shBtn) shBtn.addEventListener('click', function () {
+    window.shuffleOn = !window.shuffleOn;
+    try { localStorage.setItem('ww_shuffle', window.shuffleOn ? '1' : '0'); } catch (e) {}
+    updShuffleBtn();
+    showModeToast('🔀 Shuffle ' + (window.shuffleOn ? 'on' : 'off'));
+    reshuffle();
+  });
+  $('quizNext').addEventListener('click', nextQuestion);
+  $('spellCheck').addEventListener('click', answerSpell);
+  $('spellInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') answerSpell();
+  });
+  $('btnRetry').addEventListener('click', function () { startQuiz(lastQType); });
+  $('btnResultBack').addEventListener('click', function () { openMode(curPack); });
+  var sqHome = $('sqResultHome');
+  if (sqHome) sqHome.addEventListener('click', function() {
+    if (typeof sqQuiz !== 'undefined' && sqQuiz && sqQuiz.gradeId) {
+      if (sqQuiz.termMix) { renderSQTerms(sqQuiz.gradeId, sqQuiz.gradeName); }
+      else { renderSQTypes(sqQuiz.gradeId, sqQuiz.gradeName, sqQuiz.unit); }
+    } else {
+      show('home'); renderHome();
+    }
+  });
+
+  renderHome(); // subjects need no data
+  loadAllData();
+  try { loadSubjectQuizData(); } catch (e) {}
+}
+/* Topbar breadcrumbs - global */
+function setTopCrumbs(items) {
+  var title = $('appTitle');
+  var crumbs = $('appCrumbs');
+  if (!items || !items.length) {
+    if (title) title.hidden = false;
+    if (crumbs) crumbs.hidden = true;
+    return;
+  }
+  if (title) title.hidden = true;
+  if (!crumbs) return;
+  crumbs.hidden = false;
+  crumbs.innerHTML = '';
+  items.forEach(function(item, idx) {
+    if (idx > 0) {
+      var sep = document.createElement('span');
+      sep.className = 'sep';
+      sep.textContent = '›';
+      crumbs.appendChild(sep);
+    }
+    if (item.fn) {
+      var b = document.createElement('button');
+      b.textContent = item.label;
+      b.addEventListener('click', item.fn);
+      crumbs.appendChild(b);
+    } else {
+      var s = document.createElement('span');
+      s.className = 'cur';
+      s.textContent = item.label;
+      crumbs.appendChild(s);
+    }
+  });
+}
+/* Vocabulary breadcrumb helper */
+function vocabCrumbs(current) {
+  if (!curPack) return;
+  var subj = SUBJECTS.find(function(s) { return s.id === curPack.src; });
+  var subjLabel = subj ? subj.icon + ' ' + subj.name : curPack.src;
+  var items = [
+    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: subjLabel, fn: function() { 
+      if (curPack.src === 'plus') { openOxford(); }
+      else if (curPack.src === 'classword') { openClassWord(); }
+      else { show('grades'); }
+    }},
+    {label: curPack.title, fn: function() { openMode(curPack); }}
+  ];
+  if (current) items.push({label: current});
+  setTopCrumbs(items);
+}
+document.addEventListener('DOMContentLoaded', init);
