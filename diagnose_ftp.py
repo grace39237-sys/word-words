@@ -28,6 +28,11 @@ paths = [
     "/htdocs/totalh.net/htdocs",
     "/htdocs/totalh.net/htdocs/bible",
     "/htdocs/totalh.net/htdocs/data",
+    "/word.totalh.net",
+    "/word.totalh.net/htdocs",
+    "/word.totalh.net/htdocs/data",
+    "/word.totalh.net/htdocs/bible",
+    "/word.totalh.net/htdocs/js",
 ]
 
 for p in paths:
