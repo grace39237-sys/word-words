@@ -19,6 +19,10 @@
   }
   header h1 { font-size: 22px; letter-spacing: .3px; }
   header p { font-size: 13px; opacity: .9; margin-top: 2px; }
+  .bookcrumbs { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 13px; }
+  .bookcrumbs a { color: #fff; background: rgba(255,255,255,.25); text-decoration: none; padding: 4px 10px; border-radius: 99px; font-weight: 700; }
+  .bookcrumbs .sep { color: rgba(255,255,255,.75); font-weight: 700; }
+  .bookcrumbs .cur { font-size: 15px; font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(85,80,135,.4); }
   .wrap { max-width: 760px; margin: 0 auto; padding: 14px; }
 
   /* Term navigation (horizontal row) */
@@ -121,11 +125,11 @@
 </head>
 <body>
 <header>
-  <h1>🔢 Primary 7 · Mathematics</h1>
+  <h1>📖 Primary 7 · Mathematics</h1>
   <p>P7 Math Textbook — Interactive</p>
+  <nav class="bookcrumbs" id="bookCrumbs"></nav>
 </header>
 <div class="wrap">
-  <a href="../index.html" style="position:absolute;left:12px;top:12px;background:rgba(255,255,255,.85);color:#4c3fb3;font-weight:700;font-size:14px;text-decoration:none;padding:7px 13px;border-radius:99px;box-shadow:0 3px 0 rgba(100,88,176,.4)">← WordWords</a>
   <a id="quizBtn" href="#" style="display:none;margin:14px auto 0;text-align:center;background:#ff9f2e;color:#fff;font-weight:800;font-size:18px;text-decoration:none;padding:13px;border-radius:16px;box-shadow:0 5px 0 #d97c06;">❓ Random Quiz — this term's questions!</a>
   <div class="termnav" id="termNav"></div>
   <div class="chapnav" id="chapNav"></div>
@@ -171,13 +175,129 @@ function bindWords(scope, lesson) {
 
 /* ---- Word card ---- */
 var wcWord = '';
+var wcExText = '';
 function openWord(kw, fallback) {
-  if (!kw) { wcWord = fallback || ''; el('wcWord').textContent = wcWord; el('wcMean').textContent = ''; el('wcEx').textContent = ''; }
-  else { wcWord = kw[0]; el('wcWord').textContent = kw[0]; el('wcMean').textContent = kw[1]; el('wcEx').textContent = kw[2] ? ('“' + kw[2] + '”') : ''; }
+  if (!kw) { wcWord = fallback || ''; wcExText = ''; el('wcWord').textContent = wcWord; el('wcMean').textContent = ''; el('wcEx').textContent = ''; }
+  else { wcWord = kw[0]; wcExText = kw[2] || ''; el('wcWord').textContent = kw[0]; el('wcMean').textContent = kw[1]; el('wcEx').textContent = kw[2] ? ('“' + kw[2] + '”') : ''; }
   el('wordCard').classList.add('open');
 }
 function closeWord() { el('wordCard').classList.remove('open'); }
-function speak(txt) {}
+
+function sha1Hex(str) {
+  var utf8 = unescape(encodeURIComponent(str));
+  function L(x, n) { return (x << n) | (x >>> (32 - n)); }
+  var H = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
+  var K = [0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xCA62C1D6];
+  var len = utf8.length, bytes = [], i, t;
+  for (i = 0; i < len; i++) bytes.push(utf8.charCodeAt(i));
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  var bitLen = len * 8;
+  for (var sh = 56; sh >= 0; sh -= 8) bytes.push(Math.floor(bitLen / Math.pow(2, sh)) % 256);
+  var w = new Array(80);
+  for (var chunk = 0; chunk < bytes.length; chunk += 64) {
+    for (t = 0; t < 16; t++) w[t] = (bytes[chunk + t * 4] << 24) | (bytes[chunk + t * 4 + 1] << 16) | (bytes[chunk + t * 4 + 2] << 8) | bytes[chunk + t * 4 + 3];
+    for (t = 16; t < 80; t++) w[t] = L(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1);
+    var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4];
+    for (t = 0; t < 80; t++) {
+      var stage = Math.floor(t / 20), f, k = K[stage];
+      if (stage === 0) f = (b & c) | (~b & d);
+      else if (stage === 1) f = b ^ c ^ d;
+      else if (stage === 2) f = (b & c) | (b & d) | (c & d);
+      else f = b ^ c ^ d;
+      var tmp = (L(a, 5) + f + e + k + w[t]) | 0;
+      e = d; d = c; c = L(b, 30); b = a; a = tmp;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0; H[4] = (H[4] + e) | 0;
+  }
+  return H.map(function(h) { return ('00000000' + (h >>> 0).toString(16)).slice(-8); }).join('');
+}
+var BOOK_AUDIO_BASE = 'audio/';
+var __chain = 0, __audioEl = null, __played = 0, __playing = false, __initFlow = false;
+function stopPlay() {
+  __chain++;
+  __playing = false;
+  /* Fully kill the old element: pause alone does not always stop an
+     audio whose play() is still pending (slow network, first load), so
+     a second play can overlap it and the same sentence sounds twice.
+     Clearing handlers + src + load() aborts the pending request. */
+  if (__audioEl) { try { __audioEl.onended = null; __audioEl.onerror = null; __audioEl.pause(); __audioEl.removeAttribute('src'); __audioEl.load(); } catch (e) {} __audioEl = null; }
+}
+function cleanSeg(t) { return t.replace(/\s+/g, ' ').trim(); }
+/* Story segments in order: only the story paragraphs. Question boxes are
+   excluded on purpose: their textContent also contains the option labels. */
+function flowSegs() {
+  var box = el('flowBox');
+  if (box) {
+    var out = [];
+    Array.prototype.forEach.call(box.querySelectorAll('p.flowtext'), function(p) {
+      var t = cleanSeg(p.textContent);
+      if (t) out.push(t);
+    });
+    return out;
+  }
+  var lt = document.querySelector('p.ltext');
+  return lt && cleanSeg(lt.textContent) ? [cleanSeg(lt.textContent)] : [];
+}
+/* Play from absolute index start onward. A missing file is skipped
+   silently: no TTS fallback by design, so silence means the file is not
+   uploaded yet instead of hiding behind a synthetic voice. */
+function playFrom(segs, start) {
+  stopPlay();
+  var my = __chain;
+  __playing = true;
+  function step(j) {
+    if (my !== __chain) return;
+    if (j >= segs.length) { __playing = false; return; }
+    var txt = segs[j], advanced = false;
+    function next() {
+      if (advanced) return; advanced = true;
+      __played = j + 1;
+      step(j + 1);
+    }
+    var a = new Audio();
+    __audioEl = a;
+    a.onended = next;
+    a.onerror = next;
+    a.src = BOOK_AUDIO_BASE + sha1Hex(txt).slice(0, 16) + '.mp3';
+    var pr = a.play();
+    if (pr && pr.catch) pr.catch(next);
+  }
+  step(start);
+}
+/* Listen: continue from the first not-yet-played segment. If the whole
+   revealed story was already played, start over from the beginning. */
+function playTail() {
+  var segs = flowSegs();
+  if (!segs.length) return;
+  if (__played >= segs.length) __played = 0;
+  playFrom(segs, __played);
+}
+/* One segment on its own (word card). Does not move the story position. */
+function playOne(txt) {
+  stopPlay();
+  var my = __chain;
+  __playing = true;
+  function done() { if (my === __chain) __playing = false; }
+  var a = new Audio();
+  __audioEl = a;
+  a.onended = done;
+  a.onerror = done;
+  a.src = BOOK_AUDIO_BASE + sha1Hex(txt).slice(0, 16) + '.mp3';
+  var pr = a.play();
+  if (pr && pr.catch) pr.catch(done);
+}
+function speak(txt) { playOne(txt); }
+/* A segment revealed by the child's own tap (Continue / choice) plays
+   right away: audio already playing is stopped first, so the new
+   sentence is always heard instead of being dropped. Never during the
+   initial render of a lesson (no user gesture yet). */
+function autoPlayNew() {
+  if (__initFlow) return;
+  var segs = flowSegs();
+  if (!segs.length) return;
+  playFrom(segs, segs.length - 1);
+}
 
 /* ---- Navigation (same as before) ---- */
 function renderTerms() {
@@ -218,7 +338,7 @@ function flowNext() {
   if (blk.t) {
     var p = document.createElement('p');
     p.className = 'flowtext'; p.innerHTML = richText(blk.t, l);
-    box.appendChild(p); bindWords(p, l);
+    box.appendChild(p); bindWords(p, l); autoPlayNew();
     if (flowStep < l.flow.length) {
       var c = document.createElement('button');
       c.className = 'contbtn'; c.textContent = 'Continue ▶';
@@ -238,7 +358,7 @@ function flowNext() {
         b.classList.add('chosen');
         var p = document.createElement('p');
         p.className = 'flowtext'; p.innerHTML = richText(o.t, l);
-        box.appendChild(p); bindWords(p, l);
+        box.appendChild(p); bindWords(p, l); autoPlayNew();
         if (flowStep < l.flow.length) {
           var c = document.createElement('button');
           c.className = 'contbtn'; c.textContent = 'Continue ▶';
@@ -257,7 +377,7 @@ function showAgain() {
   if (box.querySelector('.againbtn')) return;
   var a = document.createElement('button');
   a.className = 'againbtn'; a.textContent = '↺ Read again — try other choices!';
-  a.onclick = function() { flowStep = 0; box.innerHTML = ''; flowNext(); };
+  a.onclick = function() { stopPlay(); __played = 0; flowStep = 0; box.innerHTML = ''; __initFlow = true; flowNext(); __initFlow = false; };
   box.appendChild(a);
 }
 
@@ -279,28 +399,55 @@ function renderContent() {
   var lessons = theme.lessons;
   if (!lessons.length) { c.innerHTML = '<div class="empty">📚 Lessons for “' + theme.name + '” are coming soon.</div>'; return; }
   var l = lessons[curLesson];
+  stopPlay(); __played = 0;
   var head = '<div class="pic">' + l.pic + '</div><h2>' + l.title + '</h2>' +
     '<div class="goal">🎯 <b>I can…</b> ' + l.goal.replace(/^I can\s*/i, '') + '</div>' +
     '<button class="listenbtn" id="listenBtn">🔊 Listen to the story</button>';
   if (l.flow) {
     c.innerHTML = head + '<div id="flowBox"></div>' + '<div id="tailBox">' + lessonTail(l) + '</div>';
-    flowStep = 0; el('flowBox').innerHTML = ''; flowNext();
+    flowStep = 0; el('flowBox').innerHTML = ''; __initFlow = true; flowNext(); __initFlow = false;
   } else if (l.text) {
     c.innerHTML = head + '<p class="ltext">' + richText(l.text, l) + '</p>' + lessonTail(l);
     bindWords(c, l);
   }
   bindWords(el('tailBox') || c, l);
   var lb = el('listenBtn');
-  if (lb) lb.onclick = function() {
-    var txt = (el('flowBox') || c).textContent.replace(/\s+/g, ' ').trim();
-    speak(txt);
-  };
+  if (lb) lb.onclick = function() { playTail(); };
   var pv = BOOK.terms[curTerm].themes[curTheme].lessons;
   c.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function renderAll() { renderTerms(); renderChaps(); renderLessons(); renderContent(); }
+function renderBookCrumbs() {
+  var nav = document.getElementById('bookCrumbs');
+  if (!nav || typeof BOOK === 'undefined') return;
+  var names = { KG: 'Kindergarten', P1: 'Primary 1', P2: 'Primary 2', P3: 'Primary 3', P4: 'Primary 4', P5: 'Primary 5', P6: 'Primary 6', P7: 'Primary 7' };
+  var grade = names[BOOK.grade] || BOOK.grade || '';
+  var cur = document.createElement('span');
+  cur.className = 'cur';
+  cur.textContent = (grade ? grade + ' · ' : '') + (BOOK.subject || '');
+  function crumbLink(text, href) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.textContent = text;
+    return a;
+  }
+  function sep() {
+    var s = document.createElement('span');
+    s.className = 'sep';
+    s.textContent = '›';
+    return s;
+  }
+  nav.appendChild(crumbLink('🏠 Home', '../index.html'));
+  nav.appendChild(sep());
+  nav.appendChild(crumbLink('📖 Books', '../index.html'));
+  nav.appendChild(sep());
+  nav.appendChild(cur);
+}
 el('wcClose').onclick = closeWord;
 el('wcSpeak').onclick = function() { speak(wcWord); };
+el('wcEx').style.cursor = 'pointer';
+el('wcEx').onclick = function() { if (wcExText) speak(wcExText); };
+renderBookCrumbs();
 renderAll();
 </script>
 
