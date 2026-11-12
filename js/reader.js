@@ -73,7 +73,7 @@ var SKIPW = {a:1, an:1, the:1, in:1, on:1, at:1, to:1, of:1, for:1, with:1, by:1
 function drawReader() {
   var t = readerItem.texts[readerLevel] || readerItem.texts.starter;
   var body = $('readerBody');
-  body.innerHTML = '';
+  body.innerHTML = ''; var storyImgs = (readerKind === 'stories' && readerItem.images && readerItem.images.length) ? readerItem.images : []; function storyImg(src, label) { var im = document.createElement('img'); im.className = 'storyimg'; im.src = src; im.alt = label; im.loading = 'lazy'; im.style.maxWidth = '100%'; im.style.height = 'auto'; im.style.display = 'block'; im.style.margin = '14px auto'; im.style.borderRadius = '12px'; return im; }
   var sentences = t.split('\n');
   var sid = readerItem.id || readerItem.ref.replace(/[^a-z0-9]/gi, '');
   sentences.forEach(function (s, idx) {
@@ -110,9 +110,9 @@ function drawReader() {
     });
     wrap.appendChild(btn);
     wrap.appendChild(txt);
-    body.appendChild(wrap);
+    body.appendChild(wrap); if (storyImgs[0] && idx === 0) body.appendChild(storyImg(storyImgs[0], 'Story beginning')); if (storyImgs[1] && idx === Math.floor(sentences.length / 2)) body.appendChild(storyImg(storyImgs[1], 'Story middle'));
   });
-  var moral = $('readerMoral');
+  if (storyImgs[2]) body.appendChild(storyImg(storyImgs[2], 'Story ending')); var moral = $('readerMoral');
   if (readerKind === 'stories' && readerItem.moral) {
     moral.textContent = '💡 ' + readerItem.moral;
     moral.hidden = false;
