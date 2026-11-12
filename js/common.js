@@ -180,6 +180,14 @@ function playSfx(type) {
   } catch (e) {}
 }
 
+/* ---------- narration speed (story book, 5 levels) ---------- */
+var NARRATION_SPEED_RATES = [0.6, 0.7, 0.8, 0.85, 1.0];
+var NARRATION_SPEED_KEY = 'wordwords.narrationSpeedLevel';
+var NARRATION_SPEED_DEFAULT = 4;
+function getNarrationSpeedLevel() { try { var v = parseInt(localStorage.getItem(NARRATION_SPEED_KEY), 10); if (v >= 1 && v <= 5) return v; } catch (e) {} return NARRATION_SPEED_DEFAULT; }
+function getNarrationSpeedRate() { return NARRATION_SPEED_RATES[getNarrationSpeedLevel() - 1]; }
+function setNarrationSpeedLevel(level) { level = parseInt(level, 10); if (isNaN(level)) level = NARRATION_SPEED_DEFAULT; level = Math.max(1, Math.min(5, level)); try { localStorage.setItem(NARRATION_SPEED_KEY, String(level)); } catch (e) {} applyNarrationSpeed(); return level; }
+function applyNarrationSpeed() { var rate = getNarrationSpeedRate(); try { if (audioEl) { audioEl.playbackRate = rate; audioEl.preservesPitch = true; } } catch (e) {} try { if (curAudio) { curAudio.playbackRate = rate; curAudio.preservesPitch = true; } } catch (e) {} return rate; }
 function playAudio(url, rate) {
   if (!url) return;
   try {
@@ -221,6 +229,7 @@ function playSeq(files, ondone) {
   stopAudio();
   var a = new Audio(files[0]);
   curAudio = a;
+  try { a.playbackRate = getNarrationSpeedRate(); a.preservesPitch = true; } catch (e) {}
   a.onended = next;
   a.onerror = next;
   a.play().catch(next);
