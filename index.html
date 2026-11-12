@@ -10,7 +10,13 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="styles.v23.css?v=29">
-</head>
+<style>
+  .speedpill{display:inline-flex;align-items:center;gap:4px;border:1px solid #ccc;border-radius:999px;padding:2px 4px}
+  .speedpill .chipbtn{padding:2px 8px}
+  .speednum{min-width:1em;text-align:center;font-weight:700}
+  .speedbtn:disabled{opacity:.4}
+  
+</style></head>
 <body>
 <div id="offlinebar" class="offlinebar" hidden>📴 You're offline — connect to the internet to study.</div>
 
@@ -123,6 +129,7 @@
       <button id="readerL2" class="chipbtn">🌿 Easy</button>
       <button id="readerL3" class="chipbtn">🌳 Intermediate</button>
       <button id="readerPlayAll" class="chipbtn">▶ Play All</button>
+      <span class="speedpill" id="readerSpeedPill" title="Narration speed"><button id="readerSpeedMinus" class="chipbtn speedbtn" type="button" aria-label="Slower narration">-</button><span id="readerSpeedLevel" class="speednum">4</span><button id="readerSpeedPlus" class="chipbtn speedbtn" type="button" aria-label="Faster narration">+</button></span>
     </div>
     <div id="readerBody" class="readerbody"></div>
     <p id="readerMoral" class="readermoral"></p>
