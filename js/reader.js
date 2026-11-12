@@ -144,6 +144,7 @@ function showWordPop(word, def) {
 
 function playAudioFile(file, onend) {
   var a = new Audio(file);
+  try { a.playbackRate = getNarrationSpeedRate(); a.preservesPitch = true; } catch (e) {}
   a.onended = onend;
   a.onerror = onend;
   a.play().catch(onend);
@@ -170,5 +171,12 @@ document.addEventListener('DOMContentLoaded', function () {
       $('readerPlayAll').textContent = '▶ Play All';
     });
   });
+  // Narration speed pill, next to Play All
+  function updSpeedPill() { var lv = getNarrationSpeedLevel(); var n = $('readerSpeedLevel'); if (n) n.textContent = lv; var mn = $('readerSpeedMinus'); if (mn) mn.disabled = (lv <= 1); var pl = $('readerSpeedPlus'); if (pl) pl.disabled = (lv >= 5); }
+  var speedMinus = $('readerSpeedMinus');
+  if (speedMinus) speedMinus.addEventListener('click', function () { setNarrationSpeedLevel(getNarrationSpeedLevel() - 1); updSpeedPill(); });
+  var speedPlus = $('readerSpeedPlus');
+  if (speedPlus) speedPlus.addEventListener('click', function () { setNarrationSpeedLevel(getNarrationSpeedLevel() + 1); updSpeedPill(); });
+  updSpeedPill();
 });
 
