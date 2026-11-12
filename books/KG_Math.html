@@ -103,7 +103,7 @@
   .choicebox button:disabled { opacity: .55; cursor: default; }
   .contbtn, .listenbtn, .againbtn { border: none; border-radius: 14px; cursor: pointer; font-weight: 800; }
   .contbtn { display: block; margin: 4px auto 16px; padding: 12px 26px; font-size: 16px; color: #fff; background: #dd8aa8; box-shadow: 0 4px 0 #b85f83; }
-  .speedpill{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:4px 6px;font-size:14px;font-weight:700;color:#2f5aa8;background:#eaf3ff;border-radius:99px;box-shadow:0 3px 0 #a9c8f5;vertical-align:middle;} .speedpill button{width:26px;height:26px;border:none;border-radius:50%;cursor:pointer;font-size:16px;font-weight:800;color:#fff;background:#8a7bd6;} .speedpill button:disabled{opacity:.4;cursor:default;} .speedpill .speednum{min-width:18px;text-align:center;} .listenbtn { padding: 9px 16px; font-size: 14px; color: #2f5aa8; background: #eaf3ff; box-shadow: 0 3px 0 #a9c8f5; margin-bottom: 12px; }
+  .listenbtn { padding: 9px 16px; font-size: 14px; color: #2f5aa8; background: #eaf3ff; box-shadow: 0 3px 0 #a9c8f5; margin-bottom: 12px; }
   .againbtn { display: block; margin: 0 auto 16px; padding: 11px 22px; font-size: 15px; color: #6458b0; background: #efeaff; box-shadow: 0 3px 0 #b9aef5; }
   /* ==== Word card (bottom sheet) ==== */
   #wordCard { position: fixed; left: 0; right: 0; bottom: 0; z-index: 99; background: #fff; border-radius: 24px 24px 0 0; box-shadow: 0 -6px 24px rgba(60,40,120,.35); padding: 20px 22px 26px; transform: translateY(110%); transition: transform .25s; max-width: 760px; margin: 0 auto; }
@@ -208,7 +208,7 @@ function sha1Hex(str) {
   }
   return H.map(function(h) { return ('00000000' + (h >>> 0).toString(16)).slice(-8); }).join('');
 }
-var BOOK_AUDIO_BASE = 'audio/';  /* ---------- narration speed (textbook, 5 levels; same as story book) ---------- */ var NARRATION_SPEED_RATES = [0.6, 0.7, 0.8, 0.85, 1.0]; var NARRATION_SPEED_KEY = 'wordwords.narrationSpeedLevel'; var NARRATION_SPEED_DEFAULT = 4; function getNarrationSpeedLevel() { try { var v = parseInt(localStorage.getItem(NARRATION_SPEED_KEY), 10); if (v >= 1 && v <= 5) return v; } catch (e) {} return NARRATION_SPEED_DEFAULT; } function getNarrationSpeedRate() { return NARRATION_SPEED_RATES[getNarrationSpeedLevel() - 1]; } function setNarrationSpeedLevel(level) { level = parseInt(level, 10); if (isNaN(level)) level = NARRATION_SPEED_DEFAULT; level = Math.max(1, Math.min(5, level)); try { localStorage.setItem(NARRATION_SPEED_KEY, String(level)); } catch (e) {} applyNarrationSpeed(); updSpeedPill(); } function applyNarrationSpeed() { var rate = getNarrationSpeedRate(); try { if (__audioEl) { __audioEl.playbackRate = rate; __audioEl.preservesPitch = true; } } catch (e) {} } function updSpeedPill() { var lv = getNarrationSpeedLevel(); var n = el('speedLevel'); if (n) n.textContent = lv; var m = el('speedMinus'); if (m) m.disabled = lv <= 1; var p = el('speedPlus'); if (p) p.disabled = lv >= 5; }
+var BOOK_AUDIO_BASE = 'audio/';
 var __chain = 0, __audioEl = null, __played = 0, __playing = false, __initFlow = false;
 function stopPlay() {
   __chain++;
@@ -251,7 +251,7 @@ function playFrom(segs, start) {
       __played = j + 1;
       step(j + 1);
     }
-    var a = new Audio(); a.playbackRate = getNarrationSpeedRate(); a.preservesPitch = true;
+    var a = new Audio();
     __audioEl = a;
     a.onended = next;
     a.onerror = next;
@@ -275,7 +275,7 @@ function playOne(txt) {
   var my = __chain;
   __playing = true;
   function done() { if (my === __chain) __playing = false; }
-  var a = new Audio(); a.playbackRate = getNarrationSpeedRate(); a.preservesPitch = true;
+  var a = new Audio();
   __audioEl = a;
   a.onended = done;
   a.onerror = done;
@@ -398,7 +398,7 @@ function renderContent() {
   stopPlay(); __played = 0;
   var head = '<div class="pic">' + l.pic + '</div><h2>' + l.title + '</h2>' +
     '<div class="goal">🎯 <b>I can…</b> ' + l.goal.replace(/^I can\s*/i, '') + '</div>' +
-    '<button class="listenbtn" id="listenBtn">🔊 Listen to the story</button>' + '<span class="speedpill"><button type="button" id="speedMinus" aria-label="Slower">-</button><span class="speednum" id="speedLevel">4</span><button type="button" id="speedPlus" aria-label="Faster">+</button></span>';
+    '<button class="listenbtn" id="listenBtn">🔊 Listen to the story</button>';
   if (l.flow) {
     c.innerHTML = head + '<div id="flowBox"></div>' + '<div id="tailBox">' + lessonTail(l) + '</div>';
     flowStep = 0; el('flowBox').innerHTML = ''; __initFlow = true; flowNext(); __initFlow = false;
@@ -408,7 +408,7 @@ function renderContent() {
   }
   bindWords(el('tailBox') || c, l);
   var lb = el('listenBtn');
-  if (lb) lb.onclick = function() { playTail(); }; var sm = el('speedMinus'); if (sm) sm.onclick = function() { setNarrationSpeedLevel(getNarrationSpeedLevel() - 1); }; var sp = el('speedPlus'); if (sp) sp.onclick = function() { setNarrationSpeedLevel(getNarrationSpeedLevel() + 1); }; updSpeedPill();
+  if (lb) lb.onclick = function() { playTail(); };
   var pv = BOOK.terms[curTerm].themes[curTheme].lessons;
   c.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
