@@ -28,7 +28,7 @@ function renderReadLevels(kind) {
     items.forEach(function (it) {
       var book = document.createElement('button');
       book.className = 'book';
-      book.innerHTML = '<span class="bookicon">' + it.icon + '</span><span class="booktitle">' + it.title + '</span>';
+          book.innerHTML = (it.images && it.images[0] ? '<img class="bookcover" src="' + it.images[0] + '" alt="' + it.title + '" loading="lazy" style="max-width:100%;height:auto;display:block;border-radius:12px">' : '<span class="bookicon">' + it.icon + '</span>') + '<span class="booktitle">' + it.title + '</span>';
       book.addEventListener('click', function () { openReader(kind, it, 'starter'); });
       shelf.appendChild(book);
     });
