@@ -85,6 +85,7 @@ function drawReader() {
     var afile = 'audio/story_' + sid + '_' + readerLevel + '_' + idx + '.mp3';
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
+      if (readerPlaying) { readerPlaying = false; $('readerPlayAll').textContent = '▶ Play All'; }
       document.querySelectorAll('.sentplay.playing').forEach(function (b) { b.classList.remove('playing'); });
       btn.classList.add('playing');
       playAudioFile(afile, function () { btn.classList.remove('playing'); });
@@ -143,7 +144,9 @@ function showWordPop(word, def) {
 }
 
 function playAudioFile(file, onend) {
+  stopAudio();
   var a = new Audio(file);
+  curAudio = a;
   try { a.playbackRate = getNarrationSpeedRate(); a.preservesPitch = true; } catch (e) {}
   a.onended = onend;
   a.onerror = onend;
@@ -166,6 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     readerPlaying = true;
     $('readerPlayAll').textContent = '⏹ Stop';
+    document.querySelectorAll('.sentplay.playing').forEach(function (b) { b.classList.remove('playing'); });
     playSeq(files, function () {
       readerPlaying = false;
       $('readerPlayAll').textContent = '▶ Play All';
