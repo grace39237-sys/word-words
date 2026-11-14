@@ -4,6 +4,7 @@
 /* ---------- reading: stories & bible ---------- */
 var STORIES = null, BIBLE = null;
 var readerItem = null, readerKind = null, readerLevel = 'starter';
+var readerPlaying = false;
 
 function loadReading(cb) {
   var n = 0;
@@ -158,7 +159,6 @@ document.addEventListener('DOMContentLoaded', function () {
   $('readerL2').addEventListener('click', function () { readerLevel = 'easy'; drawReader(); });
   $('readerL3').addEventListener('click', function () { readerLevel = 'middle'; drawReader(); });
   // Play All: play all sentences in order
-  var readerPlaying = false;
   $('readerPlayAll').addEventListener('click', function () {
     if (readerPlaying) { stopAudio(); readerPlaying = false; $('readerPlayAll').textContent = '▶ Play All'; return; }
     var t = readerItem.texts[readerLevel] || readerItem.texts.starter;
