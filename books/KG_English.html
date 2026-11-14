@@ -251,11 +251,12 @@ function playFrom(segs, start) {
       __played = j + 1;
       step(j + 1);
     }
-    var a = new Audio(); a.playbackRate = getNarrationSpeedRate(); a.preservesPitch = true;
+    var a = new Audio();
     __audioEl = a;
     a.onended = next;
     a.onerror = next;
     a.src = BOOK_AUDIO_BASE + sha1Hex(txt).slice(0, 16) + '.mp3';
+   a.playbackRate = getNarrationSpeedRate(); a.preservesPitch = true; a.defaultPlaybackRate = getNarrationSpeedRate();
     var pr = a.play();
     if (pr && pr.catch) pr.catch(next);
   }
@@ -275,11 +276,12 @@ function playOne(txt) {
   var my = __chain;
   __playing = true;
   function done() { if (my === __chain) __playing = false; }
-  var a = new Audio(); a.playbackRate = getNarrationSpeedRate(); a.preservesPitch = true;
+  var a = new Audio();
   __audioEl = a;
   a.onended = done;
   a.onerror = done;
   a.src = BOOK_AUDIO_BASE + sha1Hex(txt).slice(0, 16) + '.mp3';
+ a.playbackRate = getNarrationSpeedRate(); a.preservesPitch = true; a.defaultPlaybackRate = getNarrationSpeedRate();
   var pr = a.play();
   if (pr && pr.catch) pr.catch(done);
 }
