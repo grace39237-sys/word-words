@@ -1,6 +1,5 @@
-# Word audio at the repo root (audio/) is never stored here (deployed separately; the server copy is kept).
-# Book audio (books/audio/) IS stored here so it deploys with the books.
-/audio/
+# Word audio (audio/) IS stored here now (fetched from the server 2026-11-15
+# for management; ~450MB). Book audio (books/audio/) is also stored here.
 # Server-only secret — lives ONLY in mango_key.php on the server, never here
 mango_key.php
 # User feedback data

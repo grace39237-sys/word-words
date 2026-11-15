@@ -1,0 +1,47 @@
+# One-time fetch: download the live word audio folder from the InfinityFree
+# FTP server into ./audio/ and commit it to this repo, so the word audio
+# (Oxford _w/_e/_m + Class Word _w/_e, ~450MB) is versioned and manageable.
+#
+# How it works:
+# 1. Runs fetch_word_audio.py (ftplib, download-only, resumable by size).
+# 2. Commits ./audio/ and pushes to main.
+# After the fetch, delete this workflow + fetch_word_audio.py, or keep them
+# for a future re-sync (re-running only fetches files missing/changed).
+#
+# Trigger: Actions tab -> "Fetch word audio from server" -> Run workflow.
+# The deploy workflow will sync ./audio/ to the server afterwards; the files
+# are identical to the live copies, so the deploy should skip them.
+name: Fetch word audio from server
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Download word audio from FTP
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 fetch_word_audio.py
+
+      - name: Commit audio files
+        run: |
+          git config user.name "Mu"
+          git config user.email "grace39237@gmail.com"
+          git add audio/
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git commit -m "Add word audio from server (Oxford + Class Word, w/e/m)"
+            git push origin main
+          fi
