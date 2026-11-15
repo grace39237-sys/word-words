@@ -1,17 +1,23 @@
-"""One-time fetch: download the live word audio folder from the InfinityFree
-FTP server into ./audio/ so it can be committed to this repo.
+"""Fetch the live word audio folder from the InfinityFree FTP server into
+./audio/ so it can be committed to this repo.
 
-- Source: /word.totalh.net/htdocs/audio/ on the FTP server (the live site's
-  word audio: Oxford _w/_e/_m + Class Word _w/_e).
+Why a manifest (not a directory listing):
+  The FTP directory listing (MLSD/LIST) is truncated at ~5,000 entries on
+  this server, so a listing-based download silently misses most files
+  (the first fetch got only 4,998 of ~21,000). Instead this script reads
+  audio_manifest.txt — the full list of audio filenames referenced by
+  data/words.json + data/class_words.json — and tries each one by name.
+  A 550 error means the file truly does not exist on the server.
+
+- Source: /word.totalh.net/htdocs/audio/ on the FTP server.
 - Destination: ./audio/ in the repo checkout.
 - Resumable: files that already exist locally with a matching size are
   skipped, so a re-run after an interruption only fetches what's missing.
 - Read-only on the server: downloads only, no uploads/deletes.
-- Prints a summary: files downloaded, skipped, failed, total bytes.
+- Prints a summary: downloaded, skipped, missing-on-server, failed,
+  total bytes, and the local ./audio/ count afterwards.
 
 Run by .github/workflows/fetch-word-audio.yml (workflow_dispatch).
-Delete this script and its workflow after the one-time fetch, or keep them
-for a future re-sync.
 """
 
 import ftplib
@@ -24,84 +30,74 @@ PW = os.environ["FTP_PASSWORD"]
 
 REMOTE_DIR = "/word.totalh.net/htdocs/audio"
 LOCAL_DIR = "audio"
+MANIFEST = "audio_manifest.txt"
 
 downloaded = 0
 skipped = 0
+missing = 0
 failed = []
 total_bytes = 0
 
 
-def ensure_local_dir(path):
-    os.makedirs(path, exist_ok=True)
-
-
-def download_file(ftp, remote_path, local_path):
-    global downloaded, skipped, total_bytes
-    # Skip if local file exists with matching size.
-    try:
-        remote_size = ftp.size(remote_path)
-    except Exception:
-        remote_size = None
-    if os.path.exists(local_path) and remote_size is not None:
-        if os.path.getsize(local_path) == remote_size:
-            skipped += 1
-            return
-    ensure_local_dir(os.path.dirname(local_path))
-    try:
-        with open(local_path, "wb") as f:
-            ftp.retrbinary("RETR " + remote_path, f.write)
-        downloaded += 1
-        total_bytes += os.path.getsize(local_path)
-        if downloaded % 1000 == 0:
-            print(f"  ... downloaded {downloaded} files so far", flush=True)
-    except Exception as e:
-        failed.append((remote_path, str(e)))
-        print(f"  FAILED {remote_path}: {e}", flush=True)
-        try:
-            os.remove(local_path)
-        except OSError:
-            pass
-
-
-def walk_and_download(ftp, remote_dir, local_dir):
-    ensure_local_dir(local_dir)
-    try:
-        entries = list(ftp.mlsd(remote_dir))
-    except Exception:
-        # Fallback: LIST parsing (name only; assume files).
-        names = []
-        ftp.cwd(remote_dir)
-        ftp.retrlines("LIST", lambda line: names.append(line.split()[-1]))
-        entries = [(n, {"type": "file"}) for n in names if n not in (".", "..")]
-    for name, facts in entries:
-        if name in (".", ".."):
-            continue
-        remote_path = remote_dir.rstrip("/") + "/" + name
-        local_path = os.path.join(local_dir, name)
-        ftype = facts.get("type", "file")
-        if ftype == "dir":
-            walk_and_download(ftp, remote_path, local_path)
-        else:
-            download_file(ftp, remote_path, local_path)
-
-
 def main():
+    global downloaded, skipped, missing, total_bytes
+    with open(MANIFEST) as f:
+        names = [line.strip() for line in f if line.strip()]
+    print(f"Manifest: {len(names)} expected files.", flush=True)
     print(f"Connecting to {HOST} as {USER} ...", flush=True)
     ftp = ftplib.FTP(HOST, USER, PW, timeout=60)
     print("WELCOME:", ftp.getwelcome(), flush=True)
-    print(f"Downloading {REMOTE_DIR} -> ./{LOCAL_DIR}/", flush=True)
-    walk_and_download(ftp, REMOTE_DIR, LOCAL_DIR)
+    ftp.cwd(REMOTE_DIR)
+    os.makedirs(LOCAL_DIR, exist_ok=True)
+    for i, name in enumerate(names, 1):
+        local_path = os.path.join(LOCAL_DIR, name)
+        # Skip if local file exists with matching size.
+        try:
+            remote_size = ftp.size(name)
+        except Exception:
+            remote_size = None
+        if remote_size is None:
+            # size() failed: the file may not exist. Try RETR anyway;
+            # a 550 confirms it is missing.
+            pass
+        elif os.path.exists(local_path) and os.path.getsize(local_path) == remote_size:
+            skipped += 1
+            continue
+        try:
+            with open(local_path, "wb") as f:
+                ftp.retrbinary("RETR " + name, f.write)
+            downloaded += 1
+            total_bytes += os.path.getsize(local_path)
+        except ftplib.error_perm as e:
+            # 550 = file does not exist on the server.
+            missing += 1
+            try:
+                os.remove(local_path)
+            except OSError:
+                pass
+        except Exception as e:
+            failed.append((name, str(e)))
+            print(f"  FAILED {name}: {e}", flush=True)
+            try:
+                os.remove(local_path)
+            except OSError:
+                pass
+        if i % 1000 == 0:
+            print(f"  ... {i}/{len(names)} checked "
+                  f"(downloaded {downloaded}, skipped {skipped}, "
+                  f"missing {missing}, failed {len(failed)})", flush=True)
     try:
         ftp.quit()
     except Exception:
         pass
     print("=== SUMMARY ===")
+    print(f"expected: {len(names)}")
     print(f"downloaded: {downloaded} files, {total_bytes / 1024 / 1024:.1f} MB")
     print(f"skipped (already present, size matches): {skipped}")
+    print(f"missing on server: {missing}")
     print(f"failed: {len(failed)}")
-    for path, err in failed[:20]:
-        print(f"  FAILED {path}: {err}")
-    # Count what we have locally now.
+    for name, err in failed[:20]:
+        print(f"  FAILED {name}: {err}")
     count = 0
     size = 0
     for root, _dirs, files in os.walk(LOCAL_DIR):
