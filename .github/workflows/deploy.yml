@@ -1,8 +1,14 @@
 # Deploy the learning site (word.totalh.net) to InfinityFree on every push to main.
 # Secrets FTP_SERVER / FTP_USERNAME / FTP_PASSWORD must be set in the repo's
 # GitHub Settings -> Secrets and variables -> Actions before the first deploy.
-# The deploy never deletes server files, so audio/ and mango_key.php on the
-# server (which are not in this repo) are left untouched.
+# The deploy never deletes server files, so mango_key.php on the server
+# (which is not in this repo) is left untouched.
+# NOTE (2026-11-16): audio/ (word audio, 21,310 files) IS in this repo now
+# (fetched from the server for management), but it is EXCLUDED from deploys:
+# the server already has the complete set, and re-uploading 427 MB on every
+# deploy made deploys take 2+ hours (run 43873096648 cancelled at 2h01m).
+# Word audio is managed by direct server upload + fetch to the repo, not
+# by deploy. books/audio/ still deploys normally.
 name: Deploy to InfinityFree
 
 on:
@@ -28,3 +34,4 @@ jobs:
           exclude: |
             **/.git*
             **/.github/**
+            audio/**
