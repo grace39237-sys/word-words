@@ -88,7 +88,14 @@ function checkBookQuizLink() {
 
 // Deep link: index.html#books -> open the Books grade list (from a book's breadcrumb).
 function checkBooksLink() {
-  if ((location.hash || '') === '#books') { show('books'); renderBooks(); }
+  var h = location.hash || '';
+  if (h === '#books') { show('books'); renderBooks(); return; }
+  var m = /^#books=(kg|p[1-7])$/.exec(h);
+  if (m) {
+    var g = null;
+    GRADES.forEach(function (x) { if (x.id === m[1]) g = x; });
+    if (g) { show('books'); renderBookSubjects(g); }
+  }
 }
 
 // Entry: from home screen

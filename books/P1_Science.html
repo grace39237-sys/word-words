@@ -420,9 +420,8 @@ function renderBookCrumbs() {
   if (!nav || typeof BOOK === 'undefined') return;
   var names = { KG: 'Kindergarten', P1: 'Primary 1', P2: 'Primary 2', P3: 'Primary 3', P4: 'Primary 4', P5: 'Primary 5', P6: 'Primary 6', P7: 'Primary 7' };
   var grade = names[BOOK.grade] || BOOK.grade || '';
-  var cur = document.createElement('span');
-  cur.className = 'cur';
-  cur.textContent = (grade ? grade + ' · ' : '') + (BOOK.subject || '');
+  var gradeId = (BOOK.grade || '').toLowerCase();
+  var curHref = gradeId ? '../index.html#books=' + gradeId : '../index.html#books';
   function crumbLink(text, href) {
     var a = document.createElement('a');
     a.href = href;
@@ -439,7 +438,7 @@ function renderBookCrumbs() {
   nav.appendChild(sep());
   nav.appendChild(crumbLink('📖 Books', '../index.html#books'));
   nav.appendChild(sep());
-  nav.appendChild(cur);
+  nav.appendChild(crumbLink((grade ? grade + ' · ' : '') + (BOOK.subject || ''), curHref));
 }
 el('wcClose').onclick = closeWord;
 el('wcSpeak').onclick = function() { speak(wcWord); };
