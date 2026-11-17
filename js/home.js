@@ -48,6 +48,10 @@ var BOOK_SUBJECTS = [
 function renderBooks() {
   var list = $('bookList');
   list.innerHTML = '';
+  setTopCrumbs([
+    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: '📖 Books'}
+  ]);
   GRADES.forEach(function (g) {
     var b = document.createElement('button');
     b.className = 'gradebtn';
@@ -59,6 +63,11 @@ function renderBooks() {
 function renderBookSubjects(g) {
   var list = $('bookList');
   list.innerHTML = '';
+  setTopCrumbs([
+    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: '📖 Books', fn: renderBooks},
+    {label: g.name}
+  ]);
   var back = document.createElement('button');
   back.className = 'gradebtn';
   back.textContent = '← Grades';

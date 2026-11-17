@@ -80,7 +80,7 @@ function canShowImg() {
 
 /* ---------- navigation ---------- */
 var VIEWS = ['home', 'grades', 'books', 'units', 'unitcoming', 'coming', 'oxford', 'classword', 'mode', 'cards', 'quiz', 'match', 'result', 'stories', 'bible', 'reader', 'sq_grades', 'sq_terms', 'sq_units', 'sq_types', 'sq_quiz', 'sq_result'];
-var BACKTO = { grades: 'home', units: 'grades', unitcoming: 'units', coming: 'grades', oxford: 'home', classword: 'home', mode: 'oxford', cards: 'mode', quiz: 'mode', match: 'mode', result: 'mode', stories: 'home', bible: 'home', reader: 'home', sq_grades: 'home', sq_terms: 'sq_grades', sq_units: 'sq_terms', sq_types: 'sq_units', sq_quiz: 'sq_types', sq_result: 'home' };
+var BACKTO = { books: 'home', grades: 'home', units: 'grades', unitcoming: 'units', coming: 'grades', oxford: 'home', classword: 'home', mode: 'oxford', cards: 'mode', quiz: 'mode', match: 'mode', result: 'mode', stories: 'home', bible: 'home', reader: 'home', sq_grades: 'home', sq_terms: 'sq_grades', sq_units: 'sq_terms', sq_types: 'sq_units', sq_quiz: 'sq_types', sq_result: 'home' };
 function show(name) {
   try { stopAuto(); } catch (e) {}
   VIEWS.forEach(function (v) { $('view-' + v).hidden = (v !== name); });

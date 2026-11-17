@@ -34,6 +34,7 @@ function loadSubjectQuizData() {
     });
   });
   checkBookQuizLink();
+  checkBooksLink();
 }
 
 /* Book deep link: index.html#sq=english,p4,2[,Theme Name] -> random quiz for that grade + term.
@@ -83,6 +84,11 @@ function startBookQuiz(subject, gradeId, termNum, theme) {
 function checkBookQuizLink() {
   var m = /^#sq=(english|science|math|social),(p[1-7]),([123])(?:,(.*))?$/.exec(location.hash || '');
   if (m) startBookQuiz(m[1], m[2], m[3], m[4] ? decodeURIComponent(m[4]) : '');
+}
+
+// Deep link: index.html#books -> open the Books grade list (from a book's breadcrumb).
+function checkBooksLink() {
+  if ((location.hash || '') === '#books') { show('books'); renderBooks(); }
 }
 
 // Entry: from home screen
