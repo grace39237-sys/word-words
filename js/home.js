@@ -25,6 +25,7 @@ function renderHome() {
     b.addEventListener('click', function () {
       if (s.id === 'plus') openOxford();
       else if (s.id === 'studybooks') { show('books'); renderBooks(); }
+      else if (s.id === 'teacherbooks') { show('books'); renderTeacherBooks(); }
       else if (s.id === 'classword') openClassWord();
       else if (s.id === 'stories') { show('stories'); renderStories(); }
       else if (s.id === 'bible') { location.href = '/bible/biblestory.php'; }
@@ -48,6 +49,7 @@ var BOOK_SUBJECTS = [
 function renderBooks() {
   var list = $('bookList');
   list.innerHTML = '';
+  $('booksTitle').textContent = '📖 Study Books';
   setTopCrumbs([
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
     {label: '📖 Books'}
@@ -79,6 +81,48 @@ function renderBookSubjects(g) {
     b.textContent = s.icon + ' ' + s.name;
     b.addEventListener('click', function () {
       location.href = 'books/' + g.id.toUpperCase() + '_' + s.id + '.html';
+    });
+    list.appendChild(b);
+  });
+}
+
+/* ---------- teacher books ---------- */
+function renderTeacherBooks() {
+  var list = $('bookList');
+  list.innerHTML = '';
+  $('booksTitle').textContent = "📖 Teacher's Books";
+  setTopCrumbs([
+    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: "📖 Teacher's Books"}
+  ]);
+  GRADES.forEach(function (g) {
+    var b = document.createElement('button');
+    b.className = 'gradebtn';
+    b.textContent = g.name + ' →';
+    b.addEventListener('click', function () { renderTeacherBookSubjects(g); });
+    list.appendChild(b);
+  });
+}
+function renderTeacherBookSubjects(g) {
+  var list = $('bookList');
+  list.innerHTML = '';
+  $('booksTitle').textContent = "📖 Teacher's Books";
+  setTopCrumbs([
+    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: "📖 Teacher's Books", fn: renderTeacherBooks},
+    {label: g.name}
+  ]);
+  var back = document.createElement('button');
+  back.className = 'gradebtn';
+  back.textContent = '← Grades';
+  back.addEventListener('click', renderTeacherBooks);
+  list.appendChild(back);
+  BOOK_SUBJECTS.forEach(function (s) {
+    var b = document.createElement('button');
+    b.className = 'gradebtn';
+    b.textContent = s.icon + ' ' + s.name;
+    b.addEventListener('click', function () {
+      location.href = 'books/' + g.id.toUpperCase() + '_' + s.id + '_teacher.html';
     });
     list.appendChild(b);
   });

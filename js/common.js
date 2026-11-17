@@ -12,6 +12,7 @@ var SUBJECTS = [
   { id: 'classword', name: 'Class Word', icon: '🏫', color: 'linear-gradient(135deg,#fff6d9,#ffecb0)', desc: 'Kindergarten · Primary 1–7', wide: true },
   { id: 'plus', name: 'Oxford Plus', icon: '📚', color: 'linear-gradient(135deg,#d2fbf0,#b6f5e3)', desc: '7,089 words · 20 levels', wide: true },
   { id: 'studybooks', name: 'Books', icon: '📖', color: 'linear-gradient(135deg,#ffedd5,#fed7aa)', desc: 'English · Term 1 · Read, choose, learn', wide: true },
+  { id: 'teacherbooks', name: "Teacher's Books", icon: '🍎', color: 'linear-gradient(135deg,#dbeafe,#bfdbfe)', desc: 'For teachers · KG · P1–P7', wide: true },
   { id: 'engquiz', name: 'English Quiz', icon: '📝', color: 'linear-gradient(135deg,#ffe4ec,#ffd1e0)', desc: 'P1–P7 · Grammar + Comprehension', wide: true },
   { id: 'mathquiz', name: 'Math Quiz', icon: '🔢', color: 'linear-gradient(135deg,#d9f7e8,#bff0d6)', desc: 'P1–P7 · 7 question types', wide: true },
   { id: 'socquiz', name: 'Social Quiz', icon: '🌍', color: 'linear-gradient(135deg,#fff3d6,#ffe9b3)', desc: 'P1–P7 · 7 question types', wide: true },

@@ -35,6 +35,7 @@ function loadSubjectQuizData() {
   });
   checkBookQuizLink();
   checkBooksLink();
+  checkTeacherBooksLink();
 }
 
 /* Book deep link: index.html#sq=english,p4,2[,Theme Name] -> random quiz for that grade + term.
@@ -95,6 +96,17 @@ function checkBooksLink() {
     var g = null;
     GRADES.forEach(function (x) { if (x.id === m[1]) g = x; });
     if (g) { show('books'); renderBookSubjects(g); }
+  }
+}
+// Deep link: index.html#teacher-books -> open the Teacher's Books grade list.
+function checkTeacherBooksLink() {
+  var h = location.hash || '';
+  if (h === '#teacher-books') { show('books'); renderTeacherBooks(); return; }
+  var mm = /^#teacher-books=(kg|p[1-7])$/.exec(h);
+  if (mm) {
+    var g = null;
+    GRADES.forEach(function (x) { if (x.id === mm[1]) g = x; });
+    if (g) { show('books'); renderTeacherBookSubjects(g); }
   }
 }
 
