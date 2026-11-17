@@ -13,6 +13,11 @@ button{font-family:inherit;cursor:pointer;border:none}
 /* top bar: one simple lesson selector */
 .top{background:#fff;box-shadow:0 3px 0 rgba(100,88,176,.25);padding:10px 14px}
 .tt{font-size:18px;color:#4c3fb3}
+.crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:700;color:#7770a8}
+.crumbs a{color:var(--pu);text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.crumbs .sep{color:#b9aef5}
+.crumbs .cur{color:#4c3fb3}
 .picker{width:calc(100% - 32px);max-width:900px;margin:18px auto 0;background:#fff;border-radius:22px;padding:10px 16px;box-shadow:0 6px 0 rgba(160,150,210,.5)}
 .prow{display:flex;align-items:center;gap:12px;padding:6px 0}
 .prow>span{flex:0 0 64px;font-weight:800;font-size:14px;color:#8a84b8}
@@ -24,6 +29,10 @@ button{font-family:inherit;cursor:pointer;border:none}
 .seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:14px;font-weight:800;color:var(--pu);background:none}
 .seg button.on{background:var(--pu2);color:#fff}
 .rq{margin-left:auto;background:#ff9f2e;color:#fff;font-weight:800;font-size:14px;text-decoration:none;padding:9px 14px;border-radius:12px;box-shadow:0 3px 0 #d97c06;white-space:nowrap}
+.speedpill{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:4px 6px;font-size:14px;font-weight:700;color:#2f5aa8;background:#eaf3ff;border-radius:99px;box-shadow:0 3px 0 #a9c8f5;vertical-align:middle}
+.speedpill button{width:26px;height:26px;border:none;border-radius:50%;cursor:pointer;font-size:16px;font-weight:800;color:#fff;background:#8a7bd6}
+.speedpill button:disabled{opacity:.4;cursor:default}
+.speedpill .speednum{min-width:18px;text-align:center}
 .chips{display:flex;gap:8px;overflow-x:auto;max-width:1000px;margin:10px auto 0;scrollbar-width:none}
 .chips button{flex:0 0 auto;padding:8px 14px;border-radius:99px;font-size:14px;font-weight:800;color:var(--pu);background:#efeaff;white-space:nowrap}
 .chips button.on{background:var(--pu2);color:#fff}
@@ -84,7 +93,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .contbtn,.againbtn{display:block;margin:6px auto 18px;padding:13px 28px;border-radius:14px;font-size:17px;font-weight:800;color:#fff;background:#dd8aa8;box-shadow:0 4px 0 #b85f83}
 .againbtn{background:#efeaff;color:var(--pu);box-shadow:0 3px 0 #b9aef5}
 /* bottom navigation */
-.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;box-shadow:0 -3px 0 rgba(0,0,0,.08)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#fff;box-shadow:0 -3px 0 rgba(0,0,0,.08)}
 .bar .nb{padding:12px 20px;border-radius:14px;font-size:18px;font-weight:800;color:#fff;background:var(--c);box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .bar .nb:disabled{opacity:.35}
 .dots{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
@@ -104,13 +113,11 @@ button{font-family:inherit;cursor:pointer;border:none}
 <header class="top">
   <div class="row1">
     <a class="hm" href="../index.html" aria-label="Home">🏠</a>
-    <b class="tt">Textbook</b>
+    <nav class="crumbs" id="topCrumbs"></nav>
     <a class="rq" id="rq" href="#">❓ Random Quiz</a>
   </div>
 </header>
 <section class="picker">
-  <div class="prow"><span>Grade</span><div class="chips" id="gChips"></div></div>
-  <div class="prow"><span>Subject</span><div class="chips" id="sChips"></div></div>
   <div class="prow"><span>Term</span><div class="chips" id="termSeg"></div></div>
   <div class="prow"><span>Theme</span><div class="chips" id="themeChips"></div></div>
 </section>
@@ -155,14 +162,22 @@ for(t=0;t<80;t++){var s=Math.floor(t/20),f;if(s===0)f=(B&C)|(~B&D);else if(s===1
 var tmp=(L(A,5)+f+E+K[s]+w[t])|0;E=D;D=C;C=L(B,30);B=A;A=tmp}
 H[0]=(H[0]+A)|0;H[1]=(H[1]+B)|0;H[2]=(H[2]+C)|0;H[3]=(H[3]+D)|0;H[4]=(H[4]+E)|0}
 return H.map(function(h){return('00000000'+(h>>>0).toString(16)).slice(-8)}).join('')}
-var AUDIO='audio/',chain=0,au=null,played=0,initFlow=false;
+var AUDIO='audio/',chain=0,au=null,played=0;
 function stopPlay(){chain++;if(au){try{au.onended=null;au.onerror=null;au.pause();au.removeAttribute('src');au.load()}catch(e){}au=null}}
-function clip(txt,done){var a=new Audio();au=a;a.onended=done;a.onerror=done;a.src=AUDIO+sha1Hex(txt).slice(0,16)+'.mp3';var p=a.play();if(p&&p.catch)p.catch(done)}
+function clip(txt,done){var a=new Audio();au=a;a.onended=done;a.onerror=done;a.src=AUDIO+sha1Hex(txt).slice(0,16)+'.mp3';a.playbackRate=getNarrationSpeedRate();a.preservesPitch=true;a.defaultPlaybackRate=getNarrationSpeedRate();var p=a.play();if(p&&p.catch)p.catch(done)}
 function playOne(txt){stopPlay();clip(txt,function(){})}
 function segs(){var b=el('flowBox'),o=[];if(!b)return o;b.querySelectorAll('p.flowtext').forEach(function(p){var t=p.textContent.replace(/\s+/g,' ').trim();if(t)o.push(t)});return o}
 function playFrom(s,start){stopPlay();var my=chain;(function step(j){if(my!==chain||j>=s.length)return;var adv=false;clip(s[j],function(){if(adv)return;adv=true;played=j+1;step(j+1)})})(start)}
 function playTail(){var s=segs();if(!s.length)return;if(played>=s.length)played=0;playFrom(s,played)}
-function autoPlayNew(){if(initFlow)return;var s=segs();if(s.length)playFrom(s,s.length-1)}
+/* ---------- narration speed (5 levels; same as student books) ---------- */
+var NARRATION_SPEED_RATES=[0.6,0.7,0.8,0.85,1.0];
+var NARRATION_SPEED_KEY='wordwords.narrationSpeedLevel';
+var NARRATION_SPEED_DEFAULT=4;
+function getNarrationSpeedLevel(){try{var v=parseInt(localStorage.getItem(NARRATION_SPEED_KEY),10);if(v>=1&&v<=5)return v}catch(e){}return NARRATION_SPEED_DEFAULT}
+function getNarrationSpeedRate(){return NARRATION_SPEED_RATES[getNarrationSpeedLevel()-1]}
+function setNarrationSpeedLevel(level){level=parseInt(level,10);if(isNaN(level))level=NARRATION_SPEED_DEFAULT;level=Math.max(1,Math.min(5,level));try{localStorage.setItem(NARRATION_SPEED_KEY,String(level))}catch(e){}applyNarrationSpeed();updSpeedPill()}
+function applyNarrationSpeed(){var rate=getNarrationSpeedRate();try{if(au){au.playbackRate=rate;au.preservesPitch=true}}catch(e){}}
+function updSpeedPill(){var lv=getNarrationSpeedLevel();var n=el('speedLevel');if(n)n.textContent=lv;var m=el('speedMinus');if(m)m.disabled=lv<=1;var p=el('speedPlus');if(p)p.disabled=lv>=5}
 
 /* ---------- word card ---------- */
 var wcW='',wcE='';
@@ -172,13 +187,9 @@ el('wcClose').onclick=closeWord;
 el('wcSpeak').onclick=function(){playOne(wcW)};
 el('wcEx').onclick=function(){if(wcE)playOne(wcE)};
 
-/* ---------- picker: Grade > Subject > Term > Theme > Lesson ---------- */
-function uniq(a){return a.filter(function(v,i){return a.indexOf(v)===i})}
+/* ---------- picker: Term > Theme > Lesson ---------- */
 function opt(v,t,on){return '<option value="'+v+'"'+(on?' selected':'')+'>'+t+'</option>'}
 function renderPicker(){
-  var gs=uniq(BOOKS.map(function(b){return b.grade})),ss=uniq(BOOKS.filter(function(b){return b.grade===BOOK.grade}).map(function(b){return b.subject}));
-  el('gChips').innerHTML=gs.map(function(g){return '<button data-g="'+g+'" class="'+(g===BOOK.grade?'on':'')+'">'+(GN[g]||g)+'</button>'}).join('');
-  el('sChips').innerHTML=ss.map(function(x){return '<button data-s="'+x+'" class="'+(x===BOOK.subject?'on':'')+'">'+x+'</button>'}).join('');
   el('termSeg').innerHTML=BOOK.terms.map(function(t,i){return '<button data-t="'+i+'" class="'+(i===curT?'on':'')+'">'+t.name+'</button>'}).join('');
   var th=BOOK.terms[curT].themes;
   el('themeChips').innerHTML=th.length?th.map(function(h,i){return '<button data-h="'+i+'" class="'+(i===curH?'on':'')+'">'+h.name+'</button>'}).join(''):'<span class="soon">Themes are coming soon.</span>';
@@ -186,13 +197,18 @@ function renderPicker(){
   el('rq').href='../index.html#sq='+BOOK.subject.toLowerCase()+','+BOOK.grade.toLowerCase()+','+(curT+1)+(th[curH]?','+encodeURIComponent(th[curH].name):'');
 }
 function bindPicker(){
-  el('gChips').onclick=function(e){var v=e.target.getAttribute('data-g');if(v!==null){BOOK=BOOKS.filter(function(b){return b.grade===v})[0];resetAll()}};
-  el('sChips').onclick=function(e){var v=e.target.getAttribute('data-s');if(v!==null){BOOK=BOOKS.filter(function(b){return b.grade===BOOK.grade&&b.subject===v})[0];resetAll()}};
   el('termSeg').onclick=function(e){var t=e.target.getAttribute('data-t');if(t!==null){curT=+t;curH=0;curL=0;renderAll()}};
   el('themeChips').onclick=function(e){var h=e.target.getAttribute('data-h');if(h!==null){curH=+h;curL=0;renderAll()}};
 }
 function resetAll(){curT=0;curH=0;curL=0;renderAll()}
-function renderAll(){renderPicker();renderHome()}
+function renderCrumbs(){
+  var nav=el('topCrumbs');
+  if(!nav)return;
+  var g=(BOOK.grade||'').toLowerCase();
+  var gn=GN[BOOK.grade]||BOOK.grade||'';
+  nav.innerHTML='<a href="../index.html#teacher-books">📖 Teacher\'s Books</a><span class="sep">›</span><a href="../index.html#teacher-books='+g+'">'+gn+'</a><span class="sep">›</span><span class="cur">'+BOOK.subject+'</span>';
+}
+function renderAll(){renderCrumbs();renderPicker();renderHome()}
 /* page 1: lesson list for the chosen theme */
 function renderHome(){
   var h=BOOK.terms[curT].themes[curH],ls=h?h.lessons:[];
@@ -234,9 +250,12 @@ function renderOv(){
   var st=el('stage'),bar=el('bar');
   if(mode==='story'){
     st.innerHTML='<div class="story"><div id="flowBox"></div></div>';
-    played=0;flowStep=0;initFlow=true;flowNext();initFlow=false;
-    bar.innerHTML='<button class="nb" id="listen">🔊 Listen to the story</button><div class="dots"></div><button class="nb" id="restart">↺</button>';
+    played=0;flowStep=0;flowNext();
+    bar.innerHTML='<button class="nb" id="listen">🔊 Listen to the story</button><span class="speedpill"><button type="button" id="speedMinus" aria-label="Slower">-</button><span class="speednum" id="speedLevel">4</span><button type="button" id="speedPlus" aria-label="Faster">+</button></span><div class="dots"></div><button class="nb" id="restart">↺</button>';
     el('listen').onclick=playTail;el('restart').onclick=function(){renderOv()};
+    el('speedMinus').onclick=function(){setNarrationSpeedLevel(getNarrationSpeedLevel()-1)};
+    el('speedPlus').onclick=function(){setNarrationSpeedLevel(getNarrationSpeedLevel()+1)};
+    updSpeedPill();
     return;
   }
   var s=slides();total=s.length;
@@ -266,7 +285,7 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- interactive story engine (unchanged logic) ---------- */
 function addCont(box){var c=document.createElement('button');c.className='contbtn';c.textContent='Continue ▶';c.onclick=flowNext;box.appendChild(c);c.scrollIntoView({behavior:'smooth',block:'center'})}
-function addText(box,html){var p=document.createElement('p');p.className='flowtext';p.innerHTML=rich(html);box.appendChild(p);autoPlayNew()}
+function addText(box,html){var p=document.createElement('p');p.className='flowtext';p.innerHTML=rich(html);box.appendChild(p)}
 function flowNext(){
   var l=lesson(),box=el('flowBox'),old=box.querySelector('.contbtn');if(old)old.remove();
   if(flowStep>=l.flow.length){showAgain();return}
@@ -285,7 +304,7 @@ function flowNext(){
 }
 function showAgain(){var box=el('flowBox');if(box.querySelector('.againbtn'))return;
   var a=document.createElement('button');a.className='againbtn';a.textContent='↺ Read again — try other choices!';
-  a.onclick=function(){stopPlay();played=0;flowStep=0;box.innerHTML='';initFlow=true;flowNext();initFlow=false};
+  a.onclick=function(){stopPlay();played=0;flowStep=0;box.innerHTML='';flowNext()};
   box.appendChild(a)}
 
 bindPicker();renderAll();
