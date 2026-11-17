@@ -33,6 +33,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .speedpill button{width:26px;height:26px;border:none;border-radius:50%;cursor:pointer;font-size:16px;font-weight:800;color:#fff;background:#8a7bd6}
 .speedpill button:disabled{opacity:.4;cursor:default}
 .speedpill .speednum{min-width:18px;text-align:center}
+#listen.on{background:#22c55e;color:#fff;box-shadow:0 3px 0 #16a34a}
 .chips{display:flex;gap:8px;overflow-x:auto;max-width:1000px;margin:10px auto 0;scrollbar-width:none}
 .chips button{flex:0 0 auto;padding:8px 14px;border-radius:99px;font-size:14px;font-weight:800;color:var(--pu);background:#efeaff;white-space:nowrap}
 .chips button.on{background:var(--pu2);color:#fff}
@@ -162,13 +163,15 @@ for(t=0;t<80;t++){var s=Math.floor(t/20),f;if(s===0)f=(B&C)|(~B&D);else if(s===1
 var tmp=(L(A,5)+f+E+K[s]+w[t])|0;E=D;D=C;C=L(B,30);B=A;A=tmp}
 H[0]=(H[0]+A)|0;H[1]=(H[1]+B)|0;H[2]=(H[2]+C)|0;H[3]=(H[3]+D)|0;H[4]=(H[4]+E)|0}
 return H.map(function(h){return('00000000'+(h>>>0).toString(16)).slice(-8)}).join('')}
-var AUDIO='audio/',chain=0,au=null,played=0;
+var AUDIO='audio/',chain=0,au=null,played=0,narrOn=false;
 function stopPlay(){chain++;if(au){try{au.onended=null;au.onerror=null;au.pause();au.removeAttribute('src');au.load()}catch(e){}au=null}}
 function clip(txt,done){var tries=0,my=chain;function attempt(){if(chain!==my)return;var a=new Audio();au=a;var to=null,doneCalled=false;function cleanup(){if(to){clearTimeout(to);to=null}a.onended=null;a.onerror=null;a.onplaying=null;try{a.pause()}catch(e){}}function fail(){if(doneCalled||chain!==my)return;doneCalled=true;cleanup();if(tries<1){tries++;attempt()}else done()}function ok(){if(doneCalled||chain!==my)return;doneCalled=true;cleanup();done()}to=setTimeout(function(){fail()},5000);a.onended=function(){ok()};a.onerror=function(){fail()};a.onplaying=function(){if(to){clearTimeout(to);to=null}};a.src=AUDIO+sha1Hex(txt).slice(0,16)+'.mp3';a.playbackRate=getNarrationSpeedRate();a.preservesPitch=true;a.defaultPlaybackRate=getNarrationSpeedRate();var p=a.play();if(p&&p.catch)p.catch(function(){fail()})}attempt()}
 function playOne(txt){stopPlay();clip(txt,function(){})}
 function segs(){var b=el('flowBox'),o=[];if(!b)return o;b.querySelectorAll('p.flowtext').forEach(function(p){var t=p.textContent.replace(/\s+/g,' ').trim();if(t)o.push(t)});return o}
 function playFrom(s,start){stopPlay();var my=chain;(function step(j){if(my!==chain||j>=s.length)return;var adv=false;clip(s[j],function(){if(adv)return;adv=true;played=j+1;step(j+1)})})(start)}
-function playTail(){var s=segs();if(!s.length)return;if(played>=s.length)played=0;playFrom(s,played)}
+function updListenBtn(){var b=el('listen');if(!b)return;if(narrOn){b.textContent='⏸ Stop audio';b.classList.add('on')}else{b.textContent='🔊 Listen to the story';b.classList.remove('on')}}
+function toggleListen(){if(narrOn){narrOn=false;stopPlay();updListenBtn()}else{narrOn=true;updListenBtn();autoPlayNew()}}
+function autoPlayNew(){if(!narrOn)return;var s=segs();if(s.length)playFrom(s,s.length-1)}
 /* ---------- narration speed (5 levels; same as student books) ---------- */
 var NARRATION_SPEED_RATES=[0.6,0.7,0.8,0.85,1.0];
 var NARRATION_SPEED_KEY='wordwords.narrationSpeedLevel';
@@ -250,9 +253,10 @@ function renderOv(){
   var st=el('stage'),bar=el('bar');
   if(mode==='story'){
     st.innerHTML='<div class="story"><div id="flowBox"></div></div>';
-    played=0;flowStep=0;flowNext();
+    played=0;flowStep=0;narrOn=false;flowNext();
     bar.innerHTML='<button class="nb" id="listen">🔊 Listen to the story</button><span class="speedpill"><button type="button" id="speedMinus" aria-label="Slower">-</button><span class="speednum" id="speedLevel">4</span><button type="button" id="speedPlus" aria-label="Faster">+</button></span><div class="dots"></div><button class="nb" id="restart">↺</button>';
-    el('listen').onclick=playTail;el('restart').onclick=function(){renderOv()};
+    el('listen').onclick=toggleListen;el('restart').onclick=function(){renderOv()};
+    updListenBtn();
     el('speedMinus').onclick=function(){setNarrationSpeedLevel(getNarrationSpeedLevel()-1)};
     el('speedPlus').onclick=function(){setNarrationSpeedLevel(getNarrationSpeedLevel()+1)};
     updSpeedPill();
@@ -285,7 +289,7 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- interactive story engine (unchanged logic) ---------- */
 function addCont(box){var c=document.createElement('button');c.className='contbtn';c.textContent='Continue ▶';c.onclick=flowNext;box.appendChild(c);c.scrollIntoView({behavior:'smooth',block:'center'})}
-function addText(box,html){var p=document.createElement('p');p.className='flowtext';p.innerHTML=rich(html);box.appendChild(p)}
+function addText(box,html){var p=document.createElement('p');p.className='flowtext';p.innerHTML=rich(html);box.appendChild(p);autoPlayNew()}
 function flowNext(){
   var l=lesson(),box=el('flowBox'),old=box.querySelector('.contbtn');if(old)old.remove();
   if(flowStep>=l.flow.length){showAgain();return}
@@ -304,7 +308,7 @@ function flowNext(){
 }
 function showAgain(){var box=el('flowBox');if(box.querySelector('.againbtn'))return;
   var a=document.createElement('button');a.className='againbtn';a.textContent='↺ Read again — try other choices!';
-  a.onclick=function(){stopPlay();played=0;flowStep=0;box.innerHTML='';flowNext()};
+  a.onclick=function(){stopPlay();played=0;flowStep=0;narrOn=false;box.innerHTML='';flowNext()};
   box.appendChild(a)}
 
 bindPicker();renderAll();
