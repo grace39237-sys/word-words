@@ -6,18 +6,30 @@ var STORIES = null, BIBLE = null;
 var readerItem = null, readerKind = null, readerLevel = 'starter';
 var readerPlaying = false;
 
+function fetchJsonWithRetry(url) {
+  var attempts = 0;
+  function attempt() {
+    attempts++;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 10000);
+    return fetch(url, { signal: controller.signal }).then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function () { clearTimeout(timer); if (attempts < 3) return new Promise(function (resolve) { setTimeout(resolve, 500); }).then(attempt); return null; });
+  }
+  return attempt();
+}
+
 function loadReading(cb) {
   var n = 0;
   function done() { if (++n === 2 && cb) cb(); }
   if (STORIES && BIBLE) { if (cb) cb(); return; }
-  if (!STORIES) fetch('data/stories.json').then(function (r) { return r.json(); }).then(function (d) { STORIES = d; done(); }).catch(function () { STORIES = { levels: [], stories: [] }; done(); });
+  if (!STORIES) fetchJsonWithRetry('data/stories.json').then(function (d) { if (d) STORIES = d; done(); });
   else done();
-  if (!BIBLE) fetch('data/bible.json').then(function (r) { return r.json(); }).then(function (d) { BIBLE = d; done(); }).catch(function () { BIBLE = { levels: [], verses: [] }; done(); });
+  if (!BIBLE) fetchJsonWithRetry('data/bible.json').then(function (d) { if (d) BIBLE = d; done(); });
   else done();
 }
 
 function renderReadLevels(kind) {
   var data = kind === 'stories' ? STORIES : BIBLE;
+  if (!data) return;
   var items = kind === 'stories' ? data.stories : data.verses;
   var lvBox = $(kind === 'stories' ? 'storyLevels' : 'bibleLevels');
   var listBox = $(kind === 'stories' ? 'storyList' : 'bibleList');
