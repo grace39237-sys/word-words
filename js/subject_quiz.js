@@ -663,7 +663,6 @@ function renderSQ_Categorization(q, area) {
         Object.keys(assignments).forEach(function(k) {
           if (assignments[k] === item) delete assignments[k];
         });
-        assignments[cat] = assignments[cat] || [];
         // Actually store per item
         selItem.style.display = 'none';
         var chip = document.createElement('span');
