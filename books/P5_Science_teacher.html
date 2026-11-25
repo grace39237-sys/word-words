@@ -33,6 +33,11 @@ button{font-family:inherit;cursor:pointer;border:none}
 .speedpill button{width:26px;height:26px;border:none;border-radius:50%;cursor:pointer;font-size:16px;font-weight:800;color:#fff;background:#8a7bd6}
 .speedpill button:disabled{opacity:.4;cursor:default}
 .speedpill .speednum{min-width:18px;text-align:center}
+.sizepill{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:4px 6px;font-size:14px;font-weight:700;color:#4c3fb3;background:#efeaff;border-radius:99px;box-shadow:0 3px 0 #b9aef5;vertical-align:middle}
+.sizepill button{width:26px;height:26px;border:none;border-radius:50%;cursor:pointer;font-size:16px;font-weight:800;color:#fff;background:#8a7bd6}
+.sizepill button:disabled{opacity:.4;cursor:default}
+.sizepill .sizenumber{min-width:18px;text-align:center}
+.sizepill .sz{font-size:16px;font-weight:900}
 #listen.on{background:#22c55e;color:#fff;box-shadow:0 3px 0 #16a34a}
 .chips{display:flex;gap:8px;overflow-x:auto;max-width:1000px;margin:10px auto 0;scrollbar-width:none}
 .chips button{flex:0 0 auto;padding:8px 14px;border-radius:99px;font-size:14px;font-weight:800;color:var(--pu);background:#efeaff;white-space:nowrap}
@@ -181,6 +186,16 @@ function getNarrationSpeedRate(){return NARRATION_SPEED_RATES[getNarrationSpeedL
 function setNarrationSpeedLevel(level){level=parseInt(level,10);if(isNaN(level))level=NARRATION_SPEED_DEFAULT;level=Math.max(1,Math.min(5,level));try{localStorage.setItem(NARRATION_SPEED_KEY,String(level))}catch(e){}applyNarrationSpeed();updSpeedPill()}
 function applyNarrationSpeed(){var rate=getNarrationSpeedRate();try{if(au){au.playbackRate=rate;au.preservesPitch=true}}catch(e){}}
 function updSpeedPill(){var lv=getNarrationSpeedLevel();var n=el('speedLevel');if(n)n.textContent=lv;var m=el('speedMinus');if(m)m.disabled=lv<=1;var p=el('speedPlus');if(p)p.disabled=lv>=5}
+/* ---------- text size (5 levels; zoom on the stage only, bars stay normal) ---------- */
+var TEXT_SIZE_RATES=[0.9,1.0,1.15,1.3,1.5];
+var TEXT_SIZE_KEY='wordwords.textSizeLevel';
+var TEXT_SIZE_DEFAULT=2;
+function getTextSizeLevel(){try{var v=parseInt(localStorage.getItem(TEXT_SIZE_KEY),10);if(v>=1&&v<=5)return v}catch(e){}return TEXT_SIZE_DEFAULT}
+function getTextSizeRate(){return TEXT_SIZE_RATES[getTextSizeLevel()-1]}
+function setTextSizeLevel(level){level=parseInt(level,10);if(isNaN(level))level=TEXT_SIZE_DEFAULT;level=Math.max(1,Math.min(5,level));try{localStorage.setItem(TEXT_SIZE_KEY,String(level))}catch(e){}applyTextSize();updSizePill()}
+function applyTextSize(){var st=el('stage');if(st)st.style.zoom=getTextSizeRate()}
+function updSizePill(){var lv=getTextSizeLevel();var n=el('sizeLevel');if(n)n.textContent=lv;var m=el('sizeMinus');if(m)m.disabled=lv<=1;var p=el('sizePlus');if(p)p.disabled=lv>=5}
+function bindSizePill(){var m=el('sizeMinus'),p=el('sizePlus');if(m)m.onclick=function(){setTextSizeLevel(getTextSizeLevel()-1)};if(p)p.onclick=function(){setTextSizeLevel(getTextSizeLevel()+1)};updSizePill()}
 
 /* ---------- word card ---------- */
 var wcW='',wcE='';
@@ -254,19 +269,21 @@ function renderOv(){
   if(mode==='story'){
     st.innerHTML='<div class="story"><div id="flowBox"></div></div>';
     played=0;flowStep=0;narrOn=false;flowNext();
-    bar.innerHTML='<button class="nb" id="listen">🔊 Listen to the story</button><span class="speedpill"><button type="button" id="speedMinus" aria-label="Slower">-</button><span class="speednum" id="speedLevel">4</span><button type="button" id="speedPlus" aria-label="Faster">+</button></span><div class="dots"></div><button class="nb" id="restart">↺</button>';
+    bar.innerHTML='<button class="nb" id="listen">🔊 Listen to the story</button><span class="speedpill"><button type="button" id="speedMinus" aria-label="Slower">-</button><span class="speednum" id="speedLevel">4</span><button type="button" id="speedPlus" aria-label="Faster">+</button></span><div class="dots"></div><button class="nb" id="restart">↺</button><span class="sizepill" title="Text size"><span class="sz">A</span><button type="button" id="sizeMinus" aria-label="Smaller text">-</button><span class="sizenumber" id="sizeLevel">2</span><button type="button" id="sizePlus" aria-label="Larger text">+</button></span>';
     el('listen').onclick=toggleListen;el('restart').onclick=function(){renderOv()};
     updListenBtn();
     el('speedMinus').onclick=function(){setNarrationSpeedLevel(getNarrationSpeedLevel()-1)};
     el('speedPlus').onclick=function(){setNarrationSpeedLevel(getNarrationSpeedLevel()+1)};
     updSpeedPill();
+    applyTextSize();bindSizePill();
     return;
   }
   var s=slides();total=s.length;
   st.innerHTML=s[idx];st.scrollTop=0;
   var dots=s.map(function(_,i){return '<button data-i="'+i+'" class="'+(i===idx?'on':'')+'">'+(mode==='rem'?['Remember','Try This'][i]:i+1)+'</button>'}).join('');
-  bar.innerHTML='<button class="nb" id="pv"'+(idx===0?' disabled':'')+'>◀</button><div class="dots">'+dots+'</div><button class="nb" id="nx"'+(idx===total-1?' disabled':'')+'>▶</button>';
+  bar.innerHTML='<button class="nb" id="pv"'+(idx===0?' disabled':'')+'>◀</button><div class="dots">'+dots+'</div><button class="nb" id="nx"'+(idx===total-1?' disabled':'')+'>▶</button><span class="sizepill" title="Text size"><span class="sz">A</span><button type="button" id="sizeMinus" aria-label="Smaller text">-</button><span class="sizenumber" id="sizeLevel">2</span><button type="button" id="sizePlus" aria-label="Larger text">+</button></span>';
   el('pv').onclick=function(){go(idx-1)};el('nx').onclick=function(){go(idx+1)};
+  applyTextSize();bindSizePill();
   bar.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){go(+b.getAttribute('data-i'))}});
 }
 function go(i){if(mode==='story'||i<0||i>=total)return;idx=i;renderOv()}
