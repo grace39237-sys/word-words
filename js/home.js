@@ -28,7 +28,7 @@ function renderHome() {
       else if (s.id === 'teacherbooks') { show('books'); renderTeacherBooks(); }
       else if (s.id === 'classword') openClassWord();
       else if (s.id === 'stories') { show('stories'); renderStories(); }
-      else if (s.id === 'bible') { location.href = '/bible/biblestory.php'; }
+      else if (s.id === 'bible') { location.href = (location.protocol === 'file:') ? 'bible/biblestory.html' : '/bible/biblestory.php'; }
       else if (s.id === 'sciquiz') { openSubjectQuiz('science'); }
       else if (s.id === 'mathquiz') { openSubjectQuiz('math'); }
       else if (s.id === 'socquiz') { openSubjectQuiz('social'); }
