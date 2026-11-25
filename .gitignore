@@ -11,6 +11,7 @@ feedback.json
 app.v*.js
 index.html.v*
 styles.v*.css
+!styles.v23.css
 sw.js.bak
 sw.js.v*
 # Local tooling / scratch (never part of the site)
