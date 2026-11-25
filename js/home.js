@@ -422,7 +422,7 @@ function openMode(p) {
   var best = getBest(p.id);
   $('modeBestText').textContent = best ? '🏆 Best quiz score: ' + best + '/10' : '';
   var hint = $('modeDlHint');
-  if (!navigator.onLine) {
+  if (!navigator.onLine && location.protocol !== 'file:') {
     hint.textContent = '📴 You are offline — connect to the internet to load pictures and audio.';
   } else {
     hint.textContent = '';
