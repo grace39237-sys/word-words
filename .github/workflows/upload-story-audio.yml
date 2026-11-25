@@ -1,0 +1,29 @@
+name: Upload story audio (one-off)
+
+# One-off upload of the 279 story narration files (audio/story_*.mp3) to the
+# live server. The normal deploy excludes audio/**, so these files never reach
+# the server through deploy.yml. Delete this workflow after it succeeds.
+on:
+  workflow_dispatch:
+
+jobs:
+  upload-story-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload story audio via FTP
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -e
+          count=0
+          for f in audio/story_*.mp3; do
+            curl --silent --show-error --fail \
+              --user "$FTP_USERNAME:$FTP_PASSWORD" \
+              --upload-file "$f" \
+              "ftp://$FTP_SERVER/word.totalh.net/htdocs/audio/$(basename "$f")"
+            count=$((count+1))
+          done
+          echo "Uploaded $count story audio files"
