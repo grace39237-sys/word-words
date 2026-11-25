@@ -76,6 +76,9 @@ function setMastered(id, arr) { localStorage.setItem(masterKey(id), JSON.stringi
 function getBest(id) { return parseInt(localStorage.getItem(bestKey(id)) || '0', 10); }
 function setBest(id, v) { localStorage.setItem(bestKey(id), String(v)); }
 function canShowImg() {
+  // In the Windows app (file://) all images are bundled locally, so they
+  // show even when offline. On the website they need the network.
+  if (location.protocol === 'file:') return true;
   return navigator.onLine;
 }
 
