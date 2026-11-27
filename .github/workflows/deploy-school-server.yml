@@ -54,7 +54,8 @@ jobs:
 
       - name: Sync site to school server
         run: |
-          rsync -avz --exclude '/.git/' --exclude '/.github/' --exclude '/mango_key.php' \
+          rsync -avz -e "ssh -i ~/.ssh/school-server" \
+            --exclude '/.git/' --exclude '/.github/' --exclude '/mango_key.php' \
             ./ team@100.84.14.30:/home/team/learning-site/
 
       - name: Verify on the school server
