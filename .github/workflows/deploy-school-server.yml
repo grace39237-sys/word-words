@@ -1,0 +1,62 @@
+# DRAFT — Deploy learning site to school server (manual only)
+# Target repo: grace39237-sys/word-words
+# Target path: .github/workflows/deploy-school-server.yml
+# Status: LIVE (committed 2026-11-27) — workflow_dispatch ONLY.
+#   Do NOT dispatch until the learning site is INSTALLED on the school server
+#   (container, port 3030, target dir /home/team/learning-site).
+#   Dispatching earlier would create a partial install (the repo lacks the
+#   4,796 server-only images: images_5000_exclusive + compare).
+#
+# Design (Won, 2026-11-27):
+# - Web (word.totalh.net) keeps deploying from GitHub as before (deploy.yml, FTP).
+# - School server deploy is MANUAL ONLY (workflow_dispatch) — NOT simultaneous.
+#   Reason: the server is unstable and power goes out; deploy when needed.
+# - Transport: Tailscale (tailscale/github-action) + rsync over SSH.
+# - Safety:
+#   - NO --delete: the school server holds files the repo does NOT have
+#     (4,796 server-only images: images_5000_exclusive + compare) — they must stay.
+#   - --exclude '/mango_key.php': the repo must NEVER overwrite the school
+#     server's real Mango key file (placed once manually at install, same rule
+#     as the live server — never re-stage the blank template over it).
+#   - No container restart needed (PHP per request; static files served directly).
+# - Initial install must come from FULL content (offline zip / full copy), NOT
+#   from a bare git clone, because the repo lacks the 4,796 server-only images.
+#   Later manual deploys only sync what changed in the repo.
+#
+# Secrets needed (repo: grace39237-sys/word-words):
+# - SCHOOL_SSH_KEY : SET 2026-11-27 (Mu's ~/.ssh/school-server, stdin, never printed)
+# - TAILSCALE_AUTHKEY : SET 2026-11-27 (Won created a 90-day auth key;
+#   expires ~2027-02-25 — re-issue before expiry and update the secret
+#   in BOTH repos: school-academic-manager + word-words).
+
+name: Deploy to school server (manual)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SCHOOL_SSH_KEY }}" > ~/.ssh/school-server
+          chmod 600 ~/.ssh/school-server
+          ssh-keyscan -H 100.84.14.30 >> ~/.ssh/known_hosts
+
+      - name: Sync site to school server
+        run: |
+          rsync -avz --exclude '/.git/' --exclude '/.github/' --exclude '/mango_key.php' \
+            ./ team@100.84.14.30:/home/team/learning-site/
+
+      - name: Verify on the school server
+        run: |
+          curl -s -o /dev/null -w "home: %{http_code}\n" --max-time 20 "http://100.84.14.30:3030/"
