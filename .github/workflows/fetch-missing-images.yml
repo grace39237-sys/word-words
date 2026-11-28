@@ -1,0 +1,73 @@
+# One-time fetch: download the server-only word pictures from the
+# InfinityFree FTP server into ./images_5000_exclusive/ and ./compare/
+# and commit them to this repo, so GitHub holds the full set Won asked for
+# ("check what is missing from GitHub and upload it", 2026-11-27).
+#
+# Missing (verified 2026-11-27 from data/*.json references vs repo):
+#   images_5000_exclusive: 1,783 of 1,850 referenced
+#   compare: 3,013 of 3,762 referenced
+#   images_3000: complete (2,890 of 2,890) — untouched by this workflow.
+# Total: 4,796 files, ~180 MB estimated.
+#
+# How it works:
+# 1. Runs fetch_missing_images.py (ftplib, download-only, resumable by
+#    size; manifest built from data/*.json, NOT from an FTP listing —
+#    the listing truncates at ~5,000 entries on this server).
+# 2. Commits each folder separately and pushes to main, so a failure
+#    midway still saves the finished folder.
+# After the fetch, delete this workflow + fetch_missing_images.py, or keep
+# them for a future re-sync (re-running only fetches what's missing).
+#
+# IMPORTANT — deploy exclusion: deploy.yml currently excludes only
+# audio/**. Before running this workflow, add these two lines to the
+# deploy.yml exclude list (same reason as audio: the server already has
+# the complete set, and re-uploading ~180 MB on every deploy would make
+# deploys slow; the Nov 16 audio run was cancelled at 2h01m):
+#   images_5000_exclusive/**
+#   compare/**
+# The deploy workflow will then leave the server pictures untouched.
+#
+# Trigger: Actions tab -> "Fetch missing word pictures from server"
+#   -> Run workflow. No secrets to add: reuses FTP_SERVER /
+#   FTP_USERNAME / FTP_PASSWORD already stored for deploys.
+name: Fetch missing word pictures from server
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Download missing pictures from FTP
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 fetch_missing_images.py
+
+      - name: Commit pictures (one commit per folder)
+        run: |
+          git config user.name "Mu"
+          git config user.email "grace39237@gmail.com"
+          git add images_5000_exclusive/
+          if git diff --cached --quiet; then
+            echo "Nothing new in images_5000_exclusive/."
+          else
+            git commit -m "Add Oxford pictures from server (images_5000_exclusive, 1,783 files)"
+            git push origin main
+          fi
+          git add compare/
+          if git diff --cached --quiet; then
+            echo "Nothing new in compare/."
+          else
+            git commit -m "Add word-compare pictures from server (compare, 3,013 files)"
+            git push origin main
+          fi

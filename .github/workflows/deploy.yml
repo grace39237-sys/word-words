@@ -9,6 +9,11 @@
 # deploy made deploys take 2+ hours (run 43873096648 cancelled at 2h01m).
 # Word audio is managed by direct server upload + fetch to the repo, not
 # by deploy. books/audio/ still deploys normally.
+# NOTE (2026-11-28): images_5000_exclusive/ and compare/ (word pictures,
+# 4,796 files, ~180 MB) are likewise fetched from the server into the repo
+# for management and EXCLUDED from deploys — the server already has the
+# complete set. Added before the fetch workflow ran, so its commits to main
+# do not trigger a ~180 MB re-upload.
 name: Deploy to InfinityFree
 
 on:
@@ -35,3 +40,5 @@ jobs:
             **/.git*
             **/.github/**
             audio/**
+            images_5000_exclusive/**
+            compare/**
