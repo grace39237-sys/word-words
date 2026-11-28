@@ -401,7 +401,7 @@
  },
  {
   "id": "TH1132000",
-  "question": "Which word means 'more big than another'?",
+  "question": "Which word means 'bigger than another'?",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -2001,7 +2001,7 @@
  },
  {
   "id": "TH1221000",
-  "question": "We **___** 6 from 15.",
+  "question": "We ___ 6 from 15.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -2011,11 +2011,11 @@
   "answer": "subtract",
   "options": [
    "subtract",
-   "fifth",
-   "second",
-   "first"
+   "add",
+   "multiply",
+   "divide"
   ],
-  "explanation": "The word is 'subtract': We **subtract** 6 from 15.",
+  "explanation": "The word is 'subtract': We subtract 6 from 15.",
   "hint": "It starts with 'S'.",
   "image": null
  },
@@ -2061,7 +2061,7 @@
  },
  {
   "id": "TH1221003",
-  "question": "Kato is **___**.",
+  "question": "Kato is ___.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -2075,7 +2075,7 @@
    "add",
    "difference"
   ],
-  "explanation": "The word is 'second': Kato is **second**.",
+  "explanation": "The word is 'second': Kato is second.",
   "hint": "It starts with 'S'.",
   "image": null
  },
@@ -2101,7 +2101,7 @@
  },
  {
   "id": "TH1221005",
-  "question": "Amina is **___** in line.",
+  "question": "Amina is ___ in line.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -2161,7 +2161,7 @@
  },
  {
   "id": "TH1221008",
-  "question": "Count **___**.",
+  "question": "Count ___.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -2181,7 +2181,7 @@
  },
  {
   "id": "TH1221009",
-  "question": "The **___** is 7.",
+  "question": "The ___ is 7.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -2261,7 +2261,7 @@
  },
  {
   "id": "TH1221013",
-  "question": "We **___** 5 and 7.",
+  "question": "We ___ 5 and 7.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -3321,7 +3321,7 @@
  },
  {
   "id": "TH1339006",
-  "question": "Which word means 'the number five, five times'?",
+  "question": "Which word is the plural of five?",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -3335,7 +3335,7 @@
    "time",
    "afternoon"
   ],
-  "explanation": "the number five, five times — that is 'fives'.",
+  "explanation": "The plural of five is fives.",
   "hint": "It starts with 'F'.",
   "image": null
  },
@@ -3721,7 +3721,7 @@
  },
  {
   "id": "TH1378006",
-  "question": "Two **___** make twenty.",
+  "question": "Two ___ make twenty.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -3841,7 +3841,7 @@
  },
  {
   "id": "TH1378012",
-  "question": "Write the **___** 27.",
+  "question": "Write the ___ 27.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -3855,7 +3855,7 @@
    "repeat",
    "pattern"
   ],
-  "explanation": "The word is 'number': Write the **number** 27.",
+  "explanation": "The word is 'number': Write the number 27.",
   "hint": "It starts with 'N'.",
   "image": null
  },
@@ -3941,7 +3941,7 @@
  },
  {
   "id": "TH1378017",
-  "question": "The colours **___**.",
+  "question": "The colours ___.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -3955,7 +3955,7 @@
    "ones",
    "tens"
   ],
-  "explanation": "The word is 'repeat': The colours **repeat**.",
+  "explanation": "The word is 'repeat': The colours repeat.",
   "hint": "It starts with 'R'.",
   "image": null
  },

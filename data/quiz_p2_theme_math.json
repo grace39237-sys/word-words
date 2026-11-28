@@ -171,7 +171,7 @@
   "answer": "sum",
   "options": [
    "sum",
-   "total",
+   "difference",
    "ones",
    "square"
   ],
@@ -441,7 +441,7 @@
  },
  {
   "id": "TH2132002",
-  "question": "The last runner was ___.",
+  "question": "In a race with ten runners, the last runner was ___.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P2",
@@ -1221,7 +1221,7 @@
  },
  {
   "id": "TH2170001",
-  "question": "We **___** **matooke** at the market.",
+  "question": "We ___ matooke at the market.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P2",
@@ -1235,7 +1235,7 @@
    "coin",
    "measure"
   ],
-  "explanation": "The word is 'buy': We **buy** **matooke** at the market.",
+  "explanation": "The word is 'buy': We buy matooke at the market.",
   "hint": "It starts with 'B'.",
   "image": null
  },
@@ -1261,7 +1261,7 @@
  },
  {
   "id": "TH2170003",
-  "question": "The **___** is 300 **shillings**.",
+  "question": "The ___ is 300 shillings.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P2",
@@ -1275,13 +1275,13 @@
    "measure",
    "capacity"
   ],
-  "explanation": "The word is 'cost': The **cost** is 300 **shillings**.",
+  "explanation": "The word is 'cost': The cost is 300 shillings.",
   "hint": "It starts with 'C'.",
   "image": null
  },
  {
   "id": "TH2170004",
-  "question": "The **___** of this jug is one **litre**.",
+  "question": "The ___ of this jug is one litre.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P2",
@@ -1295,7 +1295,7 @@
    "money",
    "coin"
   ],
-  "explanation": "The word is 'capacity': The **capacity** of this jug is one **litre**.",
+  "explanation": "The word is 'capacity': The capacity of this jug is one litre.",
   "hint": "It starts with 'C'.",
   "image": null
  },
@@ -2661,7 +2661,7 @@
  },
  {
   "id": "TH2257013",
-  "question": "We eat lunch at ___ 1.",
+  "question": "We eat lunch at 1:30. We eat lunch at ___ 1.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P2",
@@ -2815,7 +2815,7 @@
    "The total when things are added.",
    "What remains after taking away."
   ],
-  "explanation": "'after' means Coming later than another number..",
+  "explanation": "'after' means Coming later than another number.",
   "hint": "It starts with 'A'.",
   "image": null
  },
@@ -2835,7 +2835,7 @@
    "Coming later than another number.",
    "Coming earlier than another number."
   ],
-  "explanation": "'sum' means The result of adding numbers..",
+  "explanation": "'sum' means The result of adding numbers.",
   "hint": "It starts with 'S'.",
   "image": null
  },
@@ -2875,7 +2875,7 @@
    "The result of adding numbers.",
    "The way numbers go from small to big."
   ],
-  "explanation": "'take away' means To remove a number from another..",
+  "explanation": "'take away' means To remove a number from another.",
   "hint": "It starts with 'T'.",
   "image": null
  },
@@ -4421,7 +4421,7 @@
  },
  {
   "id": "TH2337001",
-  "question": "Bananas are the ___.",
+  "question": "In a fruit basket, there are 10 apples, 8 oranges, and 5 bananas. Bananas are the ___.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P2",

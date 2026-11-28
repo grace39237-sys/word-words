@@ -741,7 +741,7 @@
  },
  {
   "id": "TH3125017",
-  "question": "The market is ___ of the borehole.",
+  "question": "On the map of our sub-county, the market is ___ of the borehole.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P3",
@@ -1551,7 +1551,7 @@
   "answer": "waste",
   "options": [
    "waste",
-   "rubbish",
+   "bottles",
    "building",
    "air"
   ],
@@ -1573,7 +1573,7 @@
    "protect",
    "air",
    "people",
-   "conserve"
+   "ignore"
   ],
   "explanation": "The word is 'protect': We protect trees by not cutting them.",
   "hint": "It starts with 'P'.",
@@ -1591,7 +1591,7 @@
   "answer": "plants",
   "options": [
    "plants",
-   "plant",
+   "animals",
    "pollution",
    "fishing"
   ],
@@ -2061,7 +2061,7 @@
  },
  {
   "id": "TH3272003",
-  "question": "Worms live in the **___**.",
+  "question": "Worms live in the ___.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P3",
@@ -2075,7 +2075,7 @@
    "shelter",
    "sunlight"
   ],
-  "explanation": "The word is 'soil': Worms live in the **soil**.",
+  "explanation": "The word is 'soil': Worms live in the soil.",
   "hint": "It starts with 'S'.",
   "image": null
  },
@@ -3481,7 +3481,7 @@
  },
  {
   "id": "TH3355014",
-  "question": "Grandmother gives good **___**.",
+  "question": "Grandmother gives good ___.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P3",
@@ -3495,7 +3495,7 @@
    "respect",
    "share"
   ],
-  "explanation": "The word is 'care': Grandmother gives good **care**.",
+  "explanation": "The word is 'care': Grandmother gives good care.",
   "hint": "It starts with 'C'.",
   "image": null
  },

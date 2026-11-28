@@ -321,7 +321,7 @@
  },
  {
   "id": "TH4124016",
-  "question": "The soil is ___.",
+  "question": "What color is the soil?",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P4",
@@ -381,7 +381,7 @@
  },
  {
   "id": "TH4124019",
-  "question": "The rock is ___.",
+  "question": "The rock feels ___.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P4",
@@ -401,7 +401,7 @@
  },
  {
   "id": "TH4162000",
-  "question": "The latrine is ___ the kitchen.",
+  "question": "Based on the picture, the latrine is ___ the kitchen.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P4",
@@ -1071,8 +1071,8 @@
   "answer": "playing",
   "options": [
    "playing",
-   "fruits",
-   "foods",
+   "sleeping",
+   "crying",
    "hungry"
   ],
   "explanation": "The word is 'playing': Children like playing.",
@@ -1133,7 +1133,7 @@
    "enjoy",
    "scared",
    "dancing",
-   "prefer"
+   "sleeping"
   ],
   "explanation": "The word is 'enjoy': I enjoy reading.",
   "hint": "It starts with 'E'.",
@@ -1152,7 +1152,7 @@
   "options": [
    "hungry",
    "enjoy",
-   "sad",
+   "book",
    "tea"
   ],
   "explanation": "The word is 'hungry': They are hungry.",
@@ -1273,7 +1273,7 @@
    "excuse",
    "welcome",
    "lend",
-   "pardon"
+   "hello"
   ],
   "explanation": "The word is 'excuse': Excuse me, may I pass?",
   "hint": "It starts with 'E'.",

@@ -51,9 +51,9 @@
   "answer": "export",
   "options": [
    "export",
-   "ocean",
-   "conservation",
-   "diamond"
+   "import",
+   "produce",
+   "mine"
   ],
   "explanation": "The word is 'export': Uganda **export**s **gold** and **copper** to earn foreign money.",
   "hint": "It starts with 'E'.",
@@ -331,9 +331,9 @@
   "answer": "modern",
   "options": [
    "modern",
-   "drainage",
-   "solution",
-   "overfishing"
+   "traditional",
+   "commercial",
+   "industrial"
   ],
   "explanation": "The word is 'modern': **Modern** **fishing** uses motor boats and nylon nets.",
   "hint": "It starts with 'M'.",
@@ -372,7 +372,7 @@
   "options": [
    "conservation",
    "forest",
-   "sustainable",
+   "protection",
    "oil"
   ],
   "explanation": "The word is 'conservation': **Conservation** of **game parks** helps **wildlife** survive.",
@@ -391,9 +391,9 @@
   "answer": "protect",
   "options": [
    "protect",
-   "oil",
-   "tourism",
-   "pollution"
+   "guard",
+   "shield",
+   "defend"
   ],
   "explanation": "The word is 'protect': Laws **protect** **game parks** from poaching.",
   "hint": "It starts with 'P'.",
@@ -468,14 +468,14 @@
   "term": "Term 2",
   "unit": "Transport and Communication in East Africa",
   "difficulty": "easy",
-  "answer": "air",
+  "answer": "flight",
   "options": [
-   "air",
+   "flight",
    "danger",
    "whistle",
    "transport"
   ],
-  "explanation": "travel by aircraft through the sky — that is 'air'.",
+  "explanation": "travel by aircraft through the sky — that is 'flight'.",
   "hint": "It starts with 'A'.",
   "image": null
  },

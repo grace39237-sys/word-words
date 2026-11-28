@@ -341,7 +341,7 @@
  },
  {
   "id": "TH4176017",
-  "question": "The **___** grows into a **fruit** after fertilisation.",
+  "question": "The ___ grows into a fruit after fertilisation.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P4",
@@ -355,7 +355,7 @@
    "sunlight",
    "photosynthesis"
   ],
-  "explanation": "The word is 'ovary': The **ovary** grows into a **fruit** after fertilisation.",
+  "explanation": "The word is 'ovary': The ovary grows into a fruit after fertilisation.",
   "hint": "It starts with 'O'.",
   "image": null
  },
@@ -2421,7 +2421,7 @@
  },
  {
   "id": "TH4285001",
-  "question": "Our home has a ___.",
+  "question": "Our home has a ___ for disposing of human waste.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P4",
@@ -2541,7 +2541,7 @@
  },
  {
   "id": "TH4285007",
-  "question": "The school has a ___.",
+  "question": "The school has a ___ (a ventilated improved pit latrine with a pipe).",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P4",
