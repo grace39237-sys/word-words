@@ -427,6 +427,8 @@ main { max-width: 640px; margin: 0 auto; padding: 22px 16px 80px; }
 .matchcard.wrong { animation: mshake .3s ease; box-shadow: 0 5px 0 #b06060; }
 @keyframes mshake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
 .matchcard.def { font-size: 14px; font-weight: 500; color: var(--ink-soft); min-height: 84px; padding: 10px; }
+/* word cards match the picture-card height (84px image + 20px padding + 6px border = 110px); def cards too so both modes line up */
+.matchcard.word, .matchcard.def { min-height: 110px; }
 
 /* ---------- listening quiz & sequencing ---------- */
 .listenplay { display: flex; gap: 10px; justify-content: center; margin: 10px 0 4px; }
