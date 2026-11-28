@@ -59,28 +59,43 @@ def fetch_folder(ftp, folder, names):
     ftp.cwd(f"{REMOTE_BASE}/{folder}")
     for name in sorted(names):
         local_path = name  # manifest paths are repo-relative already
+        # rel is the path inside the folder, e.g. "his/war.jpg" for
+        # compare/his/war.jpg. The FTP commands must use rel, NOT the
+        # bare filename: compare files live in subfolders (his/ etc.),
+        # and RETR war.jpg looks for /compare/war.jpg, which 550s.
+        # (2026-11-28 bug: basename-only RETR 550d on all 3,762 compare
+        # files, and the old code then deleted the 749 local copies.)
+        rel = os.path.relpath(local_path, folder)
         if os.path.exists(local_path):
             try:
-                remote_size = ftp.size(os.path.basename(local_path))
+                remote_size = ftp.size(rel)
             except Exception:
                 remote_size = None
             if remote_size is not None and os.path.getsize(local_path) == remote_size:
                 skipped += 1
                 continue
         os.makedirs(os.path.dirname(local_path) or ".", exist_ok=True)
+        # Download to a temp file and rename only on success: opening
+        # the real file with "wb" first would truncate a good local copy
+        # to 0 bytes if RETR then fails (that is how the 2026-11-28 bug
+        # emptied files before deleting them).
+        tmp_path = local_path + ".tmp"
         try:
-            with open(local_path, "wb") as fh:
-                ftp.retrbinary(f"RETR {os.path.basename(local_path)}", fh.write)
+            with open(tmp_path, "wb") as fh:
+                ftp.retrbinary(f"RETR {rel}", fh.write)
+            os.replace(tmp_path, local_path)
             downloaded += 1
             total_bytes += os.path.getsize(local_path)
         except ftplib.error_perm as e:
-            if os.path.exists(local_path):
-                os.remove(local_path)
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
             if "550" in str(e):
                 missing += 1
             else:
                 failed.append((name, str(e)))
         except Exception as e:  # noqa: BLE001 - report and continue
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
             failed.append((name, str(e)))
     print(
         f"[{folder}] downloaded={downloaded} skipped={skipped} "
@@ -104,14 +119,32 @@ def main():
     ftp = ftplib.FTP(host, user, pw, timeout=60)
     print("WELCOME:", ftp.getwelcome(), flush=True)
     all_failed = []
+    too_many_missing = []
     for folder in TARGETS:
-        _, _, _, failed = fetch_folder(ftp, folder, wanted[folder])
+        _, _, missing, failed = fetch_folder(ftp, folder, wanted[folder])
         all_failed.extend(failed)
+        expected = len(wanted[folder])
+        # Guard: a high missing rate means a systematic problem (wrong
+        # path, wrong folder, server outage), not a few genuinely absent
+        # files. Fail the run so the workflow's commit step never runs
+        # on a broken fetch (2026-11-28: 3,762/3,762 "missing" was a
+        # path bug, yet the run reported success and committed deletions).
+        if expected and missing > max(10, 0.05 * expected):
+            too_many_missing.append((folder, missing, expected))
         ftp.cwd("/")
     ftp.quit()
     for folder in TARGETS:
         count = sum(len(files) for _, _, files in os.walk(folder))
         print(f"Local ./{folder}/ now holds {count} files.", flush=True)
+    if too_many_missing:
+        for folder, missing, expected in too_many_missing:
+            print(
+                f"ERROR [{folder}] missing-on-server={missing} of "
+                f"{expected} expected (>5%) — likely a path or server "
+                f"problem; not committing.",
+                flush=True,
+            )
+        sys.exit(1)
     if all_failed:
         print(f"{len(all_failed)} files failed (not 550s); see above.", flush=True)
         sys.exit(1)
