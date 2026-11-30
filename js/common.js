@@ -244,6 +244,12 @@ window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault();
 });
 
+/* ---------- wide mode (Full width toggle) ---------- */
+var WIDE_MODE_KEY = 'wordwords.wideMode';
+function isWideMode() { try { return localStorage.getItem(WIDE_MODE_KEY) === '1'; } catch (e) {} return false; }
+function applyWideMode() { var on = isWideMode(); try { document.body.classList.toggle('wide', on); } catch (e) {} var b = $('wideBtn'); if (b) { try { b.classList.toggle('on', on); } catch (e) {} } return on; }
+function setWideMode(on) { try { localStorage.setItem(WIDE_MODE_KEY, on ? '1' : '0'); } catch (e) {} return applyWideMode(); }
+
 /* ---------- init ---------- */
 function init() {
   updateOfflineBar();
@@ -251,6 +257,8 @@ function init() {
   window.addEventListener('offline', updateOfflineBar);
 
   $('backBtn').addEventListener('click', goBack);
+  var wb = $('wideBtn'); if (wb) wb.addEventListener('click', function () { setWideMode(!isWideMode()); });
+  applyWideMode();
   $('btnCards').addEventListener('click', startCards);
   $('btnQuizMix').addEventListener('click', function () { startQuiz('mix'); });
   $('btnQuizPic').addEventListener('click', function () { startQuiz('picture'); });
