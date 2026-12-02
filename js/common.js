@@ -9,16 +9,19 @@ function W() { return CLASSW || WORDS; }
 var PACKS = [];
 
 var SUBJECTS = [
-  { id: 'classword', name: 'Class Word', icon: '🏫', color: 'linear-gradient(135deg,#fff6d9,#ffecb0)', desc: 'Kindergarten · Primary 1–7', wide: true },
-  { id: 'plus', name: 'Oxford Plus', icon: '📚', color: 'linear-gradient(135deg,#d2fbf0,#b6f5e3)', desc: '7,089 words · 20 levels', wide: true },
-  { id: 'studybooks', name: 'Study Books', icon: '📖', color: 'linear-gradient(135deg,#ffedd5,#fed7aa)', desc: 'English · Term 1 · Read, choose, learn', wide: true },
-  { id: 'teacherbooks', name: "Teacher's Books", icon: '🍎', color: 'linear-gradient(135deg,#dbeafe,#bfdbfe)', desc: 'For teachers · KG · P1–P7', wide: true },
-  { id: 'engquiz', name: 'English Quiz', icon: '📝', color: 'linear-gradient(135deg,#ffe4ec,#ffd1e0)', desc: 'P1–P7 · Grammar + Comprehension', wide: true },
-  { id: 'mathquiz', name: 'Math Quiz', icon: '🔢', color: 'linear-gradient(135deg,#d9f7e8,#bff0d6)', desc: 'P1–P7 · 7 question types', wide: true },
-  { id: 'socquiz', name: 'Social Quiz', icon: '🌍', color: 'linear-gradient(135deg,#fff3d6,#ffe9b3)', desc: 'P1–P7 · 7 question types', wide: true },
-  { id: 'sciquiz', name: 'Science Quiz', icon: '🔬', color: 'linear-gradient(135deg,#e9e2ff,#d5c8ff)', desc: 'P1–P7 · 7 question types', wide: true },
-  { id: 'stories', name: 'Stories', icon: '📖', color: 'linear-gradient(135deg,#fef3c7,#fde68a)', desc: "Aesop's fables · 3 levels", wide: true },
-  { id: 'bible', name: 'Bible', icon: '✝️', color: 'linear-gradient(135deg,#ede9fe,#ddd6fe)', desc: '39 stories · 2 versions', wide: true }
+  { id: 'classword', name: 'Class Word', icon: '🏫', tone: 'yellow', desc: 'KG · P1–P7' },
+  { id: 'plus', name: 'Oxford Plus', icon: '📚', tone: 'mint', desc: '7,089 words' },
+  { id: 'studybooks', name: 'Study Books', icon: '📖', tone: 'peach', desc: 'Read and learn' },
+  { id: 'quizhub', name: 'Quiz', icon: '📝', tone: 'pink', desc: '4 subjects' },
+  { id: 'stories', name: 'Stories', icon: '🦊', tone: 'sun', desc: "Aesop's fables" },
+  { id: 'bible', name: 'Bible', icon: '✝️', tone: 'lilac', desc: '39 stories' }
+];
+/* The four subject quizzes now live inside the Quiz tile on the home screen. */
+var QUIZ_SUBJECTS = [
+  { id: 'english', name: 'English', icon: '📝', tone: 'pink', desc: 'Grammar + reading' },
+  { id: 'math', name: 'Math', icon: '🔢', tone: 'mint', desc: 'P1–P7' },
+  { id: 'social', name: 'Social Studies', icon: '🌍', tone: 'sun', desc: 'P1–P7' },
+  { id: 'science', name: 'Science', icon: '🔬', tone: 'lilac', desc: 'P1–P7' }
 ];
 var GRADES = [
   { id: 'kg', name: 'Kindergarten', short: 'Kindergarten' },
@@ -43,6 +46,7 @@ var cardIdx = 0;
 var cardFlipped = false;
 var quiz = null; // {qs:[], qi:0, score:0, answered:false}
 var lastQType = 'picture';
+var retryAction = function () { startQuiz(lastQType); }; // what the result screen's main button does
 
 /* ---------- helpers ---------- */
 function $(id) { return document.getElementById(id); }
@@ -59,6 +63,7 @@ function esc(s) {
 }
 function toast(msg) {
   var t = $('toast');
+  t.classList.remove('mtoast');
   t.textContent = msg;
   t.hidden = false;
   clearTimeout(t._timer);
@@ -83,13 +88,13 @@ function canShowImg() {
 }
 
 /* ---------- navigation ---------- */
-var VIEWS = ['home', 'grades', 'books', 'units', 'unitcoming', 'coming', 'oxford', 'classword', 'mode', 'cards', 'quiz', 'match', 'result', 'stories', 'bible', 'reader', 'sq_grades', 'sq_terms', 'sq_units', 'sq_types', 'sq_quiz', 'sq_result'];
-var BACKTO = { books: 'home', grades: 'home', units: 'grades', unitcoming: 'units', coming: 'grades', oxford: 'home', classword: 'home', mode: 'oxford', cards: 'mode', quiz: 'mode', match: 'mode', result: 'mode', stories: 'home', bible: 'home', reader: 'home', sq_grades: 'home', sq_terms: 'sq_grades', sq_units: 'sq_terms', sq_types: 'sq_units', sq_quiz: 'sq_types', sq_result: 'home' };
+var VIEWS = ['home', 'quizhub', 'grades', 'books', 'units', 'unitcoming', 'coming', 'oxford', 'classword', 'mode', 'cards', 'quiz', 'match', 'result', 'stories', 'bible', 'reader', 'sq_grades', 'sq_terms', 'sq_units', 'sq_types', 'sq_quiz', 'sq_result'];
+var BACKTO = { quizhub: 'home', books: 'home', grades: 'home', units: 'grades', unitcoming: 'units', coming: 'grades', oxford: 'home', classword: 'home', mode: 'oxford', cards: 'mode', quiz: 'mode', match: 'mode', result: 'mode', stories: 'home', bible: 'home', reader: 'home', sq_grades: 'quizhub', sq_terms: 'sq_grades', sq_units: 'sq_terms', sq_types: 'sq_units', sq_quiz: 'sq_types', sq_result: 'quizhub' };
 function show(name) {
   try { stopAuto(); } catch (e) {}
   VIEWS.forEach(function (v) { $('view-' + v).hidden = (v !== name); });
   $('backBtn').hidden = (name === 'home');
-  var titles = { home: '📚 WordWords', grades: '🎒 Pick your class', books: '📖 Books', units: '📑 Units', unitcoming: '🚧 Coming soon', coming: '🚧 Coming soon', oxford: '📚 Oxford Plus', classword: '🏫 Class Word', mode: '📦 Level', cards: '🃏 Flashcards', quiz: '❓ Quiz', match: '🧩 Matching', result: '🏆 Result', stories: '📖 Stories', bible: '✝️ Bible', reader: '📖 Reading', sq_grades: '🔬 Science Quiz', sq_terms: '📅 Terms', sq_units: '📑 Units', sq_types: '❓ Question Types', sq_quiz: '❓ Quiz', sq_result: '🏆 Result' };
+  var titles = { home: '📚 WordWords', quizhub: '📝 Quiz', grades: '🎒 Pick your class', books: '📖 Books', units: '📑 Units', unitcoming: '🚧 Coming soon', coming: '🚧 Coming soon', oxford: '📚 Oxford Plus', classword: '🏫 Class Word', mode: '📦 Level', cards: '🃏 Flashcards', quiz: '❓ Quiz', match: '🧩 Matching', result: '🏆 Result', stories: '📖 Stories', bible: '✝️ Bible', reader: '📖 Reading', sq_grades: '🔬 Science Quiz', sq_terms: '📅 Terms', sq_units: '📑 Units', sq_types: '❓ Question Types', sq_quiz: '❓ Quiz', sq_result: '🏆 Result' };
   // Reset to title mode (render functions can override with setTopCrumbs)
   var ac = $('appCrumbs');
   if (name === 'home') {
@@ -124,6 +129,7 @@ function goBack() {
   }
   else if (to === 'grades' && curSubject) { renderGrades(curSubject); }
   else if (to === 'home') { show('home'); renderHome(); }
+  else if (to === 'quizhub') { openQuizHub(); }
   else show(to);
 }
 
@@ -178,8 +184,11 @@ function playSfx(type) {
     };
     if (type === 'correct') {
       tone(659.25, 0, 0.18); tone(783.99, 0.14, 0.32);
+    } else if (type === 'win') {
+      tone(523.25, 0, 0.16); tone(659.25, 0.14, 0.16); tone(783.99, 0.28, 0.16); tone(1046.5, 0.42, 0.5);
     } else {
-      tone(160, 0, 0.25, 'sawtooth', 0.16); tone(110, 0.03, 0.25, 'sawtooth', 0.14);
+      /* gentle "oops": two soft falling notes (the old buzzer was harsh for small children) */
+      tone(349.23, 0, 0.2, 'triangle', 0.14); tone(293.66, 0.16, 0.3, 'triangle', 0.12);
     }
   } catch (e) {}
 }
@@ -259,7 +268,8 @@ function init() {
   $('backBtn').addEventListener('click', goBack);
   var wb = $('wideBtn'); if (wb) wb.addEventListener('click', function () { setWideMode(!isWideMode()); });
   applyWideMode();
-  $('btnCards').addEventListener('click', startCards);
+  $('btnCards').addEventListener('click', function () { startCards(false); });
+  $('btnCardsContinue').addEventListener('click', function () { startCards(true); });
   $('btnQuizMix').addEventListener('click', function () { startQuiz('mix'); });
   $('btnQuizPic').addEventListener('click', function () { startQuiz('picture'); });
   $('btnQuizDef').addEventListener('click', function () { startQuiz('define'); });
@@ -371,6 +381,7 @@ function init() {
     renderCard();
   });
   $('flashcard').addEventListener('keydown', function (e) {
+    if (e.target !== this) return; // keys pressed on the speaker button must not flip the card
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); }
   });
   var bp = $('btnCardPrev'); if (bp) bp.addEventListener('click', prevCard);
@@ -396,7 +407,7 @@ function init() {
   $('spellInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') answerSpell();
   });
-  $('btnRetry').addEventListener('click', function () { startQuiz(lastQType); });
+  $('btnRetry').addEventListener('click', function () { retryAction(); });
   $('btnResultBack').addEventListener('click', function () { openMode(curPack); });
   var sqHome = $('sqResultHome');
   if (sqHome) sqHome.addEventListener('click', function() {
@@ -434,7 +445,8 @@ function setTopCrumbs(items) {
     }
     if (item.fn) {
       var b = document.createElement('button');
-      b.textContent = item.label;
+      b.textContent = (item.label === '🏠 Home' && items.length > 2) ? '🏠' : item.label;
+      b.setAttribute('aria-label', item.label);
       b.addEventListener('click', item.fn);
       crumbs.appendChild(b);
     } else {

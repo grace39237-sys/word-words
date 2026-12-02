@@ -63,7 +63,7 @@
     var st = document.createElement('style');
     st.textContent =
       '#mangoBar{text-align:center;margin:8px 0}' +
-      '#mangoBtn{font-size:17px;padding:8px 18px;border-radius:20px;border:2px solid #f97316;background:#fff;color:#c2410c;cursor:pointer}' +
+      '#mangoBtn{font-size:17px;min-height:46px;padding:8px 18px;border-radius:20px;border:2px solid #f97316;background:#fff;color:#c2410c;cursor:pointer}' +
       '#mangoBtn:active{transform:scale(.97)}' +
       '#mangoPanel{margin:10px auto 0;max-width:520px;max-height:50vh;overflow-y:auto;text-align:left;background:#fff7ed;border:2px solid #fdba74;border-radius:16px;padding:12px 14px;font-size:18px;line-height:1.45}' +
       '#mangoPanel .mango-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#ea580c;margin-bottom:6px}' +

@@ -143,6 +143,7 @@ function renderSQGrades() {
   // Topbar breadcrumb
   setTopCrumbs([
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: '📝 Quiz', fn: openQuizHub},
     {label: info.icon + ' ' + info.name}
   ]);
   // Hide in-content crumbs
@@ -172,6 +173,7 @@ function renderSQTerms(gradeId, gradeName) {
   // Topbar breadcrumb
   setTopCrumbs([
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: '📝 Quiz', fn: openQuizHub},
     {label: info.icon + ' ' + info.name.replace(' Quiz', ''), fn: function() { renderSQGrades(); }},
     {label: gradeName}
   ]);
@@ -251,6 +253,7 @@ function renderSQTypes(gradeId, gradeName, unit) {
   // Topbar breadcrumb
   setTopCrumbs([
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: '📝 Quiz', fn: openQuizHub},
     {label: sqInfo().icon + ' ' + sqInfo().name.replace(' Quiz', ''), fn: function() { renderSQGrades(); }},
     {label: gradeName, fn: function() { renderSQTerms(gradeId, gradeName); }},
     {label: esc(unit)}
@@ -318,6 +321,7 @@ function renderSQQuestion() {
   // Topbar breadcrumb
   setTopCrumbs([
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: '📝 Quiz', fn: openQuizHub},
     {label: sqInfo().icon + ' ' + sqInfo().name.replace(' Quiz', ''), fn: function() { renderSQGrades(); }},
     {label: sqQuiz.gradeName, fn: function() { renderSQTerms(sqQuiz.gradeId, sqQuiz.gradeName); }},
     {label: esc(sqQuiz.unit), fn: sqQuiz.termMix ? function() { renderSQTerms(sqQuiz.gradeId, sqQuiz.gradeName); } : function() { renderSQTypes(sqQuiz.gradeId, sqQuiz.gradeName, sqQuiz.unit); }},
@@ -376,22 +380,28 @@ function sqNext() {
     show('sq_result');
     $('sqResultScore').textContent = sqQuiz.score + ' / ' + sqQuiz.qs.length;
     var pct = Math.round(sqQuiz.score / sqQuiz.qs.length * 100);
-    $('sqResultMsg').textContent = pct >= 80 ? '🎉 Excellent!' : pct >= 60 ? '👍 Good job!' : '💪 Keep practicing!';
+    $('sqResultMsg').textContent = pct >= 80 ? 'Excellent!' : pct >= 60 ? 'Good job!' : 'Keep practising!';
+    var stars = starsForScore(sqQuiz.score, sqQuiz.qs.length);
+    $('sqResultMascot').innerHTML = mangoSVG(stars === 3 ? 'cheer' : 'happy', 128);
+    showStars($('sqResultStars'), stars);
+    if (sqQuiz.gradeId) saveBestStars('sq-' + sqSubject + '-' + sqQuiz.gradeId, stars);
+    touchStreak();
+    if (stars >= 2) { confetti(stars === 3 ? 70 : 35); playSfx('win'); }
   }
 }
 
 function sqCorrect() {
   sqQuiz.score++;
   playSfx('correct');
-  toast('✅ Correct!');
+  toastMango('ok', 'Correct!');
   setTimeout(sqNext, 1200);
 }
 
 function sqWrong(correctAnswer) {
   playSfx('wrong');
-  var msg = '❌ Try again!';
+  var msg = 'Try again!';
   if (correctAnswer) msg += ' Answer: ' + correctAnswer;
-  toast(msg);
+  toastMango('no', msg);
 }
 
 // --- Type renderers ---

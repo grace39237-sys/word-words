@@ -1,6 +1,29 @@
 'use strict';
 /* quiz.js: quiz engine (buildQuiz, startQuiz, renderQuestion, all quiz types) + matching game */
 
+/* ---------- helpers: feedback line with Mango, spoken prompt ---------- */
+/* kind: 'ok' | 'no' | '' (plain text). Mango cheers on a right answer and encourages on a wrong one. */
+function setFb(el, kind, text) {
+  el.className = 'feedback' + (kind ? ' ' + kind : '');
+  if (kind === 'ok') el.innerHTML = mangoSVG('cheer', 52) + '<span>' + esc(text) + '</span>';
+  else if (kind === 'no') el.innerHTML = mangoSVG('oops', 52) + '<span>' + esc(text) + '</span>';
+  else el.textContent = text || '';
+}
+/* big "Listen" button so a child who cannot read the word yet can still hear it */
+function makeSpeakBtn(word) {
+  var b = document.createElement('button');
+  b.className = 'bigbtn blue promptspeak';
+  b.type = 'button';
+  b.textContent = '🔊 Listen';
+  b.addEventListener('click', function () { playAudio(wordAudioPath(word)); });
+  return b;
+}
+function autoSayWord(word) {
+  if (window.audioW === false) return; // the child turned word sounds off in Settings
+  var qi = quiz ? quiz.qi : -1;
+  setTimeout(function () { if (quiz && quiz.qi === qi && !quiz.answered) playAudio(wordAudioPath(word)); }, 300);
+}
+
 /* ---------- quiz ---------- */
 function pickOthers(arr, gi, n) {
   var pool = arr.filter(function (x) { return x.gi !== gi; });
@@ -84,6 +107,8 @@ function startQuiz(qtype) {
     return;
   }
   quiz = { qs: qs, qi: 0, score: 0, answered: false, triedWrong: false, autoAdvance: (lastQType !== 'spell') };
+  retryAction = function () { startQuiz(lastQType); };
+  $('btnRetry').textContent = '🔁 Try again';
   show('quiz');
   renderQuestion();
 }
@@ -95,8 +120,7 @@ function renderQuestion() {
   quiz.triedWrong = false;
   $('quizCount').textContent = 'Question ' + (quiz.qi + 1) + ' of ' + quiz.qs.length;
   $('quizScore').textContent = 'Score: ' + quiz.score;
-  $('quizFeedback').textContent = '';
-  $('quizFeedback').className = 'feedback';
+  setFb($('quizFeedback'), '', '');
   $('quizNext').hidden = true;
 
   var prompt = $('quizPrompt');
@@ -107,7 +131,12 @@ function renderQuestion() {
   spell.hidden = true;
 
   if (q.type === 'w2i') {
-    prompt.textContent = q.word;
+    var qw = document.createElement('span');
+    qw.className = 'qword';
+    qw.textContent = q.word;
+    prompt.appendChild(qw);
+    prompt.appendChild(makeSpeakBtn(q.word));
+    autoSayWord(q.word);
     q.opts.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'opt';
@@ -214,6 +243,8 @@ function renderQuestion() {
       prompt.appendChild(hint2);
       im2.addEventListener('click', function () { hint2.hidden = !hint2.hidden; });
     }
+    prompt.appendChild(makeSpeakBtn(q.word));
+    autoSayWord(q.word);
     spell.hidden = false;
     $('spellInput').value = '';
     $('spellInput').disabled = false;
@@ -266,8 +297,7 @@ function answerMCQ(right, btn) {
     if (!quiz.triedWrong) quiz.score++;
     btns.forEach(function (b) { b.disabled = true; });
     markCorrect();
-    fb.textContent = '✓ Correct!';
-    fb.className = 'feedback ok';
+    setFb(fb, 'ok', 'Correct!');
     playSfx('correct');
     $('quizScore').textContent = 'Score: ' + quiz.score;
     if (q.type === 'e2w' && q.ae) {
@@ -292,8 +322,7 @@ function answerMCQ(right, btn) {
     quiz.triedWrong = true;
     btn.classList.add('wrong');
     btn.disabled = true;
-    fb.textContent = '✗ Try again!';
-    fb.className = 'feedback no';
+    setFb(fb, 'no', 'Try again!');
     playSfx('wrong');
   }
 }
@@ -341,16 +370,14 @@ function answerListen(q, ans) {
     quiz.answered = true;
     if (!quiz.triedWrong) quiz.score++;
     for (var k = 0; k < ans.children.length; k++) ans.children[k].disabled = true;
-    fb.textContent = '✓ Correct!';
-    fb.className = 'feedback ok';
+    setFb(fb, 'ok', 'Correct!');
     playSfx('correct');
     $('quizScore').textContent = 'Score: ' + quiz.score;
     if (quiz.autoAdvance) setTimeout(nextQuestion, 900);
     else $('quizNext').hidden = false;
   } else {
     quiz.triedWrong = true;
-    fb.textContent = '✗ Try again! Listen once more.';
-    fb.className = 'feedback no';
+    setFb(fb, 'no', 'Try again! Listen once more.');
     playSfx('wrong');
   }
 }
@@ -364,12 +391,10 @@ function answerSpell() {
   var fb = $('quizFeedback');
   if (got === q.word.toLowerCase()) {
     quiz.score++;
-    fb.textContent = '✓ Correct!';
-    fb.className = 'feedback ok';
+    setFb(fb, 'ok', 'Correct!');
     playSfx('correct');
   } else {
-    fb.textContent = '✗ The answer is "' + q.word + '"';
-    fb.className = 'feedback no';
+    setFb(fb, 'no', 'The answer is "' + q.word + '"');
     playSfx('wrong');
   }
   $('quizScore').textContent = 'Score: ' + quiz.score;
@@ -383,20 +408,24 @@ function nextQuestion() {
 function showResult() {
   var total = quiz.qs.length;
   var s = quiz.score;
+  var stars = starsForScore(s, total);
+  $('resultEmoji').innerHTML = mangoSVG(stars === 3 ? 'cheer' : 'happy', 128);
+  showStars($('resultStars'), stars);
   $('resultScore').textContent = 'You scored ' + s + ' / ' + total;
-  var em = '🎉';
-  if (s <= 4) em = '💪';
-  else if (s <= 7) em = '👍';
-  else if (s <= 9) em = '🌟';
-  $('resultEmoji').textContent = em;
+  $('resultMsg').textContent = stars === 3 ? 'Super!' : (stars === 2 ? 'Great job!' : 'Good try! Practise once more.');
   var prev = getBest(curPack.id);
+  var newStars = saveBestStars(curPack.id, stars);
   if (s > prev) {
     setBest(curPack.id, s);
     $('resultBest').textContent = '🏆 New best score!';
+  } else if (newStars) {
+    $('resultBest').textContent = '⭐ New star record!';
   } else {
     $('resultBest').textContent = prev ? 'Best score: ' + prev + ' / ' + total : '';
   }
+  touchStreak();
   show('result');
+  if (stars >= 2) { confetti(stars === 3 ? 70 : 35); playSfx('win'); }
 }
 
 /* ---------- matching quiz ---------- */
@@ -510,13 +539,14 @@ function matchTap(side, idx) {
     pb.classList.remove('sel'); wb.classList.remove('sel');
     r.done++;
     match.score += 10;
-    fb.textContent = '✅ Nice!';
-    fb.className = 'feedback ok';
+    setFb(fb, 'ok', 'Nice!');
     playSfx('correct');
     if (r.done >= 5) {
       $('matchCount').textContent = 'Round ' + match.rounds + ' complete! 🎉';
       $('matchScore').textContent = 'Score: ' + match.score;
-      fb.textContent = '🎉 All matched in ' + r.tries + ' tries!';
+      setFb(fb, 'ok', 'All matched in ' + r.tries + ' tries!');
+      confetti(40);
+      touchStreak();
       setTimeout(newMatchRound, 2000);
     } else {
       $('matchCount').textContent = 'Round ' + match.rounds + ' · Matched ' + r.done + ' / 5';
@@ -524,8 +554,7 @@ function matchTap(side, idx) {
     }
   } else {
     r.lock = true;
-    fb.textContent = '❌ Try again!';
-    fb.className = 'feedback no';
+    setFb(fb, 'no', 'Try again!');
     playSfx('wrong');
     pb.classList.add('wrong'); wb.classList.add('wrong');
     setTimeout(function () {

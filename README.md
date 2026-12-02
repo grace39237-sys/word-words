@@ -1,20 +1,20 @@
 # WordWords — Study PWA for Ugandan primary students
 
 A Quizlet-style study web app for Ugandan primary school students.
-Pure static site: HTML + CSS + vanilla JS, no backend, no build step,
-no external CDNs or fonts — everything works offline once installed.
+Pure static site: HTML + CSS + vanilla JS, no build step. Online-only since 2026-10-29
+(the service worker was removed; `sw.js` is a clean-up stub). Design/UX history: see `WORKLOG.md`.
 
 ## Navigation
 
-- **Home** → subject cards: English 📖, Mathematics 🔢, Social Studies 🌍,
-  Science 🔬, plus a special **Oxford 3000** 📚 card (vocabulary packs).
-- **Subject → grade list**: Kindergarten, Primary 1 … Primary 7.
-- **Grade → unit list** (from `data/curriculum.json`, the Uganda primary
-  curriculum units, P1–P7 × 4 subjects). Tapping a unit shows a placeholder:
-  e.g. "Study sets for "Our School" (P.1 English) are coming soon."
-  Kindergarten has no curriculum data → "coming soon" placeholder for all subjects.
-- **Oxford 3000 → 10 word packs** (Pack 1 … Pack 10): the full vocabulary
-  section with flashcards, quizzes, offline picture downloads and progress.
+- **Home** → six big tiles: **Class Word** 🏫, **Oxford Plus** 📚, **Study Books** 📖, **Quiz** 📝,
+  **Stories** 🦊, **Bible** ✝️. A small *Teacher's Books* link sits under the tiles.
+  The hero bubble shows the daily streak 🔥 and total stars ⭐.
+- **Quiz** → English / Math / Social Studies / Science → grade → term → unit → question type
+  (the four subject quizzes, `js/subject_quiz.js`).
+- **Class Word** → KG (by topic) and P1–P7; **Oxford Plus** → 20 levels. Both open the *study mode* screen:
+  Flashcards (+ Continue), Random / Picture / Meaning / Sentence / Listening / Spelling quizzes, Matching.
+- Every finished quiz gives 1–3 stars (saved per level, shown as a gold badge on the level bubble).
+- In a flashcard round, words with a picture come first and picture-less words last.
 
 ## What's inside
 
@@ -22,7 +22,7 @@ no external CDNs or fonts — everything works offline once installed.
 |---|---|
 | `index.html` | App shell (all views: home, grades, coming-soon, oxford packs, pack, flashcards, quiz, result) |
 | `styles.css` | Mobile-first styling |
-| `app.js` | All app logic |
+| `js/*.js` | App logic (`rewards.js` = Mango mascot, stars, streak, confetti) |
 | `sw.js` | Service worker: caches app shell on install |
 | `manifest.webmanifest` | PWA manifest (installable, standalone) |
 | `icons/` | App icons (192 / 512 px) |

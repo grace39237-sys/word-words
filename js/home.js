@@ -1,41 +1,66 @@
 'use strict';
 /* home.js: home, Oxford levels, Class Word grades, subjects */
 
+function subjectTile(s, onTap) {
+  var b = document.createElement('button');
+  b.className = 'subjectcard tone-' + (s.tone || 'sky');
+  var ic = document.createElement('span');
+  ic.className = 'sicon';
+  ic.textContent = s.icon;
+  var nm = document.createElement('span');
+  nm.className = 'sname';
+  nm.textContent = s.name;
+  b.appendChild(ic);
+  b.appendChild(nm);
+  if (s.desc) {
+    var d = document.createElement('span');
+    d.className = 'sdesc';
+    d.textContent = s.desc;
+    b.appendChild(d);
+  }
+  b.addEventListener('click', onTap);
+  return b;
+}
+function updateHero() {
+  var st = $('heroStats');
+  if (!st) return;
+  var streak = getStreak(), stars = totalStars();
+  st.innerHTML = '';
+  if (streak > 0) st.innerHTML += '<span class="stat">🔥 ' + streak + (streak === 1 ? ' day' : ' days') + '</span>';
+  if (stars > 0) st.innerHTML += '<span class="stat">⭐ ' + stars + '</span>';
+  st.hidden = !st.innerHTML;
+  $('heroTitle').textContent = streak > 1 ? 'Welcome back!' : "Hello! Let's learn today.";
+}
 function renderHome() {
   var list = $('subjectList');
   list.innerHTML = '';
   SUBJECTS.forEach(function (s) {
-    var b = document.createElement('button');
-    b.className = 'subjectcard' + (s.wide ? ' wide' : '');
-    b.style.background = s.color;
-    var ic = document.createElement('span');
-    ic.className = 'sicon';
-    ic.textContent = s.icon;
-    var nm = document.createElement('span');
-    nm.className = 'sname';
-    nm.textContent = s.name;
-    b.appendChild(ic);
-    b.appendChild(nm);
-    if (s.desc) {
-      var d = document.createElement('span');
-      d.className = 'sdesc';
-      d.textContent = s.desc;
-      b.appendChild(d);
-    }
-    b.addEventListener('click', function () {
+    list.appendChild(subjectTile(s, function () {
       if (s.id === 'plus') openOxford();
       else if (s.id === 'studybooks') { show('books'); renderBooks(); }
-      else if (s.id === 'teacherbooks') { show('books'); renderTeacherBooks(); }
       else if (s.id === 'classword') openClassWord();
+      else if (s.id === 'quizhub') openQuizHub();
       else if (s.id === 'stories') { show('stories'); renderStories(); }
       else if (s.id === 'bible') { location.href = (location.protocol === 'file:') ? 'bible/biblestory.html' : '/bible/biblestory.php'; }
-      else if (s.id === 'sciquiz') { openSubjectQuiz('science'); }
-      else if (s.id === 'mathquiz') { openSubjectQuiz('math'); }
-      else if (s.id === 'socquiz') { openSubjectQuiz('social'); }
-      else if (s.id === 'engquiz') { openSubjectQuiz('english'); }
       else renderGrades(s);
-    });
-    list.appendChild(b);
+    }));
+  });
+  var t = $('teacherLink');
+  if (t) t.onclick = function () { show('books'); renderTeacherBooks(); };
+  updateHero();
+}
+
+/* ---------- quiz hub: the four subject quizzes ---------- */
+function openQuizHub() {
+  show('quizhub');
+  setTopCrumbs([
+    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: '📝 Quiz'}
+  ]);
+  var list = $('quizHubList');
+  list.innerHTML = '';
+  QUIZ_SUBJECTS.forEach(function (q) {
+    list.appendChild(subjectTile(q, function () { openSubjectQuiz(q.id); }));
   });
 }
 
@@ -198,6 +223,17 @@ function renderComing(subj, grade) {
   show('coming');
 }
 
+/* gold star badge on a level bubble: best quiz result so far (1-3) */
+function addStarBadge(btn, packId) {
+  var n = getStars(packId);
+  if (!n) return;
+  var bd = document.createElement('span');
+  bd.className = 'lvlbadge';
+  bd.textContent = '★' + n;
+  bd.setAttribute('aria-hidden', 'true');
+  btn.appendChild(bd);
+}
+
 /* ---------- oxford 3000 packs ---------- */
 function openOxford() {
   CLASSW = null;
@@ -262,6 +298,7 @@ function renderOxford() {
       b.appendChild(pc);
     }
 
+    addStarBadge(b, p.id);
     b.addEventListener('click', function () { openMode(p); });
     grid.appendChild(b);
   });
@@ -347,6 +384,7 @@ function renderClassGrades() {
       b.appendChild(pc);
     }
 
+    addStarBadge(b, pid);
     b.addEventListener('click', function () { openClassGrade(g); });
     grid.appendChild(b);
   });
@@ -402,6 +440,7 @@ function renderKgTopics() {
     nm.className = 'topicname';
     nm.textContent = t.name;
     b.appendChild(nm);
+    addStarBadge(b, pid);
     b.addEventListener('click', function () {
       CLASSW = tw;
       var p = { id: pid, title: 'Kindergarten · ' + t.name, from: 0, to: tw.length, count: tw.length, src: 'classword' };
@@ -415,10 +454,20 @@ function renderKgTopics() {
 /* ---------- level : choose study mode ---------- */
 function openMode(p) {
   curPack = p;
-  $('modeTitle').textContent = '📦 ' + p.title;
+  $('modeTitle').textContent = p.title;
+  $('modeMascot').innerHTML = mangoSVG('happy', 72);
   var mastered = getMastered(p.id).length;
-  $('modeInfo').textContent = p.count + ' words' + (p.src === 'classword' ? '' : ' · Level ' + p.title.replace('Level ', '') + ' of 20') + ' · ' + mastered + ' / ' + p.count + ' mastered';
+  var left = Math.max(0, p.count - mastered);
+  $('modeInfo').textContent = p.count + ' words' + (p.src === 'classword' ? '' : ' · Level ' + p.title.replace('Level ', '') + ' of 20');
   $('modeProgFill').style.width = Math.round(mastered / p.count * 100) + '%';
+  $('modeProgText').textContent = mastered + ' of ' + p.count + ' words known';
+  // Continue = only the words not marked "I know it" yet
+  var cont = $('btnCardsContinue');
+  cont.hidden = !(mastered > 0 && left > 0);
+  $('continueLeft').textContent = left + (left === 1 ? ' word left' : ' words left');
+  var stars = getStars(p.id);
+  var bs = $('modeBestStars');
+  if (stars) showStars(bs, stars); else bs.hidden = true;
   var best = getBest(p.id);
   $('modeBestText').textContent = best ? '🏆 Best quiz score: ' + best + '/10' : '';
   var hint = $('modeDlHint');
@@ -438,4 +487,3 @@ function openMode(p) {
     {label: '📦 ' + p.title}
   ]);
 }
-

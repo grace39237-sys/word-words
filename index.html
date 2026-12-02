@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>WordWords - English Vocabulary</title>
-<meta name="description" content="Learn English words with pictures. Flashcards and quizzes for primary school students. Works offline.">
+<meta name="description" content="Learn English words with pictures. Flashcards and quizzes for primary school students.">
 <meta name="theme-color" content="#8a7bd6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.v23.css?v=31">
+<link rel="stylesheet" href="styles.v23.css?v=32">
 <style>
   .speedpill{display:inline-flex;align-items:center;gap:4px;border:1px solid #ccc;border-radius:999px;padding:2px 4px}
   .speedpill .chipbtn{padding:2px 8px}
@@ -54,11 +54,20 @@
         <path d="M63 108 Q70 114 77 108 Q70 104 63 108Z" fill="#dd8f97"/>
       </svg>
       <div class="hero-bubble">
-        <div class="hero-title">Hello! Let's learn today.</div>
-        <div class="hero-sub">Pick something to start</div>
+        <div id="heroTitle" class="hero-title">Hello! Let's learn today.</div>
+        <div id="heroSub" class="hero-sub">Pick something to start</div>
+        <div id="heroStats" class="hero-stats" hidden></div>
       </div>
     </div>
     <div id="subjectList" class="subjectgrid"></div>
+    <button id="teacherLink" class="teacherlink" type="button">🍎 Teacher's Books</button>
+  </section>
+
+  <!-- QUIZ HUB : the four subject quizzes live in here -->
+  <section id="view-quizhub" class="view" hidden>
+    <h2>📝 Quiz</h2>
+    <p class="subtitle">Pick a subject</p>
+    <div id="quizHubList" class="subjectgrid"></div>
   </section>
 
   <!-- GRADES -->
@@ -138,33 +147,33 @@
 
   <!-- LEVEL : choose study mode -->
   <section id="view-mode" class="view" hidden>
-    <h2 id="modeTitle"></h2>
-    <p id="modeInfo" class="muted"></p>
-    <div class="btnrow">
-      <button id="btnCards" class="bigbtn blue tall">🃏 Study Flashcards</button>
+    <div class="modehead">
+      <div id="modeMascot"></div>
+      <div>
+        <h2 id="modeTitle"></h2>
+        <p id="modeInfo" class="muted"></p>
+      </div>
     </div>
     <div class="progress"><div id="modeProgFill" class="progressfill"></div></div>
-    <div class="btnrow">
-      <button id="btnQuizMix" class="bigbtn pink tall">🎲 Random Quiz</button>
+    <p id="modeProgText" class="progtext"></p>
+
+    <div class="modesec">Learn</div>
+    <div class="modegrid">
+      <button id="btnCards" class="modetile wide blue"><span class="mt-ic">🃏</span><span><b>Flashcards</b><small>See it, hear it, learn it</small></span></button>
+      <button id="btnCardsContinue" class="modetile wide teal" hidden><span class="mt-ic">▶️</span><span><b>Continue</b><small id="continueLeft"></small></span></button>
     </div>
-    <div class="btnrow">
-      <button id="btnQuizPic" class="bigbtn green">🖼️ Picture Quiz</button>
+
+    <div class="modesec">Quiz &amp; games</div>
+    <div class="modegrid">
+      <button id="btnQuizMix" class="modetile wide pink"><span class="mt-ic">🎲</span><span><b>Random Quiz</b><small>A mix of everything</small></span></button>
+      <button id="btnQuizPic" class="modetile green"><span class="mt-ic">🖼️</span>Picture</button>
+      <button id="btnQuizDef" class="modetile teal"><span class="mt-ic">📝</span>Meaning</button>
+      <button id="btnQuizSen" class="modetile blue"><span class="mt-ic">📖</span>Sentence</button>
+      <button id="btnQuizListen" class="modetile cyan"><span class="mt-ic">🎧</span>Listening</button>
+      <button id="btnQuizSpell" class="modetile orange"><span class="mt-ic">✏️</span>Spelling</button>
+      <button id="btnMatch" class="modetile purple"><span class="mt-ic">🧩</span>Matching</button>
     </div>
-    <div class="btnrow">
-      <button id="btnQuizDef" class="bigbtn teal">📝 Definition Quiz</button>
-    </div>
-    <div class="btnrow">
-      <button id="btnQuizSen" class="bigbtn blue">📖 Sentence Quiz</button>
-    </div>
-    <div class="btnrow">
-      <button id="btnQuizListen" class="bigbtn cyan">🎧 Listening Quiz</button>
-    </div>
-    <div class="btnrow">
-      <button id="btnQuizSpell" class="bigbtn orange">✏️ Spelling Quiz</button>
-    </div>
-    <div class="btnrow">
-      <button id="btnMatch" class="bigbtn purple">🧩 Matching Quiz</button>
-    </div>
+    <div id="modeBestStars" class="stars" hidden></div>
     <p id="modeBestText" class="muted"></p>
     <p id="modeDlHint" class="muted"></p>
   </section>
@@ -172,31 +181,32 @@
   <!-- FLASHCARDS -->
   <section id="view-cards" class="view" hidden>
     <div class="cardnav">
-      <span id="cardCount" class="muted"></span>
       <button id="btnAuto" class="sbtn" title="Auto study mode">▶ Auto</button>
       <button id="btnCardsSettings" class="sbtn" title="Flashcard settings">⚙️ Settings</button>
     </div>
     <div class="cardwrap">
-      <button id="btnCardPrev" class="cardarrow left" aria-label="Previous card">◀</button>
       <div id="flashcard" class="flashcard" role="button" tabindex="0" aria-label="Flip card">
-      <div class="fc-front"><span id="fcWord"></span> <button id="fcPlayW" class="audiobtn" title="Play word">🔊</button><div id="fcIpa" class="ipa"></div><span class="tap">tap to flip ↻</span></div>
-      <div class="fc-back" hidden>
-        <img id="fcImg" class="fcimg" alt="">
-        <p id="fcDef" class="fcdef"></p>
-        <p id="fcEx" class="fcex"></p>
-        <p><button id="fcPlayW2" class="audiobtn" title="Play word">🔊 Word</button> <button id="fcPlayE" class="audiobtn" title="Play example">🔊 Example</button> <button id="fcPlayM" class="audiobtn" title="Play meaning">🔊 Meaning</button></p>
-        <p id="fcWordBack" class="fcwordback"></p>
+        <button id="fcPlayW" class="audiobtn fc-speak" title="Hear the word" aria-label="Hear the word">🔊</button>
+        <div class="fc-front"><span id="fcWord"></span><div id="fcIpa" class="ipa"></div><span class="tap">tap to flip ↻</span></div>
+        <div class="fc-back" hidden>
+          <img id="fcImg" class="fcimg" alt="">
+          <p id="fcDef" class="fcdef"></p>
+          <p id="fcEx" class="fcex"></p>
+          <div class="fcaudio"><button id="fcPlayW2" class="audiobtn" title="Play word">🗣️ Word</button><button id="fcPlayE" class="audiobtn" title="Play example">📝 Example</button><button id="fcPlayM" class="audiobtn" title="Play meaning">💡 Meaning</button></div>
+          <p id="fcWordBack" class="fcwordback"></p>
+        </div>
       </div>
-      </div>
-      <button id="btnCardNext" class="cardarrow right" aria-label="Next card">▶</button>
+    </div>
+    <div class="cardsteps">
+      <button id="btnCardPrev" class="stepbtn" aria-label="Previous card">◀</button>
+      <span id="cardCount" class="stepcount"></span>
+      <button id="btnCardNext" class="stepbtn" aria-label="Next card">▶</button>
     </div>
     <div class="btnrow">
       <button id="btnKnow" class="bigbtn green">👍 I know it</button>
       <button id="btnLearn" class="bigbtn orange">📖 Still learning</button>
     </div>
-    <div class="btnrow">
-      <button id="btnFeedback" class="smallbtn">🐛 Report a problem</button>
-    </div>
+    <button id="btnFeedback" class="smallbtn gray reportbtn">🐛 Report a problem</button>
     <!-- First-run tutorial -->
     <div id="cardsHelp" class="help-overlay" hidden>
       <div class="help-card">
@@ -297,11 +307,13 @@
   <section id="view-result" class="view" hidden>
     <div class="resultcard">
       <div id="resultEmoji" class="resultemoji">🎉</div>
+      <div id="resultStars" class="stars" hidden></div>
       <h2 id="resultScore"></h2>
+      <p id="resultMsg" class="resultmsg"></p>
       <p id="resultBest" class="muted"></p>
       <div class="btnrow">
         <button id="btnRetry" class="bigbtn green">🔁 Try again</button>
-        <button id="btnResultBack" class="bigbtn gray">🏠 Packs</button>
+        <button id="btnResultBack" class="bigbtn gray">↩ Back</button>
       </div>
     </div>
   </section>
@@ -346,11 +358,12 @@
   </section>
   <section id="view-sq_result" class="view" hidden>
     <div class="resultcard">
-      <div class="resultemoji">🏆</div>
+      <div id="sqResultMascot" class="resultemoji">🏆</div>
+      <div id="sqResultStars" class="stars" hidden></div>
       <h2 id="sqResultScore"></h2>
       <p id="sqResultMsg" class="muted"></p>
       <div class="btnrow">
-        <button id="sqResultHome" class="bigbtn green">📚 Back to Types</button>
+        <button id="sqResultHome" class="bigbtn green">📚 Back</button>
       </div>
     </div>
   </section>
@@ -359,14 +372,15 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="js/common.js?v=41"></script>
+<script src="js/common.js?v=42"></script>
+<script src="js/rewards.js?v=1"></script>
 <script src="js/data.js?v=31"></script>
-<script src="js/home.js?v=39"></script>
-<script src="js/flashcards.js?v=32"></script>
-<script src="js/quiz.js?v=32"></script>
+<script src="js/home.js?v=40"></script>
+<script src="js/flashcards.js?v=33"></script>
+<script src="js/quiz.js?v=33"></script>
 <script src="js/reader.js?v=31"></script>
 <script src="js/feedback.js?v=31"></script>
-<script src="js/subject_quiz.js?v=37"></script>
+<script src="js/subject_quiz.js?v=38"></script>
 <script src="js/ai_explain.js?v=43"></script>
   <div id="modeToast" class="modetoast" hidden></div>
 </body>

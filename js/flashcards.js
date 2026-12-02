@@ -1,10 +1,27 @@
 'use strict';
 /* flashcards.js: flashcard view, auto mode, shuffle, sound mode buttons */
 
-function startCards() {
-  cardOrder = [];
-  for (var i = 0; i < curPack.count; i++) cardOrder.push(curPack.from + i);
-  if (window.shuffleOn) shuffleArr(cardOrder);
+var cardsOnlyNew = false;   // "Continue" = only words not marked "I know it" yet
+var wordAudioOk = false;    // does the current word have a sound file (controls the corner speaker)
+
+/* Which words does a card round contain, and in what order?
+   Words WITH a picture come first, picture-less words ("the", "to", "and", "next week"...)
+   come last: they are the hardest for a young child to picture. The saved progress is keyed by the
+   word's position in data/words.json, so the data itself is never reordered. */
+function buildCardOrder(pack, onlyNew) {
+  var known = onlyNew ? getMastered(pack.id) : [];
+  var easy = [], hard = [];
+  for (var i = pack.from; i < pack.to; i++) {
+    if (onlyNew && known.indexOf(i) >= 0) continue;
+    (W()[i].img ? easy : hard).push(i);
+  }
+  if (window.shuffleOn) { shuffleArr(easy); shuffleArr(hard); }
+  return easy.concat(hard);
+}
+function startCards(onlyNew) {
+  cardsOnlyNew = (onlyNew === true);
+  cardOrder = buildCardOrder(curPack, cardsOnlyNew);
+  if (!cardOrder.length) { cardsOnlyNew = false; cardOrder = buildCardOrder(curPack, false); }
   cardIdx = 0;
   cardFlipped = false;
   show('cards');
@@ -15,6 +32,14 @@ function startCards() {
       $('cardsHelp').hidden = false;
     }
   } catch (e) {}
+}
+/* shrink a long word so it always fits inside the card */
+function fitCardWord() {
+  var el = $('fcWord');
+  el.style.fontSize = '';
+  if (!el.clientWidth) return;
+  var size = parseFloat(getComputedStyle(el).fontSize), guard = 0;
+  while (el.scrollWidth > el.clientWidth + 1 && size > 24 && guard++ < 25) { size -= 3; el.style.fontSize = size + 'px'; }
 }
 function dismissCardsHelp() {
   $('cardsHelp').hidden = true;
@@ -32,6 +57,9 @@ function renderCard() {
   var back = $('view-cards').querySelector('.fc-back');
   back.hidden = true;
   $('cardCount').textContent = 'Card ' + (cardIdx + 1) + ' of ' + cardOrder.length;
+  $('btnCardPrev').disabled = (cardIdx === 0);
+  $('btnCardNext').disabled = (cardIdx >= cardOrder.length - 1);
+  fitCardWord();
 
   var img = $('fcImg');
   if (w.img && canShowImg()) {
@@ -51,18 +79,20 @@ function renderCard() {
   $('fcWordBack').textContent = w.w;
   // show/hide audio buttons: check if files exist (paths constructed from word)
   var btnW = $('fcPlayW'), btnW2 = $('fcPlayW2'), btnE = $('fcPlayE'), btnM = $('fcPlayM');
-  btnW.style.display = 'none'; btnW2.style.display = 'none';
+  wordAudioOk = false;
+  btnW.hidden = true; btnW2.style.display = 'none';
   btnE.style.display = 'none'; btnM.style.display = 'none';
   if (w.w) {
+    var shownWord = w.w;
+    var stale = function () { var c = W()[cardOrder[cardIdx]]; return !c || c.w !== shownWord; };
     audioExists(wordAudioPath(w.w), function(exists) {
-      if (exists) { btnW.style.display = ''; btnW2.style.display = ''; }
+      if (stale()) return;
+      wordAudioOk = exists;
+      btnW.hidden = !exists || cardFlipped;
+      btnW2.style.display = exists ? '' : 'none';
     });
-    audioExists(exampleAudioPath(w.w), function(exists) {
-      if (exists) { btnE.style.display = ''; }
-    });
-    audioExists(meaningAudioPath(w.w), function(exists) {
-      if (exists) { btnM.style.display = ''; }
-    });
+    audioExists(exampleAudioPath(w.w), function(exists) { if (!stale()) btnE.style.display = exists ? '' : 'none'; });
+    audioExists(meaningAudioPath(w.w), function(exists) { if (!stale()) btnM.style.display = exists ? '' : 'none'; });
   }
   // autoplay word audio on card front (manual mode only; auto mode handles its own timing)
   if (!autoStudy && window.audioW) {
@@ -75,6 +105,7 @@ function flipCard() {
   cardFlipped = !cardFlipped;
   $('view-cards').querySelector('.fc-front').hidden = cardFlipped;
   $('view-cards').querySelector('.fc-back').hidden = !cardFlipped;
+  $('fcPlayW').hidden = cardFlipped || !wordAudioOk;
   // on flip to back: autoplay back audio (def+example per sound mode) in order
   if (cardFlipped && (autoStudy || !isMuted())) {
     var w = W()[cardOrder[cardIdx]];
@@ -88,8 +119,23 @@ function markCard(know) {
   if (know && at < 0) m.push(gi);
   if (!know && at >= 0) m.splice(at, 1);
   setMastered(curPack.id, m);
+  touchStreak();
   if (cardIdx < cardOrder.length - 1) { cardIdx++; renderCard(); }
-  else toast(know ? '🎉 Pack finished! Great job!' : 'Pack finished!');
+  else showCardsDone();
+}
+/* end of a flashcard round: Mango reacts, the main button continues with what is left */
+function showCardsDone() {
+  stopAuto();
+  var total = curPack.count, known = getMastered(curPack.id).length, left = Math.max(0, total - known);
+  $('resultEmoji').innerHTML = mangoSVG(left === 0 ? 'cheer' : 'happy', 128);
+  $('resultStars').hidden = true;
+  $('resultScore').textContent = left === 0 ? 'You know every word!' : 'Round finished!';
+  $('resultMsg').textContent = known + ' of ' + total + ' words known';
+  $('resultBest').textContent = left > 0 ? 'Keep going: ' + left + (left === 1 ? ' word' : ' words') + ' to learn.' : '';
+  $('btnRetry').textContent = left > 0 ? '▶ Continue' : '🔁 Again';
+  retryAction = function () { startCards(left > 0); };
+  show('result');
+  if (left === 0) { confetti(70); playSfx('win'); }
 }
 function prevCard() {
   stopAuto();
@@ -108,7 +154,7 @@ function stopAuto() {
   if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
   stopAudio();
   var b = $('btnAuto');
-  if (b) { b.textContent = '▶ Auto Mode'; b.classList.remove('red'); b.classList.add('green'); }
+  if (b) { b.textContent = '▶ Auto'; b.classList.remove('red'); b.classList.add('green'); }
 }
 function toggleAuto() {
   var b = $('btnAuto');
@@ -199,12 +245,10 @@ function autoStep() {
  * buttons. Navigation is now buttons only: side arrows + I know / Learning.
  * No gesture code should be re-added without re-testing small phones. */
 function reshuffle() {
-  if (window.shuffleOn) {
-    shuffleArr(cardOrder);
-    cardIdx = 0;
-    renderCard();
-    toast('🔀 Shuffled!');
-  }
+  cardOrder = buildCardOrder(curPack, cardsOnlyNew);
+  cardIdx = 0;
+  renderCard();
+  if (window.shuffleOn) toast('🔀 Shuffled!');
 }
 
 /* ---------- flashcard settings panel ---------- */
