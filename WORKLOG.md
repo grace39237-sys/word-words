@@ -48,7 +48,7 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 
 ## 2. Work log
 
-### 2026-12-03 — v27 "remaining items" (branch `kids-ux-v27`, not merged yet)
+### 2026-12-03 — v27 "remaining items" (branch `kids-ux-v27`, **merged to `main` 2026-12-03** → auto-deploy)
 Owner's decisions: keep the curriculum-unit screens (menu is under development); per-child login comes later.
 
 | # | Change | Files |
@@ -98,7 +98,7 @@ Not verified: real sound output on a phone (audio files are loaded but not heard
 ## 3. Open items
 - [x] Spelling quiz: letter tiles for the youngest children (v27).
 - [x] Crumb trail on phones (v27). · [x] Preload next question's pictures (v27). · [x] Common photo frame (v27, frame only; no new illustrations).
-- [ ] Merge `kids-ux-v27` into `main` (waiting for the owner's OK — `main` deploys to the live site).
+- [x] Merge `kids-ux-v27` into `main` (done 2026-12-03, owner approved).
 - [ ] Per-child profiles on shared tablets (name + avatar) — **later, owner will add login** (stars/streak are per device until then).
 - [ ] Smaller (webp) pictures and caching rules — needs server-side decision (see v27 notes).
 - [ ] Consistent illustrated pictures (long-term).
