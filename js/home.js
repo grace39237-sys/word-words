@@ -50,17 +50,50 @@ function renderHome() {
   updateHero();
 }
 
-/* ---------- quiz hub: the four subject quizzes ---------- */
+/* ---------- quiz hub: class -> subject (same steps as Study Books), then term/topic/type ---------- */
 function openQuizHub() {
+  window.quizHubLevel = 'grades';
   show('quizhub');
+  $('quizHubSub').textContent = 'Pick your class';
   setTopCrumbs([
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
     {label: '📝 Quiz'}
   ]);
   var list = $('quizHubList');
+  list.className = 'gradelist';
   list.innerHTML = '';
+  GRADES.forEach(function (g) {
+    if (g.id === 'kg') return; // no KG quizzes yet
+    var b = document.createElement('button');
+    b.className = 'gradebtn';
+    b.textContent = g.name + ' →';
+    b.addEventListener('click', function () { openQuizSubjects(g); });
+    list.appendChild(b);
+  });
+}
+function openQuizSubjects(g) {
+  window.quizHubLevel = 'subjects';
+  show('quizhub');
+  $('quizHubSub').textContent = g.name + ' — pick a subject';
+  setTopCrumbs([
+    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
+    {label: '📝 Quiz', fn: openQuizHub},
+    {label: g.name}
+  ]);
+  var list = $('quizHubList');
+  list.className = 'gradelist';
+  list.innerHTML = '';
+  var back = document.createElement('button');
+  back.className = 'gradebtn';
+  back.textContent = '← Classes';
+  back.addEventListener('click', openQuizHub);
+  list.appendChild(back);
   QUIZ_SUBJECTS.forEach(function (q) {
-    list.appendChild(subjectTile(q, function () { openSubjectQuiz(q.id); }));
+    var b = document.createElement('button');
+    b.className = 'gradebtn';
+    b.textContent = q.icon + ' ' + q.name;
+    b.addEventListener('click', function () { sqSubject = q.id; renderSQPick(g.id, g.name); });
+    list.appendChild(b);
   });
 }
 

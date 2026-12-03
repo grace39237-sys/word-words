@@ -12,7 +12,7 @@ var SUBJECTS = [
   { id: 'classword', name: 'Class Word', icon: '🏫', tone: 'yellow', desc: 'KG · P1–P7' },
   { id: 'plus', name: 'Oxford Plus', icon: '📚', tone: 'mint', desc: '7,089 words' },
   { id: 'studybooks', name: 'Study Books', icon: '📖', tone: 'peach', desc: 'Read and learn' },
-  { id: 'quizhub', name: 'Quiz', icon: '📝', tone: 'pink', desc: '4 subjects' },
+  { id: 'quizhub', name: 'Quiz', icon: '📝', tone: 'pink', desc: 'P1–P7 · 4 subjects' },
   { id: 'stories', name: 'Stories', icon: '🦊', tone: 'sun', desc: "Aesop's fables" },
   { id: 'bible', name: 'Bible', icon: '✝️', tone: 'lilac', desc: '39 stories' }
 ];
@@ -89,7 +89,7 @@ function canShowImg() {
 
 /* ---------- navigation ---------- */
 var VIEWS = ['home', 'quizhub', 'grades', 'books', 'units', 'unitcoming', 'coming', 'oxford', 'classword', 'mode', 'cards', 'quiz', 'match', 'result', 'stories', 'bible', 'reader', 'sq_grades', 'sq_terms', 'sq_units', 'sq_types', 'sq_quiz', 'sq_result'];
-var BACKTO = { quizhub: 'home', books: 'home', grades: 'home', units: 'grades', unitcoming: 'units', coming: 'grades', oxford: 'home', classword: 'home', mode: 'oxford', cards: 'mode', quiz: 'mode', match: 'mode', result: 'mode', stories: 'home', bible: 'home', reader: 'home', sq_grades: 'quizhub', sq_terms: 'sq_grades', sq_units: 'sq_terms', sq_types: 'sq_units', sq_quiz: 'sq_types', sq_result: 'quizhub' };
+var BACKTO = { quizhub: 'home', books: 'home', grades: 'home', units: 'grades', unitcoming: 'units', coming: 'grades', oxford: 'home', classword: 'home', mode: 'oxford', cards: 'mode', quiz: 'mode', match: 'mode', result: 'mode', stories: 'home', bible: 'home', reader: 'home', sq_grades: 'quizhub', sq_terms: 'quizsubjects', sq_units: 'sq_terms', sq_types: 'sq_terms', sq_quiz: 'sq_terms', sq_result: 'sq_terms' };
 function show(name) {
   try { stopAuto(); } catch (e) {}
   VIEWS.forEach(function (v) { $('view-' + v).hidden = (v !== name); });
@@ -117,6 +117,7 @@ function goBack() {
   try { stopAuto(); } catch (e) {}
   var cur = VIEWS.filter(function (v) { return !$('view-' + v).hidden; })[0];
   var to = BACKTO[cur] || 'home';
+  if (cur === 'quizhub' && window.quizHubLevel === 'subjects') { openQuizHub(); return; }
   // in class-word mode, 'mode' goes back to the class grade list
   if (cur === 'mode' && CLASSW) { openClassWord(); return; }
   if (to === 'mode' && curPack) { openMode(curPack); }
@@ -129,6 +130,11 @@ function goBack() {
   }
   else if (to === 'grades' && curSubject) { renderGrades(curSubject); }
   else if (to === 'home') { show('home'); renderHome(); }
+  else if (to === 'quizsubjects') {
+    var qg = GRADES.filter(function (x) { return x.id === (typeof sqSel !== 'undefined' && sqSel.gradeId); })[0];
+    if (qg) openQuizSubjects(qg); else openQuizHub();
+  }
+  else if (to === 'sq_terms' && typeof sqSel !== 'undefined' && sqSel.gradeId) { renderSQPick(sqSel.gradeId, sqSel.gradeName, true); }
   else if (to === 'quizhub') { openQuizHub(); }
   else show(to);
 }
@@ -143,11 +149,19 @@ var audioEl = null;
 // Audio path: constructed from word, not stored in data.
 // e.g. "Human Rights" -> "audio/human-rights_w.mp3"
 function audioStem(word) {
-  return String(word).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  // apostrophes are dropped (o'clock -> oclock, my father's wife -> my-fathers-wife), other symbols become hyphens
+  return String(word).toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 function wordAudioPath(word) { return 'audio/' + audioStem(word) + '_w.mp3'; }
 function exampleAudioPath(word) { return 'audio/' + audioStem(word) + '_e.mp3'; }
-function meaningAudioPath(word) { return 'audio/' + audioStem(word) + '_m.mp3'; }
+// the three meaning sounds of apostrophe words were recorded under the older hyphenated names
+var MEANING_AUDIO_ALIAS = {
+  'oclock': 'o-clock', 'my-fathers-wife': 'my-father-s-wife', 'my-mothers-husband': 'my-mother-s-husband',
+  'my-parents-nephew': 'my-parents--nephew', 'my-parents-niece': 'my-parents--niece',
+  'mother-mom': 'mother--mom', 'father-dad': 'father--dad', 'grandmother-grandma': 'grandmother--grandma',
+  'grandfather-grandpa': 'grandfather--grandpa', 'alligator-crocodile': 'alligator--crocodile', 'caf': 'café'
+};
+function meaningAudioPath(word) { var s = audioStem(word); return 'audio/' + (MEANING_AUDIO_ALIAS[s] || s) + '_m.mp3'; }
 // Check if audio file exists (HEAD request, cached)
 var audioExistsCache = {};
 function audioExists(path, callback) {
@@ -412,8 +426,7 @@ function init() {
   var sqHome = $('sqResultHome');
   if (sqHome) sqHome.addEventListener('click', function() {
     if (typeof sqQuiz !== 'undefined' && sqQuiz && sqQuiz.gradeId) {
-      if (sqQuiz.termMix) { renderSQTerms(sqQuiz.gradeId, sqQuiz.gradeName); }
-      else { renderSQTypes(sqQuiz.gradeId, sqQuiz.gradeName, sqQuiz.unit); }
+      renderSQPick(sqQuiz.gradeId, sqQuiz.gradeName, true);
     } else {
       show('home'); renderHome();
     }

@@ -312,7 +312,7 @@ function renderChaps() {
   BOOK.terms[curTerm].themes.forEach(function(th, i) {
     var b = document.createElement('button');
     b.textContent = th.name; if (i === curTheme) b.className = 'on';
-    b.onclick = function() { curTheme = i; curLesson = 0; flowStep = 0; closeWord(); renderAll(); };
+    b.onclick = function() { curTheme = i; curLesson = 0; flowStep = 0; closeWord(); window.__goBody = BOOK.terms[curTerm].themes[curTheme].lessons.length === 1; renderAll(); };
     nav.appendChild(b);
   });
 }
@@ -322,7 +322,7 @@ function renderLessons() {
     var b = document.createElement('button');
     b.innerHTML = '<span>' + l.title + '</span><span class="n">Lesson ' + (i + 1) + '</span>';
     if (i === curLesson) b.className = 'on';
-    b.onclick = function() { curLesson = i; flowStep = 0; closeWord(); renderLessons(); renderContent(); };
+    b.onclick = function() { curLesson = i; flowStep = 0; closeWord(); renderLessons(); window.__goBody = true; renderContent(); };
     list.appendChild(b);
   });
 }
@@ -341,7 +341,7 @@ function flowNext() {
       var c = document.createElement('button');
       c.className = 'contbtn'; c.textContent = 'Continue ▶';
       c.onclick = flowNext; box.appendChild(c);
-      c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (!__initFlow) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } else showAgain();
   } else if (blk.q) {
     var d = document.createElement('div');
@@ -361,13 +361,13 @@ function flowNext() {
           var c = document.createElement('button');
           c.className = 'contbtn'; c.textContent = 'Continue ▶';
           c.onclick = flowNext; box.appendChild(c);
-          c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (!__initFlow) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else showAgain();
       };
       d.appendChild(b);
     });
     box.appendChild(d);
-    d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!__initFlow) d.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
 function showAgain() {
@@ -412,7 +412,7 @@ function renderContent() {
   var lb = el('listenBtn');
   if (lb) lb.onclick = function() { playTail(); }; var sm = el('speedMinus'); if (sm) sm.onclick = function() { setNarrationSpeedLevel(getNarrationSpeedLevel() - 1); }; var sp = el('speedPlus'); if (sp) sp.onclick = function() { setNarrationSpeedLevel(getNarrationSpeedLevel() + 1); }; updSpeedPill();
   var pv = BOOK.terms[curTerm].themes[curTheme].lessons;
-  c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (window.__goBody) { window.__goBody = false; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 function renderAll() { renderTerms(); renderChaps(); renderLessons(); renderContent(); }
 function renderBookCrumbs() {

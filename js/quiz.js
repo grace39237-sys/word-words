@@ -145,8 +145,9 @@ function buildQuiz(pack, qtype) {
       q.opts = shuffleArr(pickOthers(ws, c.gi, 3).concat([c]));
       q.answer = c.w;
       q.promptEx = blankWord(c.ex, c.w);
-      q.ae = c.ae;
+      q.ae = exampleAudioPath(c.w);
     } else if (t === 'listen') {
+      q.ae = exampleAudioPath(c.w);
       var lwords = c.ex.split(' ');
       q.tiles = shuffleArr(lwords.map(function (w, i) { return { w: w, i: i }; }));
       q.answer = lwords.map(function (_, i) { return i; });
@@ -373,12 +374,13 @@ function answerMCQ(right, btn) {
       var advNext = function () {
         if (advDone) return;
         advDone = true;
-        if (audioEl) audioEl.onended = null;
+        if (audioEl) { audioEl.onended = null; audioEl.onerror = null; }
         nextQuestion();
       };
       var advTo = setTimeout(advNext, 6000);
       if (audioEl) {
         audioEl.onended = function () { clearTimeout(advTo); advNext(); };
+        audioEl.onerror = function () { clearTimeout(advTo); advNext(); };
       }
     } else if (quiz.autoAdvance) {
       setTimeout(nextQuestion, 450);

@@ -3,7 +3,7 @@
 
 function loadAllData() {
   Promise.all([
-    fetch('data/words.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }),
+    fetch('data/words.json?v=2').then(function (r) { if (!r.ok) throw 0; return r.json(); }),
     fetch('data/packs.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })
   ]).then(function (a) {
     WORDS = a[0];

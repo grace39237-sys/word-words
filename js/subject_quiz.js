@@ -77,6 +77,8 @@ function startBookQuiz(subject, gradeId, termNum, theme) {
       if (!qs.length) { toast('No questions yet.'); show('home'); renderHome(); return; }
       qs = shuffleArr(qs.slice()).slice(0, 10);
       sqQuiz = {qs: qs, qi: 0, score: 0, unit: label, gradeId: gradeId, gradeName: gradeNames[gradeId] || gradeId.toUpperCase()};
+      sqSel = { gradeId: gradeId, gradeName: sqQuiz.gradeName, subject: sqSubject, term: termName, unit: null };
+      sqQuiz.term = termName;
       show('sq_quiz');
       renderSQQuestion();
     }
@@ -110,13 +112,6 @@ function checkTeacherBooksLink() {
   }
 }
 
-// Entry: from home screen
-function openSubjectQuiz(subject) {
-  sqSubject = subject || 'science';
-  show('sq_grades');
-  renderSQGrades();
-}
-
 function sqInfo() { return SQ_INFO[sqSubject]; }
 function sqData(gradeId) { return (SQ_DATA[sqSubject] || {})[gradeId] || []; }
 
@@ -133,159 +128,125 @@ function sqSep() {
   s.textContent = '›';
   return s;
 }
-function renderSQGrades() {
-  show('sq_grades');
-  var c = $('sqGradeList');
-  c.innerHTML = '';
-  var info = sqInfo();
-  // Update the h2 title
-  $('sqGradesTitle').textContent = info.icon + ' ' + info.name;
-  // Topbar breadcrumb
-  setTopCrumbs([
-    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
-    {label: '📝 Quiz', fn: openQuizHub},
-    {label: info.icon + ' ' + info.name}
-  ]);
-  // Hide in-content crumbs
-  $('sqGradesCrumbs').style.display = 'none';
-  var grades = [
-    {id: 'p1', name: 'Primary 1'},
-    {id: 'p2', name: 'Primary 2'},
-    {id: 'p3', name: 'Primary 3'},
-    {id: 'p4', name: 'Primary 4'},
-    {id: 'p5', name: 'Primary 5'},
-    {id: 'p6', name: 'Primary 6'},
-    {id: 'p7', name: 'Primary 7'}
-  ];
-  grades.forEach(function(g) {
-    var count = sqData(g.id).length;
-    var b = document.createElement('button');
-    b.className = 'subjectcard';
-    b.innerHTML = '<div style="font-size:32px">' + info.icon + '</div><div><strong>' + g.name + '</strong></div><div class="muted">' + count + ' questions</div>';
-    b.addEventListener('click', function() { renderSQTerms(g.id, g.name); });
-    c.appendChild(b);
+
+/* ---------- quiz selection: same steps as the Study Books ----------
+   Quiz tile -> class -> subject -> term -> topic -> (scroll down) -> quiz type -> quiz.
+   Choosing a term or a topic never jumps away; the page scrolls to the quiz types only after the last choice (the topic). */
+var SQ_MIX = '__mix__';
+var SQ_TYPES = [
+  {id: 'mix', name: '🔀 Mixed', desc: 'All types mixed'},
+  {id: 'multiple_choice', name: '☝️ Multiple Choice', desc: 'Pick one answer'},
+  {id: 'true_false', name: '⭕ True / False', desc: 'O or X'},
+  {id: 'matching', name: '🔗 Matching', desc: 'Match pairs'},
+  {id: 'sequencing', name: '🔢 Sequencing', desc: 'Put in order'},
+  {id: 'categorization', name: '📦 Sorting', desc: 'Sort into groups'},
+  {id: 'multi_select', name: '☑️ Multi Select', desc: 'Pick all that apply'},
+  {id: 'comprehension', name: '📖 Comprehension', desc: 'Read and answer'},
+  {id: 'fill_blank', name: '✏️ Fill Blank', desc: 'Type the answer'}
+];
+var sqSel = { gradeId: null, gradeName: '', subject: null, term: null, unit: null };
+
+// Compatibility entry (subject first): needs a class, so go to the class list
+function openSubjectQuiz(subject, gradeId) {
+  sqSubject = subject || 'science';
+  var g = GRADES.filter(function(x) { return x.id === gradeId; })[0];
+  if (g) renderSQPick(g.id, g.name); else openQuizHub();
+}
+
+function sqPool(gradeId, term, unit) {
+  return sqData(gradeId).filter(function(q) {
+    return (q.term || 'Term 1') === term && (unit === SQ_MIX || q.unit === unit);
   });
 }
 
-function renderSQTerms(gradeId, gradeName) {
+function renderSQPick(gradeId, gradeName, keep) {
   show('sq_terms');
   var info = sqInfo();
-  // Topbar breadcrumb
+  var gradeObj = GRADES.filter(function(x) { return x.id === gradeId; })[0];
   setTopCrumbs([
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
     {label: '📝 Quiz', fn: openQuizHub},
-    {label: info.icon + ' ' + info.name.replace(' Quiz', ''), fn: function() { renderSQGrades(); }},
-    {label: gradeName}
+    {label: gradeName, fn: function() { if (gradeObj) openQuizSubjects(gradeObj); else openQuizHub(); }},
+    {label: info.icon + ' ' + info.name.replace(' Quiz', '')}
   ]);
   $('sqTermsCrumbs').style.display = 'none';
   $('sqTermsTitle').style.display = 'none';
+  var back = $('sqTermsBack'); if (back) back.parentNode.style.display = 'none';
   var c = $('sqTermList');
   c.innerHTML = '';
   var qs = sqData(gradeId);
-  // Group by term, then by unit
   var byTerm = {};
   qs.forEach(function(q) {
     var t = q.term || 'Term 1';
     if (!byTerm[t]) byTerm[t] = {};
-    if (!byTerm[t][q.unit]) byTerm[t][q.unit] = 0;
-    byTerm[t][q.unit]++;
+    byTerm[t][q.unit] = (byTerm[t][q.unit] || 0) + 1;
   });
   var terms = ['Term 1', 'Term 2', 'Term 3'].filter(function(t) { return byTerm[t]; });
-  var singleTerm = terms.length === 1;
-  terms.forEach(function(t) {
-    // If only one term, skip the term box wrapper (no real term division)
-    var container = c;
-    if (!singleTerm) {
-      // Term box
-      var box = document.createElement('div');
-      box.style.cssText = 'background:var(--card);border:4px solid #e0e7ff;border-radius:20px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)';
-      var header = document.createElement('div');
-      header.style.cssText = 'font-size:15px;font-weight:700;color:var(--muted);margin-bottom:10px;text-align:left';
-      header.textContent = '📅 ' + t;
-      box.appendChild(header);
-      container = box;
-      c.appendChild(box);
-    }
-    var grid = document.createElement('div');
-    grid.className = 'subjectgrid';
-    // 🎲 Term Mix: one random mixed quiz across all units of this term
-    var mix = document.createElement('button');
-    mix.className = 'subjectcard';
-    mix.innerHTML = '<div><strong>🎲 Term Mix</strong></div><div class="muted">Random mix of all ' + t + ' units</div>';
-    mix.addEventListener('click', function() { startSQTermMix(gradeId, gradeName, t); });
-    grid.appendChild(mix);
-    Object.keys(byTerm[t]).sort().forEach(function(unit) {
+  if (!terms.length) {
+    c.innerHTML = '<div class="sqempty">' + info.icon + ' ' + esc(info.name.replace(' Quiz', '')) + ' questions for ' + esc(gradeName) + ' are coming soon.</div>';
+    return;
+  }
+  var same = keep && sqSel.gradeId === gradeId && sqSel.subject === sqSubject && byTerm[sqSel.term];
+  if (!same) sqSel = { gradeId: gradeId, gradeName: gradeName, subject: sqSubject, term: terms[0], unit: null };
+  sqSel.gradeName = gradeName;
+
+  var termNav = document.createElement('div'); termNav.className = 'sqterms';
+  var topicNav = document.createElement('div'); topicNav.className = 'sqtopics';
+  var typeBox = document.createElement('div'); typeBox.className = 'sqtypebox';
+  if (terms.length > 1) c.appendChild(termNav);
+  c.appendChild(topicNav); c.appendChild(typeBox);
+
+  function drawTerms() {
+    termNav.innerHTML = '';
+    terms.forEach(function(t) {
       var b = document.createElement('button');
-      b.className = 'subjectcard';
-      b.innerHTML = '<div><strong>' + esc(unit) + '</strong></div><div class="muted">' + byTerm[t][unit] + ' questions</div>';
-      b.addEventListener('click', function() { renderSQTypes(gradeId, gradeName, unit); });
+      b.textContent = t; if (t === sqSel.term) b.className = 'on';
+      b.addEventListener('click', function() { sqSel.term = t; sqSel.unit = null; drawTerms(); drawTopics(); drawTypes(false); });
+      termNav.appendChild(b);
+    });
+  }
+  function drawTopics() {
+    topicNav.innerHTML = '';
+    var units = Object.keys(byTerm[sqSel.term]).sort();
+    var all = ['🎲 ' + sqSel.term + ' Mix'].concat(units);
+    all.forEach(function(label, i) {
+      var key = i === 0 ? SQ_MIX : units[i - 1];
+      var n = i === 0 ? sqPool(gradeId, sqSel.term, SQ_MIX).length : byTerm[sqSel.term][key];
+      var b = document.createElement('button');
+      b.innerHTML = esc(label) + ' <span class="n">' + n + '</span>';
+      if (sqSel.unit === key) b.className = 'on';
+      b.addEventListener('click', function() { sqSel.unit = key; drawTopics(); drawTypes(true); });
+      topicNav.appendChild(b);
+    });
+  }
+  function drawTypes(scroll) {
+    typeBox.innerHTML = '';
+    if (!sqSel.unit) {
+      typeBox.innerHTML = '<div class="sqhint">☝️ Pick a topic to see the quiz types.</div>';
+      return;
+    }
+    var pool = sqPool(gradeId, sqSel.term, sqSel.unit);
+    var title = sqSel.unit === SQ_MIX ? '🎲 ' + sqSel.term + ' Mix' : sqSel.unit;
+    var h = document.createElement('h3'); h.className = 'sqtypetitle'; h.textContent = title + ' — pick a quiz type';
+    typeBox.appendChild(h);
+    var grid = document.createElement('div'); grid.className = 'subjectgrid';
+    SQ_TYPES.forEach(function(t) {
+      var n = pool.filter(function(q) { return t.id === 'mix' ? q.type !== 'fill_blank' : q.type === t.id; }).length;
+      var b = document.createElement('button');
+      b.className = 'subjectcard'; b.disabled = !n;
+      b.innerHTML = '<div><strong>' + t.name + '</strong></div><div class="muted">' + (n ? t.desc : 'No questions') + '</div>';
+      b.addEventListener('click', function() { startSubjectQuiz(gradeId, gradeName, sqSel.unit, t.id, sqSel.term); });
       grid.appendChild(b);
     });
-    container.appendChild(grid);
-  });
-  $('sqTermsBack').onclick = function() { show('sq_grades'); renderSQGrades(); };
+    typeBox.appendChild(grid);
+    if (scroll) typeBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  drawTerms(); drawTopics(); drawTypes(!!(same && sqSel.unit));
 }
 
-function renderSQUnits(gradeId, gradeName, term) {
-  show('sq_units');
-  $('sqUnitsTitle').textContent = sqInfo().icon + ' ' + gradeName + ' - ' + term;
-  var c = $('sqUnitList');
-  c.innerHTML = '';
-  var qs = sqData(gradeId).filter(function(q) { return (q.term || 'Term 1') === term; });
-  // Group by unit
-  var units = {};
-  qs.forEach(function(q) {
-    if (!units[q.unit]) units[q.unit] = [];
-    units[q.unit].push(q);
-  });
-  Object.keys(units).forEach(function(unit) {
-    var b = document.createElement('button');
-    b.className = 'subjectcard';
-    b.innerHTML = '<div><strong>' + esc(unit) + '</strong></div><div class="muted">' + units[unit].length + ' questions</div>';
-    b.addEventListener('click', function() { renderSQTypes(gradeId, gradeName, unit); });
-    c.appendChild(b);
-  });
-  $('sqUnitsBack').onclick = function() { renderSQTerms(gradeId, gradeName); };
-}
-
-function renderSQTypes(gradeId, gradeName, unit) {
-  show('sq_types');
-  // Topbar breadcrumb
-  setTopCrumbs([
-    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
-    {label: '📝 Quiz', fn: openQuizHub},
-    {label: sqInfo().icon + ' ' + sqInfo().name.replace(' Quiz', ''), fn: function() { renderSQGrades(); }},
-    {label: gradeName, fn: function() { renderSQTerms(gradeId, gradeName); }},
-    {label: esc(unit)}
-  ]);
-  $('sqTypesCrumbs').style.display = 'none';
-  $('sqTypesTitle').style.display = 'none';
-  var c = $('sqTypeList');
-  c.innerHTML = '';
-  var types = [
-    {id: 'mix', name: '🔀 Mixed', desc: 'All types mixed'},
-    {id: 'multiple_choice', name: '☝️ Multiple Choice', desc: 'Pick one answer'},
-    {id: 'true_false', name: '⭕ True / False', desc: 'O or X'},
-    {id: 'matching', name: '🔗 Matching', desc: 'Match pairs'},
-    {id: 'sequencing', name: '🔢 Sequencing', desc: 'Put in order'},
-    {id: 'categorization', name: '📦 Sorting', desc: 'Sort into groups'},
-    {id: 'multi_select', name: '☑️ Multi Select', desc: 'Pick all that apply'},
-    {id: 'comprehension', name: '📖 Comprehension', desc: 'Read and answer'},
-    {id: 'fill_blank', name: '✏️ Fill Blank', desc: 'Type the answer'}
-  ];
-  types.forEach(function(t) {
-    var b = document.createElement('button');
-    b.className = 'subjectcard';
-    b.innerHTML = '<div><strong>' + t.name + '</strong></div><div class="muted">' + t.desc + '</div>';
-    b.addEventListener('click', function() { startSubjectQuiz(gradeId, gradeName, unit, t.id); });
-    c.appendChild(b);
-  });
-  $('sqTypesBack').onclick = function() { renderSQTerms(gradeId, gradeName); };
-}
-
-function startSubjectQuiz(gradeId, gradeName, unit, typeFilter) {
-  var all = sqData(gradeId);
-  var qs = all.filter(function(q) { return q.unit === unit; });
+function startSubjectQuiz(gradeId, gradeName, unit, typeFilter, term) {
+  term = term || sqSel.term || 'Term 1';
+  var qs = sqPool(gradeId, term, unit);
   if (typeFilter === 'mix') {
     qs = qs.filter(function(q) { return q.type !== 'fill_blank'; });
   } else {
@@ -297,21 +258,8 @@ function startSubjectQuiz(gradeId, gradeName, unit, typeFilter) {
   }
   // Shuffle and take up to 10
   qs = shuffleArr(qs.slice()).slice(0, 10);
-  sqQuiz = {qs: qs, qi: 0, score: 0, unit: unit, gradeId: gradeId, gradeName: gradeName};
-  show('sq_quiz');
-  renderSQQuestion();
-}
-
-// 🎲 Term Mix: random mixed quiz across ALL units of one term (fill_blank excluded)
-function startSQTermMix(gradeId, gradeName, term) {
-  var qs = sqData(gradeId).filter(function(q) { return (q.term || 'Term 1') === term && q.type !== 'fill_blank'; });
-  if (!qs.length) {
-    toast('No questions for this term.');
-    return;
-  }
-  // Shuffle and take up to 10
-  qs = shuffleArr(qs.slice()).slice(0, 10);
-  sqQuiz = {qs: qs, qi: 0, score: 0, unit: '🎲 ' + term + ' Mix', gradeId: gradeId, gradeName: gradeName, termMix: term};
+  var isMix = unit === SQ_MIX;
+  sqQuiz = {qs: qs, qi: 0, score: 0, unit: isMix ? '🎲 ' + term + ' Mix' : unit, gradeId: gradeId, gradeName: gradeName, term: term};
   show('sq_quiz');
   renderSQQuestion();
 }
@@ -322,9 +270,9 @@ function renderSQQuestion() {
   setTopCrumbs([
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
     {label: '📝 Quiz', fn: openQuizHub},
-    {label: sqInfo().icon + ' ' + sqInfo().name.replace(' Quiz', ''), fn: function() { renderSQGrades(); }},
-    {label: sqQuiz.gradeName, fn: function() { renderSQTerms(sqQuiz.gradeId, sqQuiz.gradeName); }},
-    {label: esc(sqQuiz.unit), fn: sqQuiz.termMix ? function() { renderSQTerms(sqQuiz.gradeId, sqQuiz.gradeName); } : function() { renderSQTypes(sqQuiz.gradeId, sqQuiz.gradeName, sqQuiz.unit); }},
+    {label: sqQuiz.gradeName, fn: function() { var g = GRADES.filter(function(x) { return x.id === sqQuiz.gradeId; })[0]; if (g) openQuizSubjects(g); else openQuizHub(); }},
+    {label: sqInfo().icon + ' ' + sqInfo().name.replace(' Quiz', ''), fn: function() { renderSQPick(sqQuiz.gradeId, sqQuiz.gradeName, true); }},
+    {label: esc(sqQuiz.unit), fn: function() { renderSQPick(sqQuiz.gradeId, sqQuiz.gradeName, true); }},
     {label: '❓ Quiz'}
   ]);
   $('sqQCount').textContent = 'Q' + (sqQuiz.qi + 1) + ' of ' + sqQuiz.qs.length;

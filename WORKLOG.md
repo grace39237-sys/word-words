@@ -48,6 +48,17 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 
 ## 2. Work log
 
+### 2026-12-03 — v28 "quiz picker like Study Books + 3 audio bugs" (branch `kids-ux-v28`, pushed, **not merged yet**)
+- **Quiz selection = Study Books selection.** Quiz tile → class (P1–P7) → subject → term → topic → quiz type. Term and topic are chip rows on one page (like the book page); the 9 quiz types appear below once a topic is picked, and only then does the page scroll down to them. `🎲 Term N Mix` is the first topic chip. Types with no questions are greyed out. Back/crumbs/result "Back" return to the same term/topic. `#sq=…` deep links from books still work (Back lands on that term).
+- **Study Books scroll.** Choosing a term or theme no longer jumps to the body, and the first load stays at the top. The page scrolls to the body only after a lesson is picked (or a theme that has just one lesson). Patched in the 32 student books; teacher books are a different page and never scrolled on selection.
+- **Bug 1** listening quiz did not autoplay: `q.ae` was never set → now `exampleAudioPath(word)`.
+- **Bug 2** sentence quiz did not play the example after a correct answer: same cause. A missing sound now moves on at once instead of waiting 6 s.
+- **Bug 3** apostrophe words (o'clock, my father's wife, my mother's husband…): `audioStem` now drops apostrophes (`oclock`, `my-fathers-wife`); the meaning sounds (`_m`) of those and of comma words (`mother, mom` → `mother--mom_m`) are mapped to their old file names.
+- **words.json slimmed**: removed unused `aw, ae, am, lv` and whitespace: 1.78 MB → 1.05 MB. Fetched as `data/words.json?v=2` (bump the number when the file changes).
+- **Icons**: workflow `Fetch icons from server` (`fetch_icons.py`) is on `main`; run it once from the Actions tab → it prints size + SHA-256 and commits `icons/`.
+- Cache-busters bumped (`styles ?v=33`, `common 43`, `home 41`, `quiz 34`, `subject_quiz 39`, `data 32`).
+- Tests: `ww-v28.js` (32 checks; the one "failure" was my test expecting the middle crumbs on a phone, which are hidden by design) + audio checks.
+
 ### 2026-12-03 — findings only (no code changed)
 - **words.json speed**: 1.78 MB raw (≈ 0.4 MB gzipped *if* the server gzips). 31 % of it is `aw/ae/am` (audio paths the app rebuilds from the word;
   only 3 apostrophe words differ) plus `lv`; none are read by the JS → removing them gives ≈ 1.0 MB raw / 0.3 MB gzip.
