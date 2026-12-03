@@ -48,6 +48,19 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 
 ## 2. Work log
 
+### 2026-12-03 — findings only (no code changed)
+- **words.json speed**: 1.78 MB raw (≈ 0.4 MB gzipped *if* the server gzips). 31 % of it is `aw/ae/am` (audio paths the app rebuilds from the word;
+  only 3 apostrophe words differ) plus `lv`; none are read by the JS → removing them gives ≈ 1.0 MB raw / 0.3 MB gzip.
+  `?v=` alone only *invalidates*; to *speed up* the browser must be allowed to reuse the file: server `Cache-Control` (.htaccess) or an app-side
+  version-keyed cache. Live headers could not be read from the build sandbox (host blocked) — check in the browser DevTools first.
+- **Picture-less words (970)**: 784 of them already have a same-named picture in `images_class/` (the Class Word set) that `words.json` does not point to;
+  only **186** have no picture file anywhere. Sample of the 784 shows mixed quality (good: Hive, Asthma, Decimal; weak: "Half hours", "Indian", "Number names") → needs a human look before mapping.
+  Full list: `no_picture_words.csv` (sent to the owner, not committed).
+- **IPA**: CMU dictionary (US, public) covers 6,738 of 6,811 single words and 263 of 277 phrases; Class Word IPA is a mixed style (with/without `[ ]`, stress mark after the consonant, ASCII `'`).
+- **Bugs seen while reading** (not fixed yet): listening-quiz auto-play and the example sound after a correct sentence answer never play (`q.ae` is never set in `buildQuiz`);
+  audio for apostrophe words ("o'clock", "my father's wife") 404s because the app builds `oclock`-style names differently from the stored ones.
+- `icons/`: could not compare with the server (host blocked, no local copy in git). Plan: a one-click "fetch icons from server" workflow so the repo copy is identical by construction.
+
 ### 2026-12-03 — v27 "remaining items" (branch `kids-ux-v27`, **merged to `main` 2026-12-03** → auto-deploy)
 Owner's decisions: keep the curriculum-unit screens (menu is under development); per-child login comes later.
 
