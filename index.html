@@ -284,6 +284,15 @@
       <input id="spellInput" type="text" autocomplete="off" autocapitalize="off" placeholder="Type the word…" aria-label="Type the word">
       <button id="spellCheck" class="bigbtn blue">Check ✓</button>
     </div>
+    <div id="spellTilesBox" class="spelltiles" hidden>
+      <div id="spellAns" class="listenans spellans"></div>
+      <div id="spellBank" class="listenbank spellbank"></div>
+      <div class="btnrow spellbtns">
+        <button id="spellUndo" class="bigbtn gray" type="button">⌫ Undo</button>
+        <button id="spellTilesCheck" class="bigbtn green" type="button">Check ✓</button>
+      </div>
+    </div>
+    <div class="btnrow spellmoderow"><button id="spellMode" class="smallbtn gray" type="button" hidden></button></div>
     <p id="quizFeedback" class="feedback"></p>
     <div class="btnrow"><button id="quizNext" class="bigbtn blue" hidden>Next ▶</button></div>
   </section>

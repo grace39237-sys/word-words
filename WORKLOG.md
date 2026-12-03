@@ -37,7 +37,7 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 14. Pictures are stock photos while the mascot is an illustration (long-term: consistent illustrations; not done).
 
 ### C. Housekeeping found
-- `data/curriculum.json` units (300) + `renderGrades/renderUnits/renderUnitComing` are unreachable from the home screen (dead code).
+- `data/curriculum.json` units (300) + `renderGrades/renderUnits/renderUnitComing` are unreachable from the home screen — **kept on purpose (menu in development, owner 2026-12-03)**.
 - README described the old 10-pack, offline layout; `manifest`/meta still said "Works offline" although the service worker was removed 2026-10-29.
 - Repo has no `icons/`, `bible/` (server-only?) → `manifest.webmanifest` icon paths and the Bible link rely on files that are not in git. `compare/choices.json` returns 404 (harmless; optional admin file).
 - Oxford data: `'IT'`, `'Grassland'`, `'Hutch'`… have odd capitals; `ipa` is empty for all Oxford words (class words have it).
@@ -48,7 +48,30 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 
 ## 2. Work log
 
-### 2026-12-03 — v26 "kids UX pass" (branch `kids-ux-v26`)
+### 2026-12-03 — v27 "remaining items" (branch `kids-ux-v27`, not merged yet)
+Owner's decisions: keep the curriculum-unit screens (menu is under development); per-child login comes later.
+
+| # | Change | Files |
+|---|--------|-------|
+| 1 | **Spelling quiz with letter tiles**: the letters of the word are shuffled; tap to place, tap again to take back, **Undo** and **Check**. Default = tiles for Class Word KG / P1 / P2, keyboard elsewhere; a small button switches and the choice is remembered (`ww_spell_mode`). Words with spaces/apostrophes/longer than 10 letters ("Even number") use the keyboard. | `index.html`, `js/quiz.js`, `styles.v23.css` |
+| 2 | **Crumb trail on phones** fits on one line: 🏠 › Primary 1 › Flashcards (middle steps hidden; ← still goes back one step at a time). Desktop keeps the full trail. | `js/common.js`, `styles.v23.css` |
+| 3 | **Faster picture quiz on slow data**: the next question's pictures are requested while the child answers the current one. | `js/quiz.js` |
+| 4 | **One photo frame** for every picture (flashcard, quiz prompt, quiz options, matching): rounded, white edge, soft tinted background, 4:3 in quiz and flashcards. | `styles.v23.css` |
+| 5 | **Data**: Oxford word `IT` → `it` (kept: months, languages, `TV`, `OK`, `Mr`, `AM` — proper nouns/abbreviations). | `data/words.json` |
+
+Checked in real Chromium (390×800, 360×640, 1100×800): 21 new checks pass (tiles shown by default for P1, wrong order shows
+the answer, right order scores, Undo, "use all letters" message, switch to keyboard is remembered, Oxford defaults to keyboard,
+next-question pictures requested, 4:3 frames, one-line crumbs, no sideways scroll at 360 px, no page errors);
+the 32 + 12 earlier v26 checks still pass.
+
+Not done on purpose / cannot be done from here:
+- **webp / smaller pictures and HTTP caching of `words.json`**: pictures are in `images*/` which the deploy skips (server holds them), and
+  caching rules need server config (`.htaccess`) — to be decided with the owner; a stale-data cache was avoided on purpose
+  (offline mode was removed so the newest files always show).
+- **IPA for Oxford words** and the **970 picture-less words** need new content (a dictionary source / new pictures).
+- **`icons/`** for the manifest exist only on the server; not added to git so the deploy does not overwrite them.
+
+### 2026-12-03 — v26 "kids UX pass" (branch `kids-ux-v26`, **merged to `main` 2026-12-03** → auto-deploy)
 Requested: do items 1–6 of the plan, and put the four subject quizzes inside a **Quiz** tile on the home screen.
 
 | # | Change | Files |
@@ -72,11 +95,12 @@ Not verified: real sound output on a phone (audio files are loaded but not heard
 
 ---
 
-## 3. Open items (not done yet)
-- [ ] Spelling quiz: letter tiles instead of the keyboard for the youngest children.
-- [ ] Crumb trail: consider showing only ← and the current title on phones.
-- [ ] Picture quiz: preload the next question's pictures; serve smaller (webp) pictures; cache `words.json`.
-- [ ] Per-child profiles on shared tablets (name + avatar) so stars/progress are separate.
-- [ ] Consistent illustrated pictures (long-term) or at least a common frame/background for photos.
-- [ ] Data clean-up: `'IT'` and similar capitals, missing IPA for Oxford words, 970 picture-less words.
-- [ ] Remove or reconnect the unreachable curriculum-unit screens; add `icons/` to git.
+## 3. Open items
+- [x] Spelling quiz: letter tiles for the youngest children (v27).
+- [x] Crumb trail on phones (v27). · [x] Preload next question's pictures (v27). · [x] Common photo frame (v27, frame only; no new illustrations).
+- [ ] Merge `kids-ux-v27` into `main` (waiting for the owner's OK — `main` deploys to the live site).
+- [ ] Per-child profiles on shared tablets (name + avatar) — **later, owner will add login** (stars/streak are per device until then).
+- [ ] Smaller (webp) pictures and caching rules — needs server-side decision (see v27 notes).
+- [ ] Consistent illustrated pictures (long-term).
+- [ ] Data: IPA for Oxford words; 970 picture-less words; `icons/` into git without overwriting the server copy.
+- [ ] Curriculum-unit screens: waiting for the owner's menu design (kept).

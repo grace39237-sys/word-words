@@ -24,6 +24,73 @@ function autoSayWord(word) {
   setTimeout(function () { if (quiz && quiz.qi === qi && !quiz.answered) playAudio(wordAudioPath(word)); }, 300);
 }
 
+/* ---------- next-question picture preload (slow mobile data) ---------- */
+function preloadQuestion(q) {
+  if (!q) return;
+  var urls = [];
+  if (q.promptImg) urls.push(q.promptImg);
+  if (q.type === 'w2i' && q.opts) q.opts.forEach(function (o) { if (o.img) urls.push(o.img); });
+  urls.forEach(function (u) { var im = new Image(); im.src = u; });
+}
+
+/* ---------- spelling: letter tiles (young children) or keyboard ---------- */
+/* Default: tiles for Class Word KG / P1 / P2, keyboard otherwise. A child's own choice is remembered. */
+function spellModePref() {
+  try { var v = localStorage.getItem('ww_spell_mode'); if (v === 'tiles' || v === 'type') return v; } catch (e) {}
+  return (curPack && /^cw-(kg|p1|p2)/.test(curPack.id)) ? 'tiles' : 'type';
+}
+function tilesPossible(word) { return /^[A-Za-z]{2,10}$/.test(word || ''); }
+function renderSpellInput(q) {
+  var can = tilesPossible(q.word);
+  var useTiles = can && spellModePref() === 'tiles';
+  $('quizSpell').hidden = useTiles;
+  $('spellTilesBox').hidden = !useTiles;
+  $('spellInput').value = '';
+  $('spellInput').disabled = false;
+  var mb = $('spellMode');
+  mb.hidden = !can;
+  mb.textContent = useTiles ? '⌨️ Use keyboard' : '🔤 Use letter tiles';
+  if (!useTiles) {
+    setTimeout(function () { if (quiz && !quiz.answered) $('spellInput').focus(); }, 100);
+    return;
+  }
+  var ans = $('spellAns'), bank = $('spellBank');
+  ans.innerHTML = ''; bank.innerHTML = '';
+  var order = q.word.toLowerCase().split('').map(function (c, i) { return { c: c, i: i }; });
+  var n = 0;
+  do { shuffleArr(order); n++; } while (n < 8 && order.every(function (o, k) { return o.i === k; }));
+  order.forEach(function (o) {
+    var t = document.createElement('button');
+    t.type = 'button';
+    t.className = 'listentile spelltile';
+    t.textContent = o.c;
+    t.addEventListener('click', function () { spellTileTap(t); });
+    bank.appendChild(t);
+  });
+  Array.prototype.forEach.call($('spellTilesBox').querySelectorAll('button'), function (b) { b.disabled = false; });
+}
+function spellTileTap(tile) {
+  if (!quiz || quiz.answered) return;
+  var ans = $('spellAns'), bank = $('spellBank');
+  if (tile.parentNode === bank) ans.appendChild(tile); else bank.appendChild(tile);
+}
+function spellUndo() {
+  if (!quiz || quiz.answered) return;
+  var ans = $('spellAns');
+  if (ans.lastChild) $('spellBank').appendChild(ans.lastChild);
+}
+function toggleSpellMode() {
+  if (!quiz || quiz.answered) return;
+  var nowTiles = !$('spellTilesBox').hidden;
+  try { localStorage.setItem('ww_spell_mode', nowTiles ? 'type' : 'tiles'); } catch (e) {}
+  renderSpellInput(quiz.qs[quiz.qi]);
+}
+document.addEventListener('DOMContentLoaded', function () {
+  var u = $('spellUndo'); if (u) u.addEventListener('click', spellUndo);
+  var c = $('spellTilesCheck'); if (c) c.addEventListener('click', answerSpell);
+  var m = $('spellMode'); if (m) m.addEventListener('click', toggleSpellMode);
+});
+
 /* ---------- quiz ---------- */
 function pickOthers(arr, gi, n) {
   var pool = arr.filter(function (x) { return x.gi !== gi; });
@@ -129,6 +196,9 @@ function renderQuestion() {
   opts.innerHTML = '';
   var spell = $('quizSpell');
   spell.hidden = true;
+  $('spellTilesBox').hidden = true;
+  $('spellMode').hidden = true;
+  preloadQuestion(quiz.qs[quiz.qi + 1]);
 
   if (q.type === 'w2i') {
     var qw = document.createElement('span');
@@ -245,10 +315,7 @@ function renderQuestion() {
     }
     prompt.appendChild(makeSpeakBtn(q.word));
     autoSayWord(q.word);
-    spell.hidden = false;
-    $('spellInput').value = '';
-    $('spellInput').disabled = false;
-    setTimeout(function () { $('spellInput').focus(); }, 100);
+    renderSpellInput(q);
   }
   } catch (err) {
     var qp = $('quizPrompt');
@@ -384,10 +451,23 @@ function answerListen(q, ans) {
 function answerSpell() {
   if (quiz.answered) return;
   var q = quiz.qs[quiz.qi];
-  var got = $('spellInput').value.trim().toLowerCase();
-  if (!got) { toast('Type the word first!'); return; }
+  var tiles = !$('spellTilesBox').hidden;
+  var got;
+  if (tiles) {
+    var ans = $('spellAns');
+    got = Array.prototype.map.call(ans.children, function (t) { return t.textContent; }).join('').toLowerCase();
+    if (!got) { toast('Tap the letters first!'); return; }
+    if (got.length < q.word.length) { toast('Use all the letters!'); return; }
+  } else {
+    got = $('spellInput').value.trim().toLowerCase();
+    if (!got) { toast('Type the word first!'); return; }
+  }
   quiz.answered = true;
   $('spellInput').disabled = true;
+  if (tiles) {
+    Array.prototype.forEach.call($('spellTilesBox').querySelectorAll('button'), function (b) { b.disabled = true; });
+    $('spellMode').hidden = true;
+  }
   var fb = $('quizFeedback');
   if (got === q.word.toLowerCase()) {
     quiz.score++;

@@ -436,10 +436,13 @@ function setTopCrumbs(items) {
   if (!crumbs) return;
   crumbs.hidden = false;
   crumbs.innerHTML = '';
+  // On phones the middle steps are hidden (CSS .mid) so the trail stays on one line:
+  // 🏠 › Primary 1 › Flashcards. The ← button still walks back one step at a time.
   items.forEach(function(item, idx) {
+    var mid = idx >= 1 && idx <= items.length - 3;
     if (idx > 0) {
       var sep = document.createElement('span');
-      sep.className = 'sep';
+      sep.className = 'sep' + (mid ? ' mid' : '');
       sep.textContent = '›';
       crumbs.appendChild(sep);
     }
@@ -447,6 +450,7 @@ function setTopCrumbs(items) {
       var b = document.createElement('button');
       b.textContent = (item.label === '🏠 Home' && items.length > 2) ? '🏠' : item.label;
       b.setAttribute('aria-label', item.label);
+      if (mid) b.className = 'mid';
       b.addEventListener('click', item.fn);
       crumbs.appendChild(b);
     } else {

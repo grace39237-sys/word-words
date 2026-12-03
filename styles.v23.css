@@ -721,3 +721,22 @@ body.wide main { max-width: 1100px; }
 .toast.mtoast[hidden] { display: none; }
 .toast .mango { width: 40px; height: 40px; flex: none; }
 #modeBestStars { font-size: 34px; margin: 18px 0 2px; }
+
+/* ---------- v27: spelling tiles, one-line crumbs on phones, one photo frame ---------- */
+.spelltiles { margin-top: 6px; }
+.spellans:empty::after { content: 'Tap the letters…'; }
+.spellans { min-height: 72px; }
+.spelltile { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 28px; font-weight: 700; text-transform: lowercase; }
+.spellbtns .bigbtn { font-size: 18px; padding: 12px 8px; }
+.spellmoderow { justify-content: center; margin-top: 10px; }
+.spellmoderow .smallbtn { min-height: 46px; }
+@media (max-width: 640px) { .topcrumbs .mid { display: none; } }
+
+/* same frame for every picture: rounded, white edge, soft tinted background */
+.fcimg, .quizprompt img, .opt img, .matchcard img {
+  background: #ece8fb; border: 3px solid #fff; object-fit: cover; box-shadow: 0 4px 10px rgba(70, 68, 110, .14);
+}
+.fcimg { width: 100%; max-width: 300px; height: auto; aspect-ratio: 4 / 3; max-height: none; border-radius: 22px; object-fit: contain; }
+.quizprompt img { width: 100%; max-width: 340px; height: auto; aspect-ratio: 4 / 3; max-height: none; border-radius: 22px; object-fit: contain; }
+.opt img { width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: none; border-radius: 16px; margin: 0 auto 4px; }
+.matchcard img { width: 100%; height: 84px; max-height: none; border-radius: 14px; }
