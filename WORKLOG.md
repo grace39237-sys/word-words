@@ -59,7 +59,7 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 - **IPA**: CMU dictionary (US, public) covers 6,738 of 6,811 single words and 263 of 277 phrases; Class Word IPA is a mixed style (with/without `[ ]`, stress mark after the consonant, ASCII `'`).
 - **Bugs seen while reading** (not fixed yet): listening-quiz auto-play and the example sound after a correct sentence answer never play (`q.ae` is never set in `buildQuiz`);
   audio for apostrophe words ("o'clock", "my father's wife") 404s because the app builds `oclock`-style names differently from the stored ones.
-- `icons/`: could not compare with the server (host blocked, no local copy in git). Plan: a one-click "fetch icons from server" workflow so the repo copy is identical by construction.
+- `icons/`: could not compare with the server (host blocked, no local copy in git). Added a one-click workflow **Fetch icons from server** (`.github/workflows/fetch-icons.yml` + `fetch_icons.py`): it downloads `icons/` over FTP, prints size + SHA-256 of each file, commits it to `main` (byte-identical to the live files). **Run it once from the Actions tab.**
 
 ### 2026-12-03 — v27 "remaining items" (branch `kids-ux-v27`, **merged to `main` 2026-12-03** → auto-deploy)
 Owner's decisions: keep the curriculum-unit screens (menu is under development); per-child login comes later.
