@@ -3461,7 +3461,7 @@
  },
  {
   "id": "TH3379013",
-  "question": "In a math sum, we choose the ___.",
+  "question": "In a maths sum, we choose the ___.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P3",
@@ -3475,7 +3475,7 @@
    "equivalent",
    "problem"
   ],
-  "explanation": "The word is 'operation': In a math sum, we choose the operation.",
+  "explanation": "The word is 'operation': In a maths sum, we choose the operation.",
   "hint": "It starts with 'O'.",
   "image": null
  },

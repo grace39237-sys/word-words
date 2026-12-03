@@ -136,7 +136,7 @@
  },
  {
   "id": "P314010009",
-  "question": "Children are taken for immunization at the ____.",
+  "question": "Children are taken for immunisation at the ____.",
   "type": "fill_blank",
   "subject": "Science",
   "grade": "P3",
@@ -5453,7 +5453,7 @@
   "term": "Term 3",
   "unit": "Health",
   "difficulty": "easy",
-  "answer": "immunization",
+  "answer": "immunisation",
   "options": null,
   "explanation": "Vaccines protect children against measles.",
   "hint": "Children get a vaccine.",
@@ -7783,7 +7783,7 @@
  },
  {
   "id": "P314060014",
-  "question": "____ is one disease which can be controlled by immunization.",
+  "question": "____ is one disease which can be controlled by immunisation.",
   "type": "fill_blank",
   "subject": "Science",
   "grade": "P3",
@@ -7791,7 +7791,7 @@
   "unit": "Health",
   "difficulty": "easy",
   "answer": "Measles",
-  "explanation": "Immunization protects children from diseases like measles and polio.",
+  "explanation": "Immunisation protects children from diseases like measles and polio.",
   "hint": "It causes red spots on the body.",
   "image": null
  },
@@ -8239,7 +8239,7 @@
    "Cholera",
    "Flu"
   ],
-  "explanation": "Measles causes red spots on the body and can be prevented by immunization.",
+  "explanation": "Measles causes red spots on the body and can be prevented by immunisation.",
   "hint": "It gives red spots on the skin.",
   "image": "P314060040img.jpg"
  },
@@ -9658,7 +9658,7 @@
   "unit": "Health",
   "difficulty": "easy",
   "answer": "Polio",
-  "explanation": "Polio is a childhood disease that is prevented by immunization.",
+  "explanation": "Polio is a childhood disease that is prevented by immunisation.",
   "hint": "It makes legs weak.",
   "image": null
  },
@@ -12245,7 +12245,7 @@
   "unit": "Health",
   "difficulty": "easy",
   "answer": "Measles",
-  "explanation": "Measles is prevented by immunization in childhood.",
+  "explanation": "Measles is prevented by immunisation in childhood.",
   "hint": "It gives red spots.",
   "image": null
  },
@@ -13240,7 +13240,7 @@
   "unit": "Health",
   "difficulty": "easy",
   "answer": "polio",
-  "explanation": "Polio is prevented by immunization in childhood.",
+  "explanation": "Polio is prevented by immunisation in childhood.",
   "hint": "It makes legs weak.",
   "image": null
  },
@@ -13254,13 +13254,13 @@
   "unit": "Health",
   "difficulty": "easy",
   "answer": "measles",
-  "explanation": "Measles is prevented by immunization in childhood.",
+  "explanation": "Measles is prevented by immunisation in childhood.",
   "hint": "It gives red spots.",
   "image": null
  },
  {
   "id": "P314090096",
-  "question": "Children are taken for immunization to the ____.",
+  "question": "Children are taken for immunisation to the ____.",
   "type": "fill_blank",
   "subject": "Science",
   "grade": "P3",
@@ -13268,13 +13268,13 @@
   "unit": "Health",
   "difficulty": "easy",
   "answer": "health centre",
-  "explanation": "Nurses at the health centre immunize children.",
+  "explanation": "Nurses at the health centre immunise children.",
   "hint": "Nurses work there.",
   "image": null
  },
  {
   "id": "P314090097",
-  "question": "One group of people who carry out immunization is ____.",
+  "question": "One group of people who carry out immunisation is ____.",
   "type": "fill_blank",
   "subject": "Science",
   "grade": "P3",
@@ -13282,7 +13282,7 @@
   "unit": "Health",
   "difficulty": "easy",
   "answer": "health workers",
-  "explanation": "Health workers give immunization to children.",
+  "explanation": "Health workers give immunisation to children.",
   "hint": "They work in health.",
   "image": null
  },
@@ -13398,7 +13398,7 @@
   "unit": "Health",
   "difficulty": "easy",
   "answer": "Polio",
-  "explanation": "Polio is a childhood disease prevented by immunization.",
+  "explanation": "Polio is a childhood disease prevented by immunisation.",
   "hint": "It makes legs weak.",
   "image": null
  },
@@ -14498,7 +14498,7 @@
  },
  {
   "id": "P314100081",
-  "question": "Children are taken for immunization to ____.",
+  "question": "Children are taken for immunisation to ____.",
   "type": "fill_blank",
   "subject": "Science",
   "grade": "P3",
@@ -14506,7 +14506,7 @@
   "unit": "Health",
   "difficulty": "easy",
   "answer": "protect them from killer diseases",
-  "explanation": "Immunization protects children from diseases like polio and measles.",
+  "explanation": "Immunisation protects children from diseases like polio and measles.",
   "hint": "It protects them.",
   "image": null
  },
@@ -14559,8 +14559,8 @@
   "term": "Term 3",
   "unit": "Health",
   "difficulty": "easy",
-  "answer": "immunization",
-  "explanation": "Immunization protects children from polio and measles.",
+  "answer": "immunisation",
+  "explanation": "Immunisation protects children from polio and measles.",
   "hint": "Children get injections.",
   "image": "P314100084img.jpg"
  },
@@ -15445,7 +15445,7 @@
  },
  {
   "id": "P314110044",
-  "question": "Where can immunization be carried out?",
+  "question": "Where can immunisation be carried out?",
   "type": "multiple_choice",
   "subject": "Science",
   "grade": "P3",
@@ -15465,7 +15465,7 @@
  },
  {
   "id": "P314110045",
-  "question": "____ immunize children.",
+  "question": "____ immunise children.",
   "type": "fill_blank",
   "subject": "Science",
   "grade": "P3",
@@ -19776,7 +19776,7 @@
  },
  {
   "id": "P314010009a",
-  "question": "Children are taken for immunization at the ____.",
+  "question": "Children are taken for immunisation at the ____.",
   "type": "multiple_choice",
   "subject": "Science",
   "grade": "P3",
@@ -19796,7 +19796,7 @@
  },
  {
   "id": "P314010009b",
-  "question": "Children are taken for immunization at the health workers.",
+  "question": "Children are taken for immunisation at the health workers.",
   "type": "true_false",
   "subject": "Science",
   "grade": "P3",
@@ -28578,12 +28578,12 @@
   "term": "Term 3",
   "unit": "Health",
   "difficulty": "easy",
-  "answer": "immunization",
+  "answer": "immunisation",
   "options": [
    "ambulance",
    "bed",
    "AIDS",
-   "immunization"
+   "immunisation"
   ],
   "explanation": "Vaccines protect children against measles.",
   "hint": "Children get a vaccine.",
@@ -28591,7 +28591,7 @@
  },
  {
   "id": "P314040057b",
-  "question": "Measles is prevented in children by immunization.",
+  "question": "Measles is prevented in children by immunisation.",
   "type": "true_false",
   "subject": "Science",
   "grade": "P3",
@@ -32616,7 +32616,7 @@
  },
  {
   "id": "P314060014a",
-  "question": "____ is one disease which can be controlled by immunization.",
+  "question": "____ is one disease which can be controlled by immunisation.",
   "type": "multiple_choice",
   "subject": "Science",
   "grade": "P3",
@@ -32630,13 +32630,13 @@
    "Measles",
    "ambulance"
   ],
-  "explanation": "Immunization protects children from diseases like measles and polio.",
+  "explanation": "Immunisation protects children from diseases like measles and polio.",
   "hint": "It causes red spots on the body.",
   "image": null
  },
  {
   "id": "P314060014b",
-  "question": "Measles is one disease which can be controlled by immunization.",
+  "question": "Measles is one disease which can be controlled by immunisation.",
   "type": "true_false",
   "subject": "Science",
   "grade": "P3",
@@ -32645,7 +32645,7 @@
   "difficulty": "easy",
   "answer": "True",
   "options": null,
-  "explanation": "Immunization protects children from diseases like measles and polio.",
+  "explanation": "Immunisation protects children from diseases like measles and polio.",
   "hint": "It causes red spots on the body.",
   "image": null
  },
@@ -35575,7 +35575,7 @@
    "Polio",
    "bed"
   ],
-  "explanation": "Polio is a childhood disease that is prevented by immunization.",
+  "explanation": "Polio is a childhood disease that is prevented by immunisation.",
   "hint": "It makes legs weak.",
   "image": null
  },
@@ -35590,7 +35590,7 @@
   "difficulty": "easy",
   "answer": "False",
   "options": null,
-  "explanation": "Polio is a childhood disease that is prevented by immunization.",
+  "explanation": "Polio is a childhood disease that is prevented by immunisation.",
   "hint": "It makes legs weak.",
   "image": null
  },
@@ -36257,7 +36257,7 @@
   "options": [
    "hospital",
    "clinic",
-   "health center",
+   "health centre",
    "dispensary"
   ],
   "explanation": "Sick people are taken to a hospital for treatment.",
@@ -40195,7 +40195,7 @@
    "Measles",
    "AIDS"
   ],
-  "explanation": "Measles is prevented by immunization in childhood.",
+  "explanation": "Measles is prevented by immunisation in childhood.",
   "hint": "It gives red spots.",
   "image": null
  },
@@ -40210,7 +40210,7 @@
   "difficulty": "easy",
   "answer": "True",
   "options": null,
-  "explanation": "Measles is prevented by immunization in childhood.",
+  "explanation": "Measles is prevented by immunisation in childhood.",
   "hint": "It gives red spots.",
   "image": null
  },
@@ -42310,7 +42310,7 @@
    "ambulance",
    "AIDS"
   ],
-  "explanation": "Polio is prevented by immunization in childhood.",
+  "explanation": "Polio is prevented by immunisation in childhood.",
   "hint": "It makes legs weak.",
   "image": null
  },
@@ -42325,7 +42325,7 @@
   "difficulty": "easy",
   "answer": "False",
   "options": null,
-  "explanation": "Polio is prevented by immunization in childhood.",
+  "explanation": "Polio is prevented by immunisation in childhood.",
   "hint": "It makes legs weak.",
   "image": null
  },
@@ -42345,7 +42345,7 @@
    "ambulance",
    "bed"
   ],
-  "explanation": "Measles is prevented by immunization in childhood.",
+  "explanation": "Measles is prevented by immunisation in childhood.",
   "hint": "It gives red spots.",
   "image": null
  },
@@ -42360,13 +42360,13 @@
   "difficulty": "easy",
   "answer": "True",
   "options": null,
-  "explanation": "Measles is prevented by immunization in childhood.",
+  "explanation": "Measles is prevented by immunisation in childhood.",
   "hint": "It gives red spots.",
   "image": null
  },
  {
   "id": "P314090096a",
-  "question": "Children are taken for immunization to the ____.",
+  "question": "Children are taken for immunisation to the ____.",
   "type": "multiple_choice",
   "subject": "Science",
   "grade": "P3",
@@ -42380,13 +42380,13 @@
    "health workers",
    "health centre"
   ],
-  "explanation": "Nurses at the health centre immunize children.",
+  "explanation": "Nurses at the health centre immunise children.",
   "hint": "Nurses work there.",
   "image": null
  },
  {
   "id": "P314090096b",
-  "question": "Children are taken for immunization to the health workers.",
+  "question": "Children are taken for immunisation to the health workers.",
   "type": "true_false",
   "subject": "Science",
   "grade": "P3",
@@ -42395,13 +42395,13 @@
   "difficulty": "easy",
   "answer": "False",
   "options": null,
-  "explanation": "Nurses at the health centre immunize children.",
+  "explanation": "Nurses at the health centre immunise children.",
   "hint": "Nurses work there.",
   "image": null
  },
  {
   "id": "P314090097a",
-  "question": "One group of people who carry out immunization is ____.",
+  "question": "One group of people who carry out immunisation is ____.",
   "type": "multiple_choice",
   "subject": "Science",
   "grade": "P3",
@@ -42415,13 +42415,13 @@
    "health workers",
    "health centre"
   ],
-  "explanation": "Health workers give immunization to children.",
+  "explanation": "Health workers give immunisation to children.",
   "hint": "They work in health.",
   "image": null
  },
  {
   "id": "P314090097b",
-  "question": "One group of people who carry out immunization is health workers.",
+  "question": "One group of people who carry out immunisation is health workers.",
   "type": "true_false",
   "subject": "Science",
   "grade": "P3",
@@ -42430,7 +42430,7 @@
   "difficulty": "easy",
   "answer": "True",
   "options": null,
-  "explanation": "Health workers give immunization to children.",
+  "explanation": "Health workers give immunisation to children.",
   "hint": "They work in health.",
   "image": null
  },
@@ -42540,7 +42540,7 @@
    "bed",
    "ambulance"
   ],
-  "explanation": "Polio is a childhood disease prevented by immunization.",
+  "explanation": "Polio is a childhood disease prevented by immunisation.",
   "hint": "It makes legs weak.",
   "image": null
  },
@@ -42555,7 +42555,7 @@
   "difficulty": "easy",
   "answer": "False",
   "options": null,
-  "explanation": "Polio is a childhood disease prevented by immunization.",
+  "explanation": "Polio is a childhood disease prevented by immunisation.",
   "hint": "It makes legs weak.",
   "image": null
  },
@@ -44326,7 +44326,7 @@
  },
  {
   "id": "P314100081a",
-  "question": "Children are taken for immunization to ____.",
+  "question": "Children are taken for immunisation to ____.",
   "type": "multiple_choice",
   "subject": "Science",
   "grade": "P3",
@@ -44340,7 +44340,7 @@
    "protect them from killer diseases",
    "sleeping under a mosquito net"
   ],
-  "explanation": "Immunization protects children from diseases like polio and measles.",
+  "explanation": "Immunisation protects children from diseases like polio and measles.",
   "hint": "It protects them.",
   "image": null
  },
@@ -44353,14 +44353,14 @@
   "term": "Term 3",
   "unit": "Health",
   "difficulty": "easy",
-  "answer": "immunization",
+  "answer": "immunisation",
   "options": [
    "ambulance",
-   "immunization",
+   "immunisation",
    "bed",
    "AIDS"
   ],
-  "explanation": "Immunization protects children from polio and measles.",
+  "explanation": "Immunisation protects children from polio and measles.",
   "hint": "Children get injections.",
   "image": "P314100084img.jpg"
  },
@@ -44375,7 +44375,7 @@
   "difficulty": "easy",
   "answer": "False",
   "options": null,
-  "explanation": "Immunization protects children from polio and measles.",
+  "explanation": "Immunisation protects children from polio and measles.",
   "hint": "Children get injections.",
   "image": "P314100084img.jpg"
  },
@@ -44971,7 +44971,7 @@
   "answer": "boiling it",
   "options": [
    "boiling it",
-   "pasteurizing it",
+   "pasteurising it",
    "refrigerating it",
    "storing it properly"
   ],
@@ -45062,7 +45062,7 @@
   "options": [
    "weeding the garden",
    "watering the plants",
-   "applying fertilizer",
+   "applying fertiliser",
    "removing pests"
   ],
   "explanation": "Weeding removes unwanted plants so crops can grow well.",
@@ -45666,7 +45666,7 @@
  },
  {
   "id": "P314110045a",
-  "question": "____ immunize children.",
+  "question": "____ immunise children.",
   "type": "multiple_choice",
   "subject": "Science",
   "grade": "P3",
@@ -45686,7 +45686,7 @@
  },
  {
   "id": "P314110045b",
-  "question": "deaf immunize children.",
+  "question": "deaf immunise children.",
   "type": "true_false",
   "subject": "Science",
   "grade": "P3",

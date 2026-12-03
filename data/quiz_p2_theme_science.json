@@ -2492,7 +2492,7 @@
   "options": [
    "a marked place to cross the road",
    "to use your eyes to see",
-   "a big truck for carrying heavy loads",
+   "a big lorry for carrying heavy loads",
    "a vehicle with four wheels"
   ],
   "explanation": "'zebra crossing' means a marked place to cross the road.",
@@ -2741,7 +2741,7 @@
  },
  {
   "id": "TH2236017",
-  "question": "Which word means 'a small truck with an open back'?",
+  "question": "Which word means 'a small lorry with an open back'?",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P2",
@@ -2755,7 +2755,7 @@
    "zebra crossing",
    "car"
   ],
-  "explanation": "a small truck with an open back — that is 'pickup'.",
+  "explanation": "a small lorry with an open back — that is 'pickup'.",
   "hint": "It starts with 'P'.",
   "image": null
  },
