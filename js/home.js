@@ -21,6 +21,24 @@ function subjectTile(s, onTap) {
   b.addEventListener('click', onTap);
   return b;
 }
+/* ---------- tiles for class / subject pickers (Study Books, Teacher's Books, Quiz) ---------- */
+var GRADE_TONES = ['pink', 'sky', 'mint', 'sun', 'lilac'];
+function gradeShort(g) { return g.id === 'kg' ? 'KG' : g.id.toUpperCase(); }
+function gradeTile(g, i, onTap) {
+  var b = subjectTile({ icon: gradeShort(g), name: g.name, tone: GRADE_TONES[i % GRADE_TONES.length] }, onTap);
+  b.className += ' gradetile';
+  return b;
+}
+function backTile(label, onTap) {
+  var b = document.createElement('button');
+  b.className = 'gradebtn backtile';
+  b.textContent = label;
+  b.addEventListener('click', onTap);
+  return b;
+}
+var BOOKS_V = '28'; // bump when book pages change, so phones do not keep an old copy
+function bookUrl(g, s, teacher) { return 'books/' + g.id.toUpperCase() + '_' + s.id + (teacher ? '_teacher' : '') + '.html?v=' + BOOKS_V; }
+
 function updateHero() {
   var st = $('heroStats');
   if (!st) return;
@@ -60,15 +78,10 @@ function openQuizHub() {
     {label: '📝 Quiz'}
   ]);
   var list = $('quizHubList');
-  list.className = 'gradelist';
+  list.className = 'subjectgrid';
   list.innerHTML = '';
-  GRADES.forEach(function (g) {
-    if (g.id === 'kg') return; // no KG quizzes yet
-    var b = document.createElement('button');
-    b.className = 'gradebtn';
-    b.textContent = g.name + ' →';
-    b.addEventListener('click', function () { openQuizSubjects(g); });
-    list.appendChild(b);
+  GRADES.filter(function (g) { return g.id !== 'kg'; }).forEach(function (g, i) { // no KG quizzes yet
+    list.appendChild(gradeTile(g, i, function () { openQuizSubjects(g); }));
   });
 }
 function openQuizSubjects(g) {
@@ -81,19 +94,11 @@ function openQuizSubjects(g) {
     {label: g.name}
   ]);
   var list = $('quizHubList');
-  list.className = 'gradelist';
+  list.className = 'subjectgrid';
   list.innerHTML = '';
-  var back = document.createElement('button');
-  back.className = 'gradebtn';
-  back.textContent = '← Classes';
-  back.addEventListener('click', openQuizHub);
-  list.appendChild(back);
+  list.appendChild(backTile('← Classes', openQuizHub));
   QUIZ_SUBJECTS.forEach(function (q) {
-    var b = document.createElement('button');
-    b.className = 'gradebtn';
-    b.textContent = q.icon + ' ' + q.name;
-    b.addEventListener('click', function () { sqSubject = q.id; renderSQPick(g.id, g.name); });
-    list.appendChild(b);
+    list.appendChild(subjectTile({ icon: q.icon, name: q.name, tone: q.tone }, function () { sqSubject = q.id; renderSQPick(g.id, g.name); }));
   });
 }
 
@@ -112,12 +117,9 @@ function renderBooks() {
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
     {label: '📖 Books'}
   ]);
-  GRADES.forEach(function (g) {
-    var b = document.createElement('button');
-    b.className = 'gradebtn';
-    b.textContent = g.name + ' →';
-    b.addEventListener('click', function () { renderBookSubjects(g); });
-    list.appendChild(b);
+  list.className = 'subjectgrid';
+  GRADES.forEach(function (g, i) {
+    list.appendChild(gradeTile(g, i, function () { renderBookSubjects(g); }));
   });
 }
 function renderBookSubjects(g) {
@@ -128,19 +130,12 @@ function renderBookSubjects(g) {
     {label: '📖 Books', fn: renderBooks},
     {label: g.name}
   ]);
-  var back = document.createElement('button');
-  back.className = 'gradebtn';
-  back.textContent = '← Grades';
-  back.addEventListener('click', renderBooks);
-  list.appendChild(back);
-  BOOK_SUBJECTS.forEach(function (s) {
-    var b = document.createElement('button');
-    b.className = 'gradebtn';
-    b.textContent = s.icon + ' ' + s.name;
-    b.addEventListener('click', function () {
-      location.href = 'books/' + g.id.toUpperCase() + '_' + s.id + '.html';
-    });
-    list.appendChild(b);
+  list.className = 'subjectgrid';
+  list.appendChild(backTile('← Classes', renderBooks));
+  BOOK_SUBJECTS.forEach(function (s, i) {
+    list.appendChild(subjectTile({ icon: s.icon, name: s.name, tone: GRADE_TONES[i % GRADE_TONES.length] }, function () {
+      location.href = bookUrl(g, s, false);
+    }));
   });
 }
 
@@ -153,12 +148,9 @@ function renderTeacherBooks() {
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
     {label: "📖 Teacher's Books"}
   ]);
-  GRADES.forEach(function (g) {
-    var b = document.createElement('button');
-    b.className = 'gradebtn';
-    b.textContent = g.name + ' →';
-    b.addEventListener('click', function () { renderTeacherBookSubjects(g); });
-    list.appendChild(b);
+  list.className = 'subjectgrid';
+  GRADES.forEach(function (g, i) {
+    list.appendChild(gradeTile(g, i, function () { renderTeacherBookSubjects(g); }));
   });
 }
 function renderTeacherBookSubjects(g) {
@@ -170,19 +162,12 @@ function renderTeacherBookSubjects(g) {
     {label: "📖 Teacher's Books", fn: renderTeacherBooks},
     {label: g.name}
   ]);
-  var back = document.createElement('button');
-  back.className = 'gradebtn';
-  back.textContent = '← Grades';
-  back.addEventListener('click', renderTeacherBooks);
-  list.appendChild(back);
-  BOOK_SUBJECTS.forEach(function (s) {
-    var b = document.createElement('button');
-    b.className = 'gradebtn';
-    b.textContent = s.icon + ' ' + s.name;
-    b.addEventListener('click', function () {
-      location.href = 'books/' + g.id.toUpperCase() + '_' + s.id + '_teacher.html';
-    });
-    list.appendChild(b);
+  list.className = 'subjectgrid';
+  list.appendChild(backTile('← Classes', renderTeacherBooks));
+  BOOK_SUBJECTS.forEach(function (s, i) {
+    list.appendChild(subjectTile({ icon: s.icon, name: s.name, tone: GRADE_TONES[i % GRADE_TONES.length] }, function () {
+      location.href = bookUrl(g, s, true);
+    }));
   });
 }
 
