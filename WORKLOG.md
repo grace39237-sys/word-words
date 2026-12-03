@@ -48,7 +48,7 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 
 ## 2. Work log
 
-### 2026-12-03 — v28 "quiz picker like Study Books + 3 audio bugs" (branch `kids-ux-v28`, pushed, **not merged yet**)
+### 2026-12-03 — v28 "quiz picker like Study Books + 3 audio bugs" (branch `kids-ux-v28`, **merged to `main` 2026-12-03** → auto-deploy)
 - **Quiz selection = Study Books selection.** Quiz tile → class (P1–P7) → subject → term → topic → quiz type. Term and topic are chip rows on one page (like the book page); the 9 quiz types appear below once a topic is picked, and only then does the page scroll down to them. `🎲 Term N Mix` is the first topic chip. Types with no questions are greyed out. Back/crumbs/result "Back" return to the same term/topic. `#sq=…` deep links from books still work (Back lands on that term).
 - **Study Books scroll.** Choosing a term or theme no longer jumps to the body, and the first load stays at the top. The page scrolls to the body only after a lesson is picked (or a theme that has just one lesson). Patched in the 32 student books; teacher books are a different page and never scrolled on selection.
 - **Bug 1** listening quiz did not autoplay: `q.ae` was never set → now `exampleAudioPath(word)`.
