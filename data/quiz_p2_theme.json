@@ -1631,7 +1631,7 @@
   "answer": "a bird that lays eggs",
   "options": [
    "a bird that lays eggs",
-   "a colorful plant part",
+   "a colourful plant part",
    "a common flying insect",
    "put a seed in soil to grow"
   ],
@@ -1641,7 +1641,7 @@
  },
  {
   "id": "TH2207002",
-  "question": "Which word means 'a colorful flying insect'?",
+  "question": "Which word means 'a colourful flying insect'?",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P2",
@@ -1655,7 +1655,7 @@
    "plant",
    "leaf"
   ],
-  "explanation": "a colorful flying insect — that is 'butterfly'.",
+  "explanation": "a colourful flying insect — that is 'butterfly'.",
   "hint": "It starts with 'B'.",
   "image": null
  },
@@ -1733,7 +1733,7 @@
    "give liquid to a plant",
    "green ground cover",
    "a small flying animal",
-   "a colorful plant part"
+   "a colourful plant part"
   ],
   "explanation": "'water' means give liquid to a plant.",
   "hint": "It starts with 'W'.",

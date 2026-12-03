@@ -4326,7 +4326,7 @@
  },
  {
   "id": "P214020408",
-  "question": "Mention one acceptable behavior at home: ____.",
+  "question": "Mention one acceptable behaviour at home: ____.",
   "type": "fill_blank",
   "subject": "Science",
   "grade": "P2",
@@ -4334,7 +4334,7 @@
   "unit": "Our Home and Community",
   "difficulty": "medium",
   "answer": "greeting elders",
-  "explanation": "Greeting elders is acceptable behavior at home.",
+  "explanation": "Greeting elders is acceptable behaviour at home.",
   "hint": "We greet old people.",
   "image": null
  },
@@ -10124,7 +10124,7 @@
  },
  {
   "id": "P214031103",
-  "question": "Immunization is important because it ____.",
+  "question": "Immunisation is important because it ____.",
   "type": "fill_blank",
   "subject": "Science",
   "grade": "P2",
@@ -22404,11 +22404,11 @@
   "term": "Term 1",
   "unit": "Our Home and Community",
   "difficulty": "medium",
-  "explanation": "Greeting elders is acceptable behavior at home.",
+  "explanation": "Greeting elders is acceptable behaviour at home.",
   "hint": "We greet old people.",
   "image": null,
   "id": "P214020408a",
-  "question": "Mention one acceptable behavior at home: ____.",
+  "question": "Mention one acceptable behaviour at home: ____.",
   "type": "multiple_choice",
   "answer": "greeting elders",
   "options": [
@@ -22424,13 +22424,13 @@
   "term": "Term 1",
   "unit": "Our Home and Community",
   "difficulty": "medium",
-  "explanation": "Greeting elders is acceptable behavior at home.",
+  "explanation": "Greeting elders is acceptable behaviour at home.",
   "hint": "We greet old people.",
   "image": null,
   "id": "P214020408b",
   "type": "true_false",
   "options": null,
-  "question": "One acceptable behavior at home is washing them. True or False?",
+  "question": "One acceptable behaviour at home is washing them. True or False?",
   "answer": "False"
  },
  {
@@ -33793,7 +33793,7 @@
   "hint": "It stops us from getting sick.",
   "image": null,
   "id": "P214031103a",
-  "question": "Immunization is important because it ____.",
+  "question": "Immunisation is important because it ____.",
   "type": "multiple_choice",
   "answer": "protects us from diseases",
   "options": [
@@ -33815,7 +33815,7 @@
   "id": "P214031103b",
   "type": "true_false",
   "options": null,
-  "question": "Immunization is important because it protects us from diseases. True or False?",
+  "question": "Immunisation is important because it protects us from diseases. True or False?",
   "answer": "True"
  },
  {

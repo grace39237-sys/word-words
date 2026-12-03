@@ -161,7 +161,7 @@
  },
  {
   "id": "TH1104008",
-  "question": "She has ___ erasers.",
+  "question": "She has ___ rubbers.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P1",
@@ -175,7 +175,7 @@
    "group",
    "circle"
   ],
-  "explanation": "The word is 'two': She has two erasers.",
+  "explanation": "The word is 'two': She has two rubbers.",
   "hint": "It starts with 'T'.",
   "image": null
  },

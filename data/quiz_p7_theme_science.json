@@ -3221,7 +3221,7 @@
  },
  {
   "id": "TH7249001",
-  "question": "The truck uses a ___ to load boxes.",
+  "question": "The lorry uses a ___ to load boxes.",
   "type": "multiple_choice",
   "subject": "Theme",
   "grade": "P7",
@@ -3235,7 +3235,7 @@
    "polish",
    "friction"
   ],
-  "explanation": "The word is 'ramp': The truck uses a ramp to load boxes.",
+  "explanation": "The word is 'ramp': The lorry uses a ramp to load boxes.",
   "hint": "It starts with 'R'.",
   "image": null
  },
@@ -4368,14 +4368,14 @@
   "term": "Term 3",
   "unit": "Resources in the Environment",
   "difficulty": "easy",
-  "answer": "mineral used for fertilizers",
+  "answer": "mineral used for fertilisers",
   "options": [
-   "mineral used for fertilizers",
+   "mineral used for fertilisers",
    "clearing forests without replanting",
    "wearing away of topsoil by water or wind",
    "can be replaced naturally"
   ],
-  "explanation": "'phosphates' means mineral used for fertilizers.",
+  "explanation": "'phosphates' means mineral used for fertilisers.",
   "hint": "It starts with 'P'.",
   "image": null
  },

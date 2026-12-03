@@ -2512,7 +2512,7 @@
   "options": [
    "road",
    "bus",
-   "truck",
+   "lorry",
    "bicycle"
   ],
   "explanation": "The word is 'road': They travel on the road.",
@@ -2593,7 +2593,7 @@
    "passenger",
    "motorcycle",
    "aeroplane",
-   "truck"
+   "lorry"
   ],
   "explanation": "person travelling in a vehicle — that is 'passenger'.",
   "hint": "It starts with 'P'.",
@@ -2648,15 +2648,15 @@
   "term": "Term 2",
   "unit": "Transport in Our Community",
   "difficulty": "medium",
-  "answer": "truck",
+  "answer": "lorry",
   "options": [
-   "truck",
+   "lorry",
    "travel",
    "car",
    "trader"
   ],
-  "explanation": "The word is 'truck': The truck carries a big load.",
-  "hint": "It starts with 'T'.",
+  "explanation": "The word is 'lorry': The lorry carries a big load.",
+  "hint": "It starts with 'L'.",
   "image": null
  },
  {

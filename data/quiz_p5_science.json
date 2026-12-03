@@ -2225,7 +2225,7 @@
     "term": "Term 3",
     "unit": "Immunisation",
     "difficulty": "easy",
-    "answer": "Through breastfeeding and through immunization",
+    "answer": "Through breastfeeding and through immunisation",
     "explanation": "Breast milk and vaccines both give a baby protection against diseases.",
     "hint": "How does a baby get protection: from mother and from the clinic?",
     "image": null
@@ -2239,12 +2239,12 @@
     "term": "Term 3",
     "unit": "Immunisation",
     "difficulty": "easy",
-    "answer": "Through breastfeeding and through immunization",
-    "explanation": "Babies get immunity through breastfeeding (maternal antibodies) and immunization (vaccines); the other options are not real ways.",
+    "answer": "Through breastfeeding and through immunisation",
+    "explanation": "Babies get immunity through breastfeeding (maternal antibodies) and immunisation (vaccines); the other options are not real ways.",
     "hint": "How does a baby get protection: from mother and from the clinic?",
     "image": null,
     "options": [
-      "Through breastfeeding and through immunization",
+      "Through breastfeeding and through immunisation",
       "Through magic and through wishes",
       "By sleeping and by crying",
       "By watching TV and by playing"
@@ -2877,7 +2877,7 @@
     "unit": "Immunisation",
     "difficulty": "easy",
     "answer": "Polio",
-    "explanation": "Polio is one of the diseases babies are immunized against.",
+    "explanation": "Polio is one of the diseases babies are immunised against.",
     "hint": "Which disease can make a baby lame?",
     "image": null
   },
@@ -2891,7 +2891,7 @@
     "unit": "Immunisation",
     "difficulty": "easy",
     "answer": "Polio",
-    "explanation": "Polio is one of the diseases babies are immunized against.",
+    "explanation": "Polio is one of the diseases babies are immunised against.",
     "hint": "Which disease can make a baby lame?",
     "image": null,
     "options": [
@@ -5680,7 +5680,7 @@
     "options": [
       "Eyes",
       "Morrison hutch",
-      "Through immunization",
+      "Through immunisation",
       "3 g/cc"
     ]
   },
@@ -5837,8 +5837,8 @@
     "term": "Term 3",
     "unit": "Immunisation",
     "difficulty": "easy",
-    "answer": "Through immunization",
-    "explanation": "Immunization protects family members against many common diseases.",
+    "answer": "Through immunisation",
+    "explanation": "Immunisation protects family members against many common diseases.",
     "hint": "What injections protect against disease?",
     "image": null
   },
@@ -5851,15 +5851,15 @@
     "term": "Term 3",
     "unit": "Immunisation",
     "difficulty": "easy",
-    "answer": "Through immunization",
-    "explanation": "Immunization protects family members against many common diseases.",
+    "answer": "Through immunisation",
+    "explanation": "Immunisation protects family members against many common diseases.",
     "hint": "What injections protect against disease?",
     "image": null,
     "options": [
       "Bandage and antiseptic",
       "Germination",
       "Battery cage system",
-      "Through immunization"
+      "Through immunisation"
     ]
   },
   {
@@ -5959,7 +5959,7 @@
     "image": null,
     "options": [
       "Fruits",
-      "Through immunization",
+      "Through immunisation",
       "The latrine",
       "Sepal"
     ]
@@ -5993,7 +5993,7 @@
     "image": null,
     "options": [
       "Tetanus toxoid (TT)",
-      "Immunization",
+      "Immunisation",
       "By brushing them daily",
       "By watering the seedlings"
     ]
@@ -6282,7 +6282,7 @@
     "image": null,
     "options": [
       "Battery cage system",
-      "Through immunization",
+      "Through immunisation",
       "Spraying the house",
       "Mushroom"
     ]
@@ -6332,7 +6332,7 @@
     "options": [
       "Embryo",
       "Sweeping the floor",
-      "Immunization",
+      "Immunisation",
       "Leg"
     ]
   },
@@ -6367,7 +6367,7 @@
       "It dissolves",
       "It evaporates",
       "It sinks to the bottom",
-      "It changes color"
+      "It changes colour"
     ]
   },
   {
@@ -6663,8 +6663,8 @@
     "term": "Term 3",
     "unit": "Primary Health Care",
     "difficulty": "medium",
-    "answer": "Immunization",
-    "explanation": "Immunization is one of the principles (elements) of Primary Health Care.",
+    "answer": "Immunisation",
+    "explanation": "Immunisation is one of the principles (elements) of Primary Health Care.",
     "hint": "Which PHC activity protects children with vaccines?",
     "image": null
   },
@@ -6677,12 +6677,12 @@
     "term": "Term 3",
     "unit": "Primary Health Care",
     "difficulty": "medium",
-    "answer": "Immunization",
-    "explanation": "Immunization is one of the principles (elements) of Primary Health Care.",
+    "answer": "Immunisation",
+    "explanation": "Immunisation is one of the principles (elements) of Primary Health Care.",
     "hint": "Which PHC activity protects children with vaccines?",
     "image": null,
     "options": [
-      "Immunization",
+      "Immunisation",
       "Building hospitals",
       "Prescribing antibiotics",
       "Performing surgery"
@@ -7448,7 +7448,7 @@
   },
   {
     "id": "P514030060",
-    "question": "Identify one danger of not immunizing babies: ____",
+    "question": "Identify one danger of not immunising babies: ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -7456,7 +7456,7 @@
     "unit": "Immunisation",
     "difficulty": "easy",
     "answer": "Babies may die from preventable diseases",
-    "explanation": "Without immunization, babies can catch and die from diseases that vaccines prevent.",
+    "explanation": "Without immunisation, babies can catch and die from diseases that vaccines prevent.",
     "hint": "What can happen to unimmunized babies?",
     "image": null
   },
@@ -8334,7 +8334,7 @@
     "options": [
       "Basket",
       "New Zealand White and Californian",
-      "Through immunization",
+      "Through immunisation",
       "Eyes"
     ]
   },
@@ -8381,7 +8381,7 @@
     "hint": "What string guides straight rows?",
     "image": "P514030083img.jpg",
     "options": [
-      "Through immunization",
+      "Through immunisation",
       "Garden line",
       "104 F",
       "It causes loss of parents"
@@ -8756,7 +8756,7 @@
     "term": "Term 3",
     "unit": "Primary Health Care",
     "difficulty": "easy",
-    "answer": "It keeps the child's health and immunization records",
+    "answer": "It keeps the child's health and immunisation records",
     "explanation": "The card records the child's growth and vaccines, helping parents track health.",
     "hint": "What records does the card keep?",
     "image": null
@@ -9376,7 +9376,7 @@
     "options": [
       "Sunny weather",
       "It causes diseases",
-      "They fertilize the queen",
+      "They fertilise the queen",
       "Groundnuts"
     ]
   },
@@ -9600,7 +9600,7 @@
   },
   {
     "id": "P514040038",
-    "question": "It is important for children to get immunization. Give any one place where children are taken for immunization: ____",
+    "question": "It is important for children to get immunisation. Give any one place where children are taken for immunisation: ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -9608,13 +9608,13 @@
     "unit": "Immunisation",
     "difficulty": "easy",
     "answer": "Health centre",
-    "explanation": "Children are immunized at health centres.",
+    "explanation": "Children are immunised at health centres.",
     "hint": "Where do nurses give vaccines?",
     "image": null
   },
   {
     "id": "P514040038a",
-    "question": "What is the most common place for routine childhood immunization in Uganda?",
+    "question": "What is the most common place for routine childhood immunisation in Uganda?",
     "type": "multiple_choice",
     "subject": "Science",
     "grade": "P5",
@@ -9622,7 +9622,7 @@
     "unit": "Immunisation",
     "difficulty": "easy",
     "answer": "Health centre",
-    "explanation": "Children are immunized at health centres.",
+    "explanation": "Children are immunised at health centres.",
     "hint": "Where do nurses give vaccines?",
     "image": null,
     "options": [
@@ -9922,8 +9922,8 @@
     "term": "Term 1",
     "unit": "Poultry and Bees",
     "difficulty": "medium",
-    "answer": "They fertilize the queen",
-    "explanation": "The drone's role is to mate with and fertilize the queen bee.",
+    "answer": "They fertilise the queen",
+    "explanation": "The drone's role is to mate with and fertilise the queen bee.",
     "hint": "What do drones do for the queen?",
     "image": null
   },
@@ -9936,12 +9936,12 @@
     "term": "Term 1",
     "unit": "Poultry and Bees",
     "difficulty": "medium",
-    "answer": "They fertilize the queen",
-    "explanation": "The drone's role is to mate with and fertilize the queen bee.",
+    "answer": "They fertilise the queen",
+    "explanation": "The drone's role is to mate with and fertilise the queen bee.",
     "hint": "What do drones do for the queen?",
     "image": null,
     "options": [
-      "They fertilize the queen",
+      "They fertilise the queen",
       "They collect nectar",
       "They build honeycombs",
       "They guard the hive"
@@ -9957,7 +9957,7 @@
     "unit": "Poultry and Bees",
     "difficulty": "medium",
     "answer": "False",
-    "explanation": "The drone's role is to mate with and fertilize the queen bee.",
+    "explanation": "The drone's role is to mate with and fertilise the queen bee.",
     "hint": "What do drones do for the queen?",
     "image": null,
     "options": null
@@ -10659,7 +10659,7 @@
   },
   {
     "id": "P514040069",
-    "question": "Name the type of soil characterized by rough and large particles: ____",
+    "question": "Name the type of soil characterised by rough and large particles: ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -10673,7 +10673,7 @@
   },
   {
     "id": "P514040069a",
-    "question": "Name the type of soil characterized by rough and large particles: ___",
+    "question": "Name the type of soil characterised by rough and large particles: ___",
     "type": "multiple_choice",
     "subject": "Science",
     "grade": "P5",
@@ -10693,7 +10693,7 @@
   },
   {
     "id": "P514040069b",
-    "question": "The type of soil characterized by rough and large particles is sand soil.",
+    "question": "The type of soil characterised by rough and large particles is sand soil.",
     "type": "true_false",
     "subject": "Science",
     "grade": "P5",
@@ -10708,7 +10708,7 @@
   },
   {
     "id": "P514040070",
-    "question": "Name the type of soil characterized by smooth, slippery and powdery particles: ____",
+    "question": "Name the type of soil characterised by smooth, slippery and powdery particles: ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -10722,7 +10722,7 @@
   },
   {
     "id": "P514040070a",
-    "question": "Name the type of soil characterized by smooth, slippery and powdery particles: ___",
+    "question": "Name the type of soil characterised by smooth, slippery and powdery particles: ___",
     "type": "multiple_choice",
     "subject": "Science",
     "grade": "P5",
@@ -10742,7 +10742,7 @@
   },
   {
     "id": "P514040070b",
-    "question": "The type of soil characterized by smooth, slippery and powdery particles is clay soil.",
+    "question": "The type of soil characterised by smooth, slippery and powdery particles is clay soil.",
     "type": "true_false",
     "subject": "Science",
     "grade": "P5",
@@ -11349,7 +11349,7 @@
     "image": "P514040086img.jpg",
     "options": [
       "Eureka can",
-      "They fertilize the queen",
+      "They fertilise the queen",
       "Electricity",
       "Displacement method"
     ]
@@ -11853,7 +11853,7 @@
       "They are used as feed",
       "They are used for nesting",
       "They are used as litter",
-      "They are used as fertilizer"
+      "They are used as fertiliser"
     ]
   },
   {
@@ -12463,7 +12463,7 @@
       "Its leaves have holes",
       "It grows taller",
       "It produces more fruit",
-      "It changes color to blue"
+      "It changes colour to blue"
     ]
   },
   {
@@ -13543,7 +13543,7 @@
     "image": null,
     "options": [
       "By terracing",
-      "By using fertilizer",
+      "By using fertiliser",
       "By irrigation",
       "By weeding"
     ]
@@ -17017,7 +17017,7 @@
     "unit": "Disease Vectors"
   },
   {
-    "question": "Why do parents take their children for immunization?",
+    "question": "Why do parents take their children for immunisation?",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -23018,7 +23018,7 @@
       "Warmth",
       "Light",
       "Soil",
-      "Fertilizer"
+      "Fertiliser"
     ]
   },
   {
@@ -23379,7 +23379,7 @@
     "unit": "Poultry and Bees"
   },
   {
-    "question": "Which disease is immunized against using OPV vaccine?",
+    "question": "Which disease is immunised against using OPV vaccine?",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -23393,7 +23393,7 @@
     "unit": "Immunisation"
   },
   {
-    "question": "Which disease is immunized against using OPV vaccine?",
+    "question": "Which disease is immunised against using OPV vaccine?",
     "type": "multiple_choice",
     "subject": "Science",
     "grade": "P5",
@@ -24985,7 +24985,7 @@
     "options": [
       "Deforestation",
       "Monocropping",
-      "Excessive use of chemical fertilizers",
+      "Excessive use of chemical fertilisers",
       "Irrigation"
     ]
   },
@@ -25218,7 +25218,7 @@
       "Sun-drying and smoking",
       "Refrigeration and canning",
       "Freezing and vacuum sealing",
-      "Pasteurization and irradiation"
+      "Pasteurisation and irradiation"
     ]
   },
   {
@@ -25979,7 +25979,7 @@
     "options": [
       "Uncle",
       "Friend",
-      "Neighbor",
+      "Neighbour",
       "Teacher"
     ],
     "explanation": "An extended family also includes uncles, aunts, grandparents and cousins.",
@@ -27083,7 +27083,7 @@
   },
   {
     "id": "P514110062",
-    "question": "48(c) State one disadvantage of artificial fertilizers. ____",
+    "question": "48(c) State one disadvantage of artificial fertilisers. ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -27092,7 +27092,7 @@
     "difficulty": "medium",
     "answer": "They are expensive and can spoil the soil if used for a long time.",
     "options": null,
-    "explanation": "Artificial fertilizers cost money and may harm soil living things.",
+    "explanation": "Artificial fertilisers cost money and may harm soil living things.",
     "hint": "Think of their cost.",
     "image": null
   },
@@ -27588,7 +27588,7 @@
   },
   {
     "id": "P514120003",
-    "question": "Why is immunization important in our community? ____",
+    "question": "Why is immunisation important in our community? ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -27597,7 +27597,7 @@
     "difficulty": "easy",
     "answer": "It protects children against killer diseases.",
     "options": null,
-    "explanation": "Immunization builds immunity against diseases like polio and measles.",
+    "explanation": "Immunisation builds immunity against diseases like polio and measles.",
     "hint": "Think of how vaccines protect children.",
     "image": null
   },
@@ -29358,7 +29358,7 @@
   },
   {
     "id": "P514120073",
-    "question": "52(a) What do the following parts of a seed develop into after fertilization? (i) Plumule ____ (ii) Radicle ____",
+    "question": "52(a) What do the following parts of a seed develop into after fertilisation? (i) Plumule ____ (ii) Radicle ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -31775,7 +31775,7 @@
     "term": "Term 3",
     "unit": "Immunisation",
     "difficulty": "easy",
-    "answer": "By immunizing them with measles vaccine at 9 months.",
+    "answer": "By immunising them with measles vaccine at 9 months.",
     "options": null,
     "explanation": "Measles vaccine at 9 months protects babies.",
     "hint": "Think of the vaccine at 9 months.",
@@ -31783,7 +31783,7 @@
   },
   {
     "id": "P514130065",
-    "question": "49(b) Name two childhood immunisable diseases immunized at birth: (i) ____ (ii) ____",
+    "question": "49(b) Name two childhood immunisable diseases immunised at birth: (i) ____ (ii) ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -31798,7 +31798,7 @@
   },
   {
     "id": "P514130065a",
-    "question": "49(b) Name two childhood immunisable diseases immunized at birth: (i) ___ (ii) ___",
+    "question": "49(b) Name two childhood immunisable diseases immunised at birth: (i) ___ (ii) ___",
     "type": "multiple_choice",
     "subject": "Science",
     "grade": "P5",
@@ -32138,7 +32138,7 @@
   },
   {
     "id": "P514130078",
-    "question": "54(c) What does part marked X and Y become after fertilization? ____",
+    "question": "54(c) What does part marked X and Y become after fertilisation? ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -32147,7 +32147,7 @@
     "difficulty": "medium",
     "answer": "X (ovules) become seeds; Y (ovary) becomes a fruit.",
     "options": null,
-    "explanation": "After fertilization, ovules turn into seeds and the ovary into a fruit.",
+    "explanation": "After fertilisation, ovules turn into seeds and the ovary into a fruit.",
     "hint": "X becomes seeds; Y becomes fruit.",
     "image": "P514130078img.jpg"
   },
@@ -32323,7 +32323,7 @@
   },
   {
     "id": "P514140003",
-    "question": "Why should a hutch be built some meters above the ground? ____",
+    "question": "Why should a hutch be built some metres above the ground? ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -33178,7 +33178,7 @@
   },
   {
     "id": "P514140033",
-    "question": "Why does a chameleon change color according to its environment? ____",
+    "question": "Why does a chameleon change colour according to its environment? ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
@@ -33193,7 +33193,7 @@
   },
   {
     "id": "P514140033a",
-    "question": "Why does a chameleon change color according to its environment? ___",
+    "question": "Why does a chameleon change colour according to its environment? ___",
     "type": "multiple_choice",
     "subject": "Science",
     "grade": "P5",
@@ -33927,13 +33927,13 @@
     "difficulty": "medium",
     "answer": "Part B (stamen) produces pollen for pollination.",
     "options": null,
-    "explanation": "Pollen from the stamen fertilizes the flower.",
+    "explanation": "Pollen from the stamen fertilises the flower.",
     "hint": "Think of what makes pollen.",
     "image": "P514140061img.jpg"
   },
   {
     "id": "P514140062",
-    "question": "47(c) What does part C develop into after fertilization? ____",
+    "question": "47(c) What does part C develop into after fertilisation? ____",
     "type": "fill_blank",
     "subject": "Science",
     "grade": "P5",
