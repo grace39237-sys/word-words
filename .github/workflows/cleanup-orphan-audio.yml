@@ -36,14 +36,14 @@
 # "." and ".." (empty) — no .pack file exists on the server, so the pack
 # step is expected to delete nothing.
 #
-# v3 LESSON (run 47396127063): the delete step completed and the
-# verification parsed 2,277 blocks — but the parser was wrong: lftp's `ls`
-# of a MISSING file prints NOTHING (no "No such file", no 550, no line at
-# all), while `ls` of a present file prints its entry line. So an EMPTY
-# block = absent, and a block containing the name = present. Run 47396127063
-# showed exactly that: all 2,257 orphan blocks empty, all 20 British
-# blocks containing their names — the deletion had succeeded and only the
-# parser failed. This v4 fixes the parser accordingly (empty = absent).
+# v4 LESSON (run 47401969252): v3 had ALREADY deleted all orphans, so v4's
+# plain `rm` errored on every one of the 2,257 names ("550 Could not
+# delete ...: No such file or directory" — 2,257 distinct names, zero
+# other errors), and lftp's nonzero exit failed the delete step before
+# verification ran. That error flood IS independent confirmation that
+# every orphan is absent. This v5 uses `rm -f` (idempotent re-runs) and
+# `|| true` on the delete invocation; the per-name verification step is
+# the real gate.
 #
 # Trigger manually: gh workflow run cleanup-orphan-audio.yml --ref main
 name: Cleanup orphan book audio (one-off)
@@ -85,9 +85,11 @@ jobs:
           # Build the lftp script in bash so the credentials are expanded by
           # the shell (same open pattern as deploy-books-lftp.yml); the
           # script itself is never printed to the log. fail-exit off so one
-          # failed rm (e.g. a file already absent) cannot abort the
-          # remaining deletes; the per-name verification step is the real
-          # check. Plain rm (no -f): any error is visible in the log.
+          # failed rm cannot abort the remaining deletes; the per-name
+          # verification step is the real check. `rm -f` makes re-runs
+          # idempotent (already-deleted files do not error); `|| true`
+          # below keeps a nonzero lftp exit from failing this step —
+          # verification is the gate.
           {
             echo "set ftp:ssl-allow no;"
             echo "set net:timeout 30;"
@@ -96,11 +98,11 @@ jobs:
             echo "set cmd:fail-exit no;"
             echo "open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;"
             echo "cd word.totalh.net/htdocs/books/audio;"
-            sed 's|^books/audio/|rm |' .github/workflows/orphan-audio-list.txt
+            sed 's|^books/audio/|rm -f |' .github/workflows/orphan-audio-list.txt
             echo "bye"
           } > delete_script.txt
           echo "rm commands: $(grep -c '^rm ' delete_script.txt)"
-          lftp -f delete_script.txt
+          lftp -f delete_script.txt || true
           echo "delete script finished"
 
       - name: Verify every orphan is gone + British files untouched
