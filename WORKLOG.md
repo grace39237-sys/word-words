@@ -48,6 +48,12 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 
 ## 2. Work log
 
+### 2026-12-04 — viewer unification (merged to `main`)
+- Study Books now open in the teacher viewer for students and teachers alike; the 🍎 Teacher's Books menu is gone. The 32 student HTMLs are deleted (repo + server); only the 32 `*_teacher.html` files remain.
+- Files: `index.html` (#teacherLink button removed), `js/home.js` (Study Books links → `*_teacher.html`, `renderTeacherBooks`/`renderTeacherBookSubjects` deleted), `js/subject_quiz.js` (`checkTeacherBooksLink` + `#teacher-books` deep link deleted), `styles.v23.css` (`.teacherlink` deleted), 32 teacher files (title → `<Grade> <Subject> Textbook — Interactive — WordWords`, crumbs → 📖 Books / `#books=<grade>`), 32 student HTMLs deleted. Server deletion by one-off workflow `cleanup-student-books.yml` (list-first, 32 files).
+- Listen behavior: the teacher viewer's listen-as-you-go applies (Listen ON auto-plays each new block as revealed; no one-tap whole-story replay). The teacher viewer also adds text-size (5 levels), narration-speed pill in Math/Social, keyboard nav, and per-word 🔊 buttons.
+- Note: student book templates (`style4_v2_interactive*.html`) are retired for rebuilds; the teacher shell has no tracked template, so future book-data fixes stay on the scripted surgical method (never rebuild from the student templates).
+
 ### 2026-12-04 (later) — v29.1 book opens full screen (merged to `main`)
 - User: "the book does not open full screen". The book now opens **full screen** (browser fullscreen where the phone allows it, otherwise a page-covering reading mode): picture + text fill the window, ← back to the shelf and ✕ / ⛶ toggle at the top, controls at the bottom. Landscape / desktop = picture left, text right. The choice is remembered (`ww_sb_full`).
 - The painting is kept at its own 3:2 shape (cropped, never stretched) so the moving-animal layers line up at every window size (fixed a double-image ghost on wide screens).

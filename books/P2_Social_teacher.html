@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>P2 Social — Teacher's Book — WordWords</title>
+<title>P2 Social Textbook — Interactive — WordWords</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#33305e;--pu:#6458b0;--pu2:#8a7bd6;--c:#8a7bd6;--soft:#efeaff}
@@ -224,7 +224,7 @@ function renderCrumbs(){
   if(!nav)return;
   var g=(BOOK.grade||'').toLowerCase();
   var gn=GN[BOOK.grade]||BOOK.grade||'';
-  nav.innerHTML='<a href="../index.html#teacher-books">📖 Teacher\'s Books</a><span class="sep">›</span><a href="../index.html#teacher-books='+g+'">'+gn+'</a><span class="sep">›</span><span class="cur">'+BOOK.subject+'</span>';
+  nav.innerHTML='<a href="../index.html#books">📖 Books</a><span class="sep">›</span><a href="../index.html#books='+g+'">'+gn+'</a><span class="sep">›</span><span class="cur">'+BOOK.subject+'</span>';
 }
 function renderAll(){renderCrumbs();renderPicker();renderHome()}
 /* page 1: lesson list for the chosen theme */

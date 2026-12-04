@@ -21,7 +21,7 @@ function subjectTile(s, onTap) {
   b.addEventListener('click', onTap);
   return b;
 }
-/* ---------- tiles for class / subject pickers (Study Books, Teacher's Books, Quiz) ---------- */
+/* ---------- tiles for class / subject pickers (Study Books, Quiz) ---------- */
 var GRADE_TONES = ['pink', 'sky', 'mint', 'sun', 'lilac'];
 function gradeShort(g) { return g.id === 'kg' ? 'KG' : g.id.toUpperCase(); }
 function gradeTile(g, i, onTap) {
@@ -63,8 +63,6 @@ function renderHome() {
       else renderGrades(s);
     }));
   });
-  var t = $('teacherLink');
-  if (t) t.onclick = function () { show('books'); renderTeacherBooks(); };
   updateHero();
 }
 
@@ -132,38 +130,6 @@ function renderBookSubjects(g) {
   ]);
   list.className = 'subjectgrid';
   list.appendChild(backTile('← Classes', renderBooks));
-  BOOK_SUBJECTS.forEach(function (s, i) {
-    list.appendChild(subjectTile({ icon: s.icon, name: s.name, tone: GRADE_TONES[i % GRADE_TONES.length] }, function () {
-      location.href = bookUrl(g, s, false);
-    }));
-  });
-}
-
-/* ---------- teacher books ---------- */
-function renderTeacherBooks() {
-  var list = $('bookList');
-  list.innerHTML = '';
-  $('booksTitle').textContent = "📖 Teacher's Books";
-  setTopCrumbs([
-    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
-    {label: "📖 Teacher's Books"}
-  ]);
-  list.className = 'subjectgrid';
-  GRADES.forEach(function (g, i) {
-    list.appendChild(gradeTile(g, i, function () { renderTeacherBookSubjects(g); }));
-  });
-}
-function renderTeacherBookSubjects(g) {
-  var list = $('bookList');
-  list.innerHTML = '';
-  $('booksTitle').textContent = "📖 Teacher's Books";
-  setTopCrumbs([
-    {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
-    {label: "📖 Teacher's Books", fn: renderTeacherBooks},
-    {label: g.name}
-  ]);
-  list.className = 'subjectgrid';
-  list.appendChild(backTile('← Classes', renderTeacherBooks));
   BOOK_SUBJECTS.forEach(function (s, i) {
     list.appendChild(subjectTile({ icon: s.icon, name: s.name, tone: GRADE_TONES[i % GRADE_TONES.length] }, function () {
       location.href = bookUrl(g, s, true);

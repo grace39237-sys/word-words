@@ -7,7 +7,7 @@ Pure static site: HTML + CSS + vanilla JS, no build step. Online-only since 2026
 ## Navigation
 
 - **Home** → six big tiles: **Class Word** 🏫, **Oxford Plus** 📚, **Study Books** 📖, **Quiz** 📝,
-  **Stories** 🦊, **Bible** ✝️. A small *Teacher's Books* link sits under the tiles.
+  **Stories** 🦊, **Bible** ✝️. Study Books open in the (former teacher) viewer for students and teachers alike.
   The hero bubble shows the daily streak 🔥 and total stars ⭐.
 - **Quiz** → English / Math / Social Studies / Science → grade → term → unit → question type
   (the four subject quizzes, `js/subject_quiz.js`).

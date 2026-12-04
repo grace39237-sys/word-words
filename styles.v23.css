@@ -627,7 +627,7 @@ body.wide main { max-width: 1100px; }
    v26 — kid UX pass (see WORKLOG.md)
    ===================================================================== */
 
-/* ---------- home: 6 big tiles + small teacher link ---------- */
+/* ---------- home: 6 big tiles ---------- */
 #subjectList { gap: 16px 14px; }
 .subjectcard { min-height: 168px; padding: 16px 10px 16px; }
 .subjectcard .sicon { width: 76px; height: 76px; font-size: 40px; }
@@ -642,11 +642,6 @@ body.wide main { max-width: 1100px; }
 .sdesc { color: var(--muted); }
 .hero-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .stat { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 14px; font-weight: 700; background: #fff1b8; color: #5a4300; }
-.teacherlink {
-  display: block; margin: 26px auto 0; min-height: 46px; padding: 8px 20px; border: none; border-radius: 99px; cursor: pointer;
-  background: rgba(255, 255, 255, .8); color: var(--ink-soft); font-size: 15px; font-weight: 700; box-shadow: 0 3px 0 #c9bef7;
-}
-.teacherlink:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9bef7; }
 #view-quizhub h2 { text-align: center; }
 @media (min-width: 640px) { #subjectList { grid-template-columns: repeat(3, 1fr); } }
 
