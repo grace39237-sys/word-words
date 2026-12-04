@@ -36,7 +36,7 @@ function backTile(label, onTap) {
   b.addEventListener('click', onTap);
   return b;
 }
-var BOOKS_V = '28'; // bump when book pages change, so phones do not keep an old copy
+var BOOKS_V = '29'; // bump when book pages change, so phones do not keep an old copy
 function bookUrl(g, s, teacher) { return 'books/' + g.id.toUpperCase() + '_' + s.id + (teacher ? '_teacher' : '') + '.html?v=' + BOOKS_V; }
 
 function updateHero() {
