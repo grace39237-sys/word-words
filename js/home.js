@@ -24,8 +24,8 @@ function subjectTile(s, onTap) {
 /* ---------- tiles for class / subject pickers (Study Books, Quiz) ---------- */
 var GRADE_TONES = ['pink', 'sky', 'mint', 'sun', 'lilac'];
 function gradeShort(g) { return g.id === 'kg' ? 'KG' : g.id.toUpperCase(); }
-function gradeTile(g, i, onTap) {
-  var b = subjectTile({ icon: gradeShort(g), name: g.name, tone: GRADE_TONES[i % GRADE_TONES.length] }, onTap);
+function gradeTile(g, i, onTap, desc) {
+  var b = subjectTile({ icon: gradeShort(g), name: g.name, desc: desc, tone: GRADE_TONES[i % GRADE_TONES.length] }, onTap);
   b.className += ' gradetile';
   return b;
 }
@@ -325,51 +325,18 @@ function renderClassGrades() {
     return;
   }
   var grid = document.createElement('div');
-  grid.className = 'lvlgrid';
-  var svgNS = 'http://www.w3.org/2000/svg';
-  var C = (2 * Math.PI * 34).toFixed(1);
-  CW_GRADES.forEach(function (g) {
+  grid.className = 'subjectgrid';
+  CW_GRADES.forEach(function (g, i) {
     var words = CLASSWORDS[g.id] || [];
     var pid = 'cw-' + g.id.toLowerCase();
-    var label = g.id === 'KG' ? 'KG' : g.id.replace(/^P/, '');
     var mastered = getMastered(pid).length;
     var pct = words.length ? mastered / words.length : 0;
     var done = pct >= 1;
+    var desc = done ? '✓ Complete' : (pct > 0 ? Math.round(pct * 100) + '% mastered' : undefined);
 
-    var b = document.createElement('button');
-    b.className = 'lvlbtn' + (done ? ' done' : '');
+    var b = gradeTile(g, i, function () { openClassGrade(g); }, desc);
     b.setAttribute('aria-label', g.name + ' - ' + Math.round(pct * 100) + '% mastered');
-
-    var svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('viewBox', '0 0 80 80');
-    svg.setAttribute('class', 'lvlring');
-    svg.setAttribute('aria-hidden', 'true');
-    var bg = document.createElementNS(svgNS, 'circle');
-    bg.setAttribute('cx', '40'); bg.setAttribute('cy', '40'); bg.setAttribute('r', '34');
-    bg.setAttribute('class', 'ringbg');
-    var fg = document.createElementNS(svgNS, 'circle');
-    fg.setAttribute('cx', '40'); fg.setAttribute('cy', '40'); fg.setAttribute('r', '34');
-    fg.setAttribute('class', 'ringfg');
-    fg.style.strokeDasharray = C;
-    fg.style.strokeDashoffset = (C * (1 - pct)).toFixed(1);
-    svg.appendChild(bg);
-    svg.appendChild(fg);
-    b.appendChild(svg);
-
-    var num = document.createElement('span');
-    num.className = 'lvlnum';
-    num.textContent = label;
-    b.appendChild(num);
-
-    if (pct > 0) {
-      var pc = document.createElement('span');
-      pc.className = 'lvlpct';
-      pc.textContent = done ? '✓' : Math.round(pct * 100) + '%';
-      b.appendChild(pc);
-    }
-
     addStarBadge(b, pid);
-    b.addEventListener('click', function () { openClassGrade(g); });
     grid.appendChild(b);
   });
   list.appendChild(grid);
