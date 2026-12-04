@@ -357,46 +357,23 @@ function renderKgTopics() {
   note.textContent = 'Pick a topic';
   list.appendChild(note);
   var grid = document.createElement('div');
-  grid.className = 'lvlgrid';
-  var svgNS = 'http://www.w3.org/2000/svg';
-  var C = (2 * Math.PI * 34).toFixed(1);
-  KG_TOPICS.forEach(function (t) {
+  grid.className = 'subjectgrid';
+  KG_TOPICS.forEach(function (t, i) {
     var tw = words.filter(function (w) { return w.topic === t.id; });
     var pid = 'cw-kg-' + t.id;
     var mastered = getMastered(pid).length;
     var pct = tw.length ? mastered / tw.length : 0;
     var done = pct >= 1;
-    var b = document.createElement('button');
-    b.className = 'lvlbtn topicbtn' + (done ? ' done' : '');
-    b.setAttribute('aria-label', t.name + ' - ' + tw.length + ' words');
-    var svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('viewBox', '0 0 80 80');
-    svg.setAttribute('class', 'lvlring');
-    svg.setAttribute('aria-hidden', 'true');
-    var bg = document.createElementNS(svgNS, 'circle');
-    bg.setAttribute('cx', '40'); bg.setAttribute('cy', '40'); bg.setAttribute('r', '34');
-    bg.setAttribute('class', 'ringbg');
-    var fg = document.createElementNS(svgNS, 'circle');
-    fg.setAttribute('cx', '40'); fg.setAttribute('cy', '40'); fg.setAttribute('r', '34');
-    fg.setAttribute('class', 'ringfg');
-    fg.style.strokeDasharray = C;
-    fg.style.strokeDashoffset = (C * (1 - pct)).toFixed(1);
-    svg.appendChild(bg); svg.appendChild(fg);
-    b.appendChild(svg);
-    var ic = document.createElement('span');
-    ic.className = 'topicicon';
-    ic.textContent = t.icon;
-    b.appendChild(ic);
-    var nm = document.createElement('span');
-    nm.className = 'topicname';
-    nm.textContent = t.name;
-    b.appendChild(nm);
-    addStarBadge(b, pid);
-    b.addEventListener('click', function () {
+    var desc = done ? '✓ Complete' : (pct > 0 ? Math.round(pct * 100) + '% mastered' : undefined);
+
+    var b = subjectTile({ icon: t.icon, name: t.name, desc: desc, tone: GRADE_TONES[i % GRADE_TONES.length] }, function () {
       CLASSW = tw;
       var p = { id: pid, title: 'Kindergarten · ' + t.name, from: 0, to: tw.length, count: tw.length, src: 'classword' };
       openMode(p);
     });
+    b.className += ' gradetile';
+    b.setAttribute('aria-label', t.name + ' - ' + tw.length + ' words');
+    addStarBadge(b, pid);
     grid.appendChild(b);
   });
   list.appendChild(grid);
