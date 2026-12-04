@@ -10,19 +10,19 @@
 # server. The normal deploy never deletes server files, so orphans must be
 # removed explicitly. Won approved both deletions 2026-12-04.
 #
-# LESSON from run 47393961200 (v1 of this workflow): a plain `cls` of
-# books/audio/ returns only 4,998 entries — the FTP server truncates
-# listings near 5,000. The v1 run therefore saw ZERO orphans in its
-# truncated listing, deleted NOTHING (rm commands: 0), and "verified"
-# vacuously. This v2 lists the directory in 16 buckets by first filename
-# character (0-9a-f, ~2,160 files each, all under the cap) and asserts on
-# the full counts before deleting anything.
-#
-# List-first: the workflow lists the server directories (chunked) and
-# verifies counts BEFORE deleting anything, deletes only the 2,257 listed
-# orphan files, then re-lists (chunked) to prove zero orphans remain and
-# the directory holds exactly the 32,333 British files. It never deletes
-# a whole directory and never uses --delete / mirror --delete.
+# LISTING CAP — READ BEFORE CHANGING THIS WORKFLOW. The FTP server
+# truncates ANY directory listing at ~4,998 entries, and the cap cannot be
+# bypassed by patterns: run 47393961200 (v1, plain `cls`) saw 4,998 entries
+# and 0 orphans, deleting NOTHING; run 47395231033 (v2, 16 prefix buckets
+# 0-9a-f) summed to exactly 4,998 again — the pattern filter applies to
+# the already-truncated listing, not to the full directory. So NO listing
+# can enumerate books/audio/ (34,590 files) or prove a count. This v3
+# therefore never relies on listings: it deletes by EXPLICIT NAME from the
+# git-derived list (the reliable method — the names are known exactly),
+# then verifies by checking EVERY orphan name individually with `ls`
+# (absent = deleted) plus 20 sampled British files (present = untouched).
+# It never deletes a whole directory and never uses --delete / mirror
+# --delete.
 #
 # The .git pack rule (conservative): delete the server .pack file ONLY if
 # the pack dir holds exactly one .pack file AND it is smaller than
@@ -66,69 +66,7 @@ jobs:
           test "$DUP" -eq 0
           echo "orphan list OK: 2257 unique books/audio/*.mp3 entries"
 
-      - name: List server state first, chunked by filename prefix
-        env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          set -e
-          lftp -e "
-          set ftp:ssl-allow no;
-          set net:timeout 30;
-          set net:max-retries 5;
-          set net:reconnect-interval-base 5;
-          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
-          cls word.totalh.net/htdocs/books/audio/0*.mp3 > bucket_0.txt;
-          cls word.totalh.net/htdocs/books/audio/1*.mp3 > bucket_1.txt;
-          cls word.totalh.net/htdocs/books/audio/2*.mp3 > bucket_2.txt;
-          cls word.totalh.net/htdocs/books/audio/3*.mp3 > bucket_3.txt;
-          cls word.totalh.net/htdocs/books/audio/4*.mp3 > bucket_4.txt;
-          cls word.totalh.net/htdocs/books/audio/5*.mp3 > bucket_5.txt;
-          cls word.totalh.net/htdocs/books/audio/6*.mp3 > bucket_6.txt;
-          cls word.totalh.net/htdocs/books/audio/7*.mp3 > bucket_7.txt;
-          cls word.totalh.net/htdocs/books/audio/8*.mp3 > bucket_8.txt;
-          cls word.totalh.net/htdocs/books/audio/9*.mp3 > bucket_9.txt;
-          cls word.totalh.net/htdocs/books/audio/a*.mp3 > bucket_a.txt;
-          cls word.totalh.net/htdocs/books/audio/b*.mp3 > bucket_b.txt;
-          cls word.totalh.net/htdocs/books/audio/c*.mp3 > bucket_c.txt;
-          cls word.totalh.net/htdocs/books/audio/d*.mp3 > bucket_d.txt;
-          cls word.totalh.net/htdocs/books/audio/e*.mp3 > bucket_e.txt;
-          cls word.totalh.net/htdocs/books/audio/f*.mp3 > bucket_f.txt;
-          bye"
-          python3 - <<'PY'
-          import glob
-          orphans = set(l.strip()[len("books/audio/"):] for l in open(".github/workflows/orphan-audio-list.txt") if l.strip())
-          total = 0
-          before = set()
-          for path in sorted(glob.glob("bucket_*.txt")):
-              names = set(l.strip() for l in open(path) if l.strip())
-              print(f"{path}: {len(names)}")
-              assert len(names) < 4990, f"{path} hit the listing cap ({len(names)}) - pattern not honored"
-              total += len(names)
-              before |= names
-          present = orphans & before
-          print(f"server books/audio total (chunked): {total}")
-          print(f"orphans present on server: {len(present)}")
-          print(f"orphans already absent: {len(orphans - before)}")
-          assert total == 34590, f"unexpected server total {total} (expect 32333 British + 2257 orphans)"
-          assert len(present) == 2257, f"only {len(present)}/2257 orphans found - refusing to delete a partial picture"
-          with open("present_names.txt", "w") as f:
-              f.write("\n".join(sorted(present)) + "\n")
-          print("CHUNKED LISTING VERIFIED: all 2257 orphans present; safe to delete")
-          PY
-          lftp -e "
-          set ftp:ssl-allow no;
-          set net:timeout 30;
-          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
-          ls -l word.totalh.net/htdocs/.git/objects/pack/ > pack_before.txt;
-          bye" || echo "pack dir listing failed (dir may not exist)"
-          echo "--- server .git/objects/pack/ ---"
-          cat pack_before.txt || true
-          echo "--- local full pack (reference) ---"
-          ls -l .git/objects/pack/*.pack || true
-
-      - name: Delete the 2,257 orphans
+      - name: Delete the 2,257 orphans by explicit name
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -138,8 +76,9 @@ jobs:
           # Build the lftp script in bash so the credentials are expanded by
           # the shell (same open pattern as deploy-books-lftp.yml); the
           # script itself is never printed to the log. fail-exit off so one
-          # failed rm cannot abort the remaining deletes; the re-list step
-          # is the real verification.
+          # failed rm (e.g. a file already absent) cannot abort the
+          # remaining deletes; the per-name verification step is the real
+          # check. Plain rm (no -f): any error is visible in the log.
           {
             echo "set ftp:ssl-allow no;"
             echo "set net:timeout 30;"
@@ -148,59 +87,94 @@ jobs:
             echo "set cmd:fail-exit no;"
             echo "open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;"
             echo "cd word.totalh.net/htdocs/books/audio;"
-            sed 's/^/rm -f /' present_names.txt
+            sed 's|^books/audio/|rm |' .github/workflows/orphan-audio-list.txt
             echo "bye"
           } > delete_script.txt
           echo "rm commands: $(grep -c '^rm ' delete_script.txt)"
           lftp -f delete_script.txt
           echo "delete script finished"
 
-      - name: Re-list chunked and prove zero orphans remain
+      - name: Verify every orphan is gone + British files untouched
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           set -e
-          lftp -e "
-          set ftp:ssl-allow no;
-          set net:timeout 30;
-          set net:max-retries 5;
-          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
-          cls word.totalh.net/htdocs/books/audio/0*.mp3 > after_0.txt;
-          cls word.totalh.net/htdocs/books/audio/1*.mp3 > after_1.txt;
-          cls word.totalh.net/htdocs/books/audio/2*.mp3 > after_2.txt;
-          cls word.totalh.net/htdocs/books/audio/3*.mp3 > after_3.txt;
-          cls word.totalh.net/htdocs/books/audio/4*.mp3 > after_4.txt;
-          cls word.totalh.net/htdocs/books/audio/5*.mp3 > after_5.txt;
-          cls word.totalh.net/htdocs/books/audio/6*.mp3 > after_6.txt;
-          cls word.totalh.net/htdocs/books/audio/7*.mp3 > after_7.txt;
-          cls word.totalh.net/htdocs/books/audio/8*.mp3 > after_8.txt;
-          cls word.totalh.net/htdocs/books/audio/9*.mp3 > after_9.txt;
-          cls word.totalh.net/htdocs/books/audio/a*.mp3 > after_a.txt;
-          cls word.totalh.net/htdocs/books/audio/b*.mp3 > after_b.txt;
-          cls word.totalh.net/htdocs/books/audio/c*.mp3 > after_c.txt;
-          cls word.totalh.net/htdocs/books/audio/d*.mp3 > after_d.txt;
-          cls word.totalh.net/htdocs/books/audio/e*.mp3 > after_e.txt;
-          cls word.totalh.net/htdocs/books/audio/f*.mp3 > after_f.txt;
-          bye"
+          # 20 British files spread across the sorted current set, as the
+          # untouched control group (every 1616th of 32,333 lines = 20).
+          git ls-files books/audio/ | sed 's|^books/audio/||' | awk 'NR % 1616 == 0' > british_sample.txt
+          test "$(wc -l < british_sample.txt)" -eq 20
+          echo "British sample: $(wc -l < british_sample.txt) files"
+          # The check body: one echo marker + ls per name. Credentials are
+          # added by bash below (never via sed on secret values).
           python3 - <<'PY'
-          import glob
-          orphans = set(l.strip()[len("books/audio/"):] for l in open(".github/workflows/orphan-audio-list.txt") if l.strip())
-          total = 0
-          after = set()
-          for path in sorted(glob.glob("after_*.txt")):
-              names = set(l.strip() for l in open(path) if l.strip())
-              print(f"{path}: {len(names)}")
-              assert len(names) < 4990, f"{path} hit the listing cap ({len(names)}) - pattern not honored"
-              total += len(names)
-              after |= names
-          remaining = orphans & after
-          print(f"server books/audio after (chunked): {total}")
-          print(f"orphans remaining on server: {len(remaining)}")
-          assert total == 32333, f"unexpected server total {total} (expect 32333 British files)"
-          assert len(remaining) == 0, f"orphans still present: {sorted(remaining)[:5]}"
-          print("VERIFIED: zero orphan files remain; books/audio holds exactly the 32,333 British files")
+          orphans = [l.strip()[len("books/audio/"):] for l in open(".github/workflows/orphan-audio-list.txt") if l.strip()]
+          british = [l.strip() for l in open("british_sample.txt") if l.strip()]
+          with open("check_body.txt", "w") as f:
+              for name in orphans:
+                  f.write(f"echo CHECK_ORPHAN {name}\nls {name}\n")
+              for name in british:
+                  f.write(f"echo CHECK_BRITISH {name}\nls {name}\n")
+          print(f"check entries: {len(orphans)} orphans + {len(british)} British")
+          PY
+          {
+            echo "set ftp:ssl-allow no;"
+            echo "set net:timeout 30;"
+            echo "set net:max-retries 5;"
+            echo "set net:reconnect-interval-base 5;"
+            echo "set cmd:fail-exit no;"
+            echo "open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;"
+            echo "cd word.totalh.net/htdocs/books/audio;"
+            cat check_body.txt
+            echo "bye"
+          } > check_script.txt
+          lftp -f check_script.txt > check_out.txt 2>&1 || true
+          python3 - <<'PY'
+          import re
+          text = open("check_out.txt", errors="replace").read().splitlines()
+          blocks = {}
+          cur = None
+          for line in text:
+              m = re.match(r"^CHECK_(ORPHAN|BRITISH) (\S+)$", line.strip())
+              if m:
+                  cur = (m.group(1), m.group(2))
+                  blocks[cur] = []
+              elif cur is not None:
+                  blocks[cur].append(line)
+          o_absent = o_present = b_present = b_missing = unknown = 0
+          bad = []
+          for (kind, name), lines in blocks.items():
+              joined = "\n".join(lines)
+              # An absent file's error line contains its path, so the
+              # "No such file" / 550 test must come first.
+              if "No such file" in joined or "550" in joined:
+                  if kind == "ORPHAN":
+                      o_absent += 1
+                  else:
+                      b_missing += 1
+                      bad.append(f"BRITISH MISSING: {name}")
+              elif name in joined:
+                  if kind == "ORPHAN":
+                      o_present += 1
+                      bad.append(f"ORPHAN STILL PRESENT: {name}")
+                  else:
+                      b_present += 1
+              else:
+                  unknown += 1
+                  bad.append(f"UNKNOWN: {kind} {name}: {lines[:2]}")
+          print(f"blocks parsed: {len(blocks)}")
+          print(f"orphans absent: {o_absent}, orphans still present: {o_present}")
+          print(f"British sampled present: {b_present}, British sampled missing: {b_missing}")
+          print(f"unknown blocks: {unknown}")
+          for b in bad[:10]:
+              print(b)
+          assert o_absent == 2257, f"only {o_absent}/2257 orphans confirmed absent"
+          assert o_present == 0, f"{o_present} orphans still present"
+          assert b_present == 20, f"only {b_present}/20 sampled British files present"
+          assert b_missing == 0, f"{b_missing} sampled British files missing"
+          assert unknown == 0, f"{unknown} blocks could not be classified"
+          print("VERIFIED: all 2257 orphans gone; sampled British files untouched")
           PY
 
       - name: Decide on the partial .git pack (delete only if unambiguous)
@@ -210,6 +184,14 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           set -e
+          lftp -e "
+          set ftp:ssl-allow no;
+          set net:timeout 30;
+          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
+          ls -l word.totalh.net/htdocs/.git/objects/pack/ > pack_before.txt;
+          bye" || echo "pack dir listing failed (dir may not exist)"
+          echo "--- server .git/objects/pack/ ---"
+          cat pack_before.txt || true
           python3 - <<'PY'
           import re
           packs = []
