@@ -84,8 +84,9 @@ jobs:
           set net:timeout 30;
           set net:max-retries 5;
           set net:reconnect-interval-base 5;
+          set mirror:set-time false;
           open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
-          mirror --reverse --parallel=6 --verbose --no-perms --no-time books/ word.totalh.net/htdocs/books/;
+          mirror --reverse --parallel=6 --verbose --no-perms books/ word.totalh.net/htdocs/books/;
           bye"
 
       - name: Upload sync-state file
