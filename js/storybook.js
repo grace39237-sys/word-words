@@ -22,6 +22,8 @@ function openStorybook(story, level) {
   sbBuildPages();
   BACKTO.storybook = 'stories';
   show('storybook');
+  // open full screen (this runs inside the tap on the shelf, which the browser needs for real fullscreen)
+  sbSetFull(sbWantsFull());
   setTopCrumbs([
     { label: '🏠', fn: function () { sbStop(); show('home'); renderHome(); } },
     { label: '🦊 Stories', fn: function () { sbStop(); show('stories'); } },
@@ -52,9 +54,27 @@ function sbBuildPages() {
   SB.pages.push({ kind: 'end' });
 }
 
+/* ---------- full screen ---------- */
+function sbWantsFull() { try { return localStorage.getItem('ww_sb_full') !== '0'; } catch (e) { return true; } }
+function sbSetFull(on, remember) {
+  var v = document.getElementById('view-storybook'); if (!v) return;
+  v.classList.toggle('sbfull', !!on);
+  document.body.classList.toggle('sb-immersive', !!on);
+  if (SB) SB.full = !!on;
+  if (remember) { try { localStorage.setItem('ww_sb_full', on ? '1' : '0'); } catch (e) {} }
+  try {
+    if (on && v.requestFullscreen && !document.fullscreenElement) { var p = v.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); }
+    else if (!on && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); }
+  } catch (e) {}
+  var b = document.getElementById('sbFsBtn'); if (b) { b.textContent = on ? '✕' : '⛶'; b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); }
+}
+
 function sbRenderShell() {
   var root = $('sbRoot');
   root.innerHTML =
+    '<div class="sbtopbar"><button class="sbfsbtn" id="sbLeave" aria-label="Back to stories">←</button>' +
+    '<span class="sbtopttl">' + esc(SB.story.title) + '</span></div>' +
+    '<button class="sbfsbtn sbfsfloat" id="sbFsBtn" aria-label="Full screen">⛶</button>' +
     '<div class="sbstage" id="sbStage"></div>' +
     '<div class="sbbar">' +
     '<button class="sbnav" id="sbPrev" aria-label="Previous page">◀</button>' +
@@ -62,6 +82,9 @@ function sbRenderShell() {
     '<span class="sbdots" id="sbDots"></span>' +
     '<button class="sbnav" id="sbNext" aria-label="Next page">▶</button>' +
     '</div>';
+  $('sbFsBtn').addEventListener('click', function () { sbSetFull(!(SB && SB.full), true); });
+  $('sbLeave').addEventListener('click', function () { sbStop(); show('stories'); });
+  sbSetFull(!!SB.full);
   $('sbPrev').addEventListener('click', function () { sbTurn(-1); });
   $('sbNext').addEventListener('click', function () { sbTurn(1); });
   $('sbReadBtn').addEventListener('click', function () { if (SB.reading) sbStopReading(); else sbStartReading(); });
@@ -309,6 +332,10 @@ function sbStopReading(keepAudio) {
 }
 
 function sbStop() {
+  var v = document.getElementById('view-storybook');
+  if (v) v.classList.remove('sbfull');
+  document.body.classList.remove('sb-immersive');
+  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
   if (!SB) return;
   SB.reading = false; SB.seq++;
   cancelAnimationFrame(SB.raf); clearTimeout(SB.flipTimer);
