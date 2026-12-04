@@ -1,0 +1,129 @@
+# One-off cleanup: delete the 32 orphaned student book HTMLs from
+# word.totalh.net/htdocs/books/ after the viewer unification.
+#
+# Background: viewer unification (2026-12-04) re-pointed Study Books at the
+# 32 *_teacher.html files and deleted the 32 student HTMLs from the repo.
+# The normal deploy never deletes server files, so the student copies must
+# be removed explicitly. Won approved the workflow method 2026-12-04 (D5=(a)).
+#
+# List-first: the workflow lists the server books/ directory and verifies
+# counts BEFORE deleting anything, deletes only listed files actually
+# present on the server, then re-lists to prove zero listed files remain.
+# It never deletes a whole directory and never uses --delete / mirror --delete.
+#
+# Trigger manually: gh workflow run cleanup-student-books.yml --ref cleanup-student-books
+name: Cleanup student book HTMLs (one-off)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Verify student list
+        run: |
+          LIST=.github/workflows/student-books-list.txt
+          test -f "$LIST"
+          N=$(wc -l < "$LIST")
+          echo "student list lines: $N"
+          test "$N" -eq 32
+          MATCH=$(grep -c '^books/\(KG\|P[1-7]\)_\(English\|Math\|Science\|Social\)\.html$' "$LIST")
+          test "$MATCH" -eq 32
+          DUP=$(sort "$LIST" | uniq -d | wc -l)
+          test "$DUP" -eq 0
+          echo "student list OK: 32 unique books/*.html entries"
+
+      - name: List server state first (books/)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -e
+          lftp -e "
+          set ftp:ssl-allow no;
+          set net:timeout 30;
+          set net:max-retries 5;
+          set net:reconnect-interval-base 5;
+          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
+          cls word.totalh.net/htdocs/books/ > books_before.txt;
+          bye"
+          echo "server books/ count: $(wc -l < books_before.txt)"
+
+      - name: Delete listed files present on the server
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          students = [l.strip()[len("books/"):] for l in open(".github/workflows/student-books-list.txt") if l.strip()]
+          before = set(l.strip() for l in open("books_before.txt") if l.strip())
+          present = [s for s in students if s in before]
+          missing = [s for s in students if s not in before]
+          print(f"students in list: {len(students)}")
+          print(f"students present on server: {len(present)}")
+          print(f"students already absent: {len(missing)}")
+          with open("present_names.txt", "w") as f:
+              f.write("\n".join(present) + ("\n" if present else ""))
+          with open("present_count.txt", "w") as f:
+              f.write(str(len(present)))
+          PY
+          # Build the lftp script in bash so the credentials are expanded by
+          # the shell (same open pattern as deploy-books-lftp.yml); the
+          # script itself is never printed to the log.
+          {
+            echo "set ftp:ssl-allow no;"
+            echo "set net:timeout 30;"
+            echo "set net:max-retries 5;"
+            echo "set net:reconnect-interval-base 5;"
+            echo "open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;"
+            echo "cd word.totalh.net/htdocs/books;"
+            sed 's/^/rm /' present_names.txt
+            echo "bye"
+          } > delete_script.txt
+          echo "rm commands: $(grep -c '^rm ' delete_script.txt)"
+          lftp -f delete_script.txt
+          echo "delete script finished"
+
+      - name: Re-list and prove zero listed files remain
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -e
+          lftp -e "
+          set ftp:ssl-allow no;
+          set net:timeout 30;
+          set net:max-retries 5;
+          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
+          cls word.totalh.net/htdocs/books/ > books_after.txt;
+          bye"
+          python3 - <<'PY'
+          students = set(l.strip()[len("books/"):] for l in open(".github/workflows/student-books-list.txt") if l.strip())
+          before = set(l.strip() for l in open("books_before.txt") if l.strip())
+          after = set(l.strip() for l in open("books_after.txt") if l.strip())
+          present = int(open("present_count.txt").read().strip())
+          remaining = students & after
+          teachers = set(s[:-5] + "_teacher.html" for s in students)
+          teachers_missing = teachers - after
+          print(f"server books/ before: {len(before)}")
+          print(f"server books/ after: {len(after)}")
+          print(f"deleted: {present}")
+          print(f"students remaining on server: {len(remaining)}")
+          print(f"teacher files missing after: {len(teachers_missing)}")
+          assert len(after) == len(before) - present, "after-count mismatch"
+          assert len(remaining) == 0, f"students still present: {sorted(remaining)[:5]}"
+          assert len(teachers_missing) == 0, f"teacher files missing: {sorted(teachers_missing)[:5]}"
+          print("VERIFIED: zero student files remain; all 32 teacher files intact")
+          PY
