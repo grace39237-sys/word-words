@@ -48,6 +48,11 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 
 ## 2. Work log
 
+### 2026-12-04 — dialogue-question audio plays on reveal (merged to `main`)
+- Bug: with Listen ON, a revealed dialogue question played nothing (browser live-check 2026-12-04). Root cause: in flowNext()'s question branch the choicebox was appended but autoPlayNew() was never called (it runs only from toggleListen() and addText() for narration). The question/option audio files existed; the player just never played them.
+- Fix (32 teacher files, one line each): after the choicebox append, `if(narrOn){var s=segs();playFrom(s,s.length-1-blk.opts.length)}` — plays the question first, then the options in order. Listen OFF stays silent; tapping an option still plays its follow-up narration.
+- Checked: DOM-stub harness `~/workspace/viewer-unify/harness_question_audio.js` (watched fail pre-fix, passes post-fix; narration autoplay, option-tap follow-up and Listen-OFF silence pinned) + `harness_teacher.js` regression green + `node --check` 32/32. BOOK data untouched (hash-verified per file).
+
 ### 2026-12-04 — viewer unification (merged to `main`)
 - Study Books now open in the teacher viewer for students and teachers alike; the 🍎 Teacher's Books menu is gone. The 32 student HTMLs are deleted (repo + server); only the 32 `*_teacher.html` files remain.
 - Files: `index.html` (#teacherLink button removed), `js/home.js` (Study Books links → `*_teacher.html`, `renderTeacherBooks`/`renderTeacherBookSubjects` deleted), `js/subject_quiz.js` (`checkTeacherBooksLink` + `#teacher-books` deep link deleted), `styles.v23.css` (`.teacherlink` deleted), 32 teacher files (title → `<Grade> <Subject> Textbook — Interactive — WordWords`, crumbs → 📖 Books / `#books=<grade>`), 32 student HTMLs deleted. Server deletion by one-off workflow `cleanup-student-books.yml` (list-first, 32 files).

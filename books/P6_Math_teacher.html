@@ -320,7 +320,7 @@ function flowNext(){
         d.querySelectorAll('button').forEach(function(x){x.disabled=true});b.classList.add('chosen');
         addText(box,o.t);if(flowStep<l.flow.length)addCont(box);else showAgain()};
       d.appendChild(b)});
-    box.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'center'});
+    box.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'center'});if(narrOn){var s=segs();playFrom(s,s.length-1-blk.opts.length)}
   }
 }
 function showAgain(){var box=el('flowBox');if(box.querySelector('.againbtn'))return;
