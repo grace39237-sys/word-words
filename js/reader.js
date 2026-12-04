@@ -42,7 +42,7 @@ function renderReadLevels(kind) {
       var book = document.createElement('button');
       book.className = 'book';
           book.innerHTML = (it.images && it.images[0] ? '<img class="bookcover" src="' + it.images[0].replace('-start.webp', '-thumb.webp') + '" alt="' + it.title + '" loading="lazy" style="max-width:100%;height:auto;display:block;border-radius:12px">' : '<span class="bookicon">' + it.icon + '</span>') + '<span class="booktitle">' + it.title + '</span>';
-      book.addEventListener('click', function () { openReader(kind, it, 'starter'); });
+      book.addEventListener('click', function () { openStorybook(it); });
       shelf.appendChild(book);
     });
     listBox.appendChild(shelf);

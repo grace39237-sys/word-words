@@ -48,6 +48,14 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 
 ## 2. Work log
 
+### 2026-12-04 — v29 "Aesop's fables as a living picture book" (branch `kids-ux-v29`, pushed, **not merged yet**)
+- The Stories shelf now opens a **web book** (`js/storybook.js`, CSS at the end of `styles.v23.css`, view `view-storybook`): cover (level chips 🌱🌿🌳) → 3 illustrated pages (sentences spread evenly over the start / middle / end picture) → The End (moral, confetti, Read again / More stories). Swipe, ◀ ▶ or arrow keys; 3-D page turn.
+- **Pictures move.** Each of the 48 paintings has soft-edged "hot spots" (`data/story_motion.json`, % coordinates, hand-placed): a copy of the painting is masked around an animal and gently breathes / nods / hops / sways its tail / flutters (birds); foliage sways, suns and lanterns glow. On top: slow camera zoom/pan and drifting leaves, butterflies, fireflies, dust, snow or sparkles per story. These are small motions of the painting itself, not drawn walking or talking characters (that needs separate character art).
+- **Read to me** plays the existing sentence audio (`audio/story_<id>_<level>_<n>.mp3`), lights up the sentence and the word being spoken (timed by character length), turns the page by itself and ends on The End. Tap a 🔊 to hear one sentence; dotted words still open the meaning popup. Narration speed follows the existing setting.
+- `prefers-reduced-motion` turns all motion off. The old reader is still used for the Bible.
+- To adjust an animal: edit its entry in `data/story_motion.json` — `[centre x %, centre y %, half-width %, half-height %, kind]`, kinds `b` breathe, `n` nod, `h` hop, `s` tail sway, `f` flutter, `w` wind, `p` glow.
+- Tests: `ww-sb.js` (14 checks incl. all 16 stories paging through) and `ww-v28.js` (regression).
+
 ### 2026-12-03 (afternoon) — v28.1 tiles + book cache-bust (merged to `main`)
 - User still saw the old behaviour on the phone (term/theme click jumped to the body). The code on `main` does not scroll (tested, incl. a half-scrolled page), so the phone was most likely using a **cached copy of the old book page** (`books/*.html` had no version in its link). Book links now carry `?v=28` (`BOOKS_V` in `js/home.js`); bump it whenever a book page changes.
 - Class pickers (Study Books, Teacher's Books, Quiz) are now 2-column **tiles** (KG/P1…P7 + "Primary N"), subject pickers too; `← Classes` is a full-width tile.

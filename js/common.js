@@ -88,13 +88,14 @@ function canShowImg() {
 }
 
 /* ---------- navigation ---------- */
-var VIEWS = ['home', 'quizhub', 'grades', 'books', 'units', 'unitcoming', 'coming', 'oxford', 'classword', 'mode', 'cards', 'quiz', 'match', 'result', 'stories', 'bible', 'reader', 'sq_grades', 'sq_terms', 'sq_units', 'sq_types', 'sq_quiz', 'sq_result'];
-var BACKTO = { quizhub: 'home', books: 'home', grades: 'home', units: 'grades', unitcoming: 'units', coming: 'grades', oxford: 'home', classword: 'home', mode: 'oxford', cards: 'mode', quiz: 'mode', match: 'mode', result: 'mode', stories: 'home', bible: 'home', reader: 'home', sq_grades: 'quizhub', sq_terms: 'quizsubjects', sq_units: 'sq_terms', sq_types: 'sq_terms', sq_quiz: 'sq_terms', sq_result: 'sq_terms' };
+var VIEWS = ['home', 'quizhub', 'grades', 'books', 'units', 'unitcoming', 'coming', 'oxford', 'classword', 'mode', 'cards', 'quiz', 'match', 'result', 'stories', 'storybook', 'bible', 'reader', 'sq_grades', 'sq_terms', 'sq_units', 'sq_types', 'sq_quiz', 'sq_result'];
+var BACKTO = { quizhub: 'home', books: 'home', grades: 'home', units: 'grades', unitcoming: 'units', coming: 'grades', oxford: 'home', classword: 'home', mode: 'oxford', cards: 'mode', quiz: 'mode', match: 'mode', result: 'mode', stories: 'home', storybook: 'stories', bible: 'home', reader: 'home', sq_grades: 'quizhub', sq_terms: 'quizsubjects', sq_units: 'sq_terms', sq_types: 'sq_terms', sq_quiz: 'sq_terms', sq_result: 'sq_terms' };
 function show(name) {
   try { stopAuto(); } catch (e) {}
+  try { if (name !== 'storybook' && typeof sbStop === 'function') sbStop(); } catch (e) {}
   VIEWS.forEach(function (v) { $('view-' + v).hidden = (v !== name); });
   $('backBtn').hidden = (name === 'home');
-  var titles = { home: '📚 WordWords', quizhub: '📝 Quiz', grades: '🎒 Pick your class', books: '📖 Books', units: '📑 Units', unitcoming: '🚧 Coming soon', coming: '🚧 Coming soon', oxford: '📚 Oxford Plus', classword: '🏫 Class Word', mode: '📦 Level', cards: '🃏 Flashcards', quiz: '❓ Quiz', match: '🧩 Matching', result: '🏆 Result', stories: '📖 Stories', bible: '✝️ Bible', reader: '📖 Reading', sq_grades: '🔬 Science Quiz', sq_terms: '📅 Terms', sq_units: '📑 Units', sq_types: '❓ Question Types', sq_quiz: '❓ Quiz', sq_result: '🏆 Result' };
+  var titles = { storybook: '🦊 Stories', home: '📚 WordWords', quizhub: '📝 Quiz', grades: '🎒 Pick your class', books: '📖 Books', units: '📑 Units', unitcoming: '🚧 Coming soon', coming: '🚧 Coming soon', oxford: '📚 Oxford Plus', classword: '🏫 Class Word', mode: '📦 Level', cards: '🃏 Flashcards', quiz: '❓ Quiz', match: '🧩 Matching', result: '🏆 Result', stories: '📖 Stories', bible: '✝️ Bible', reader: '📖 Reading', sq_grades: '🔬 Science Quiz', sq_terms: '📅 Terms', sq_units: '📑 Units', sq_types: '❓ Question Types', sq_quiz: '❓ Quiz', sq_result: '🏆 Result' };
   // Reset to title mode (render functions can override with setTopCrumbs)
   var ac = $('appCrumbs');
   if (name === 'home') {
