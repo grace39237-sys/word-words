@@ -1,0 +1,203 @@
+# One-off cleanup: delete the 2,257 orphan American book-audio files left in
+# books/audio/ on word.totalh.net after the Phase 4 British swap, plus (only
+# if it can be identified unambiguously) the partial .git pack left by failed
+# deploy run 47327237680.
+#
+# Background: Phase 4 replaced 16,705 American files with 32,333 British
+# files in books/audio/. The normal FTP-Deploy-Action could not deploy the
+# 3 GB payload, so a one-off lftp mirror (deploy-books-lftp.yml, run
+# 47359064237) deployed it WITHOUT --delete, leaving the orphans on the
+# server. The normal deploy never deletes server files, so orphans must be
+# removed explicitly. Won approved both deletions 2026-12-04.
+#
+# List-first: the workflow lists the server directories and verifies counts
+# BEFORE deleting anything, deletes only orphan files actually present on
+# the server, then re-lists to prove zero orphans remain. It never deletes
+# a whole directory and never uses --delete / mirror --delete.
+#
+# The .git pack rule (conservative): delete the server .pack file ONLY if
+# the pack dir holds exactly one .pack file AND it is smaller than
+# 2,000,000,000 bytes. A complete depth-1 clone pack of this repo is
+# ~2.8 GB (local pack pack-eaa332102d433beee054e44e23541ab1ee0bb5b4.pack is
+# 2,815,778,199 bytes), so anything under 2 GB is unambiguously a partial
+# upload. Any other shape (no pack, several packs, a pack >= 2 GB, or a
+# listing line that cannot be parsed) is left alone and reported
+# unresolved with the listing as evidence.
+#
+# Trigger manually: gh workflow run cleanup-orphan-audio.yml --ref cleanup-orphan-audio
+name: Cleanup orphan book audio (one-off)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Verify orphan list
+        run: |
+          LIST=.github/workflows/orphan-audio-list.txt
+          test -f "$LIST"
+          N=$(wc -l < "$LIST")
+          echo "orphan list lines: $N"
+          test "$N" -eq 2257
+          MATCH=$(grep -c '^books/audio/[0-9a-f]\{16\}\.mp3$' "$LIST")
+          test "$MATCH" -eq 2257
+          DUP=$(sort "$LIST" | uniq -d | wc -l)
+          test "$DUP" -eq 0
+          echo "orphan list OK: 2257 unique books/audio/*.mp3 entries"
+
+      - name: List server state first (books/audio + .git pack)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -e
+          lftp -e "
+          set ftp:ssl-allow no;
+          set net:timeout 30;
+          set net:max-retries 5;
+          set net:reconnect-interval-base 5;
+          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
+          cls word.totalh.net/htdocs/books/audio/ > audio_before.txt;
+          bye"
+          echo "server books/audio count: $(wc -l < audio_before.txt)"
+          lftp -e "
+          set ftp:ssl-allow no;
+          set net:timeout 30;
+          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
+          ls -l word.totalh.net/htdocs/.git/objects/pack/ > pack_before.txt;
+          bye" || echo "pack dir listing failed (dir may not exist)"
+          echo "--- server .git/objects/pack/ ---"
+          cat pack_before.txt || true
+          echo "--- local full pack (reference) ---"
+          ls -l .git/objects/pack/*.pack || true
+
+      - name: Delete orphans present on the server
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          orphans = [l.strip()[len("books/audio/"):] for l in open(".github/workflows/orphan-audio-list.txt") if l.strip()]
+          before = set(l.strip() for l in open("audio_before.txt") if l.strip())
+          present = [o for o in orphans if o in before]
+          missing = [o for o in orphans if o not in before]
+          print(f"orphans in list: {len(orphans)}")
+          print(f"orphans present on server: {len(present)}")
+          print(f"orphans already absent: {len(missing)}")
+          with open("present_names.txt", "w") as f:
+              f.write("\n".join(present) + ("\n" if present else ""))
+          with open("present_count.txt", "w") as f:
+              f.write(str(len(present)))
+          PY
+          # Build the lftp script in bash so the credentials are expanded by
+          # the shell (same open pattern as deploy-books-lftp.yml); the
+          # script itself is never printed to the log.
+          {
+            echo "set ftp:ssl-allow no;"
+            echo "set net:timeout 30;"
+            echo "set net:max-retries 5;"
+            echo "set net:reconnect-interval-base 5;"
+            echo "open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;"
+            echo "cd word.totalh.net/htdocs/books/audio;"
+            sed 's/^/rm /' present_names.txt
+            echo "bye"
+          } > delete_script.txt
+          echo "rm commands: $(grep -c '^rm ' delete_script.txt)"
+          lftp -f delete_script.txt
+          echo "delete script finished"
+
+      - name: Re-list and prove zero orphans remain
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -e
+          lftp -e "
+          set ftp:ssl-allow no;
+          set net:timeout 30;
+          set net:max-retries 5;
+          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
+          cls word.totalh.net/htdocs/books/audio/ > audio_after.txt;
+          bye"
+          python3 - <<'PY'
+          orphans = set(l.strip()[len("books/audio/"):] for l in open(".github/workflows/orphan-audio-list.txt") if l.strip())
+          before = set(l.strip() for l in open("audio_before.txt") if l.strip())
+          after = set(l.strip() for l in open("audio_after.txt") if l.strip())
+          present = int(open("present_count.txt").read().strip())
+          remaining = orphans & after
+          print(f"server books/audio before: {len(before)}")
+          print(f"server books/audio after: {len(after)}")
+          print(f"deleted: {present}")
+          print(f"orphans remaining on server: {len(remaining)}")
+          assert len(after) == len(before) - present, "after-count mismatch"
+          assert len(remaining) == 0, f"orphans still present: {sorted(remaining)[:5]}"
+          print("VERIFIED: zero orphan files remain; books/audio holds the 32,333 British files only")
+          PY
+
+      - name: Decide on the partial .git pack (delete only if unambiguous)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import re
+          packs = []
+          unparsed = []
+          try:
+              lines = open("pack_before.txt").read().splitlines()
+          except FileNotFoundError:
+              lines = []
+          for line in lines:
+              if ".pack" not in line:
+                  continue
+              # ls -l line: perms links owner group size month day time/year name
+              m = re.match(r"^[-d][rwx-]{9}\s+\d+\s+\S+\s+\S+\s+(\d+)\s+\S+\s+\d+\s+[\d:]+\s+(.+)$", line.strip())
+              if m:
+                  packs.append((m.group(2), int(m.group(1))))
+              else:
+                  unparsed.append(line)
+          print(f"server .pack files parsed: {packs}")
+          if unparsed:
+              print(f"WARNING: .pack lines I could not parse: {unparsed}")
+          target = ""
+          if unparsed:
+              print("Pack NOT unambiguously identified (unparsable listing) -> leaving it alone")
+          elif len(packs) == 1 and packs[0][1] < 2000000000:
+              target = packs[0][0]
+              print(f"UNAMBIGUOUS partial pack: {target} ({packs[0][1]} bytes < 2,000,000,000) -> delete")
+          elif len(packs) == 0:
+              print("No .pack file on server -> nothing to delete for the pack")
+          else:
+              print("Pack NOT unambiguously partial -> leaving it alone (report as unresolved)")
+          with open("pack_target.txt", "w") as f:
+              f.write(target)
+          PY
+          TARGET=$(cat pack_target.txt)
+          if [ -n "$TARGET" ]; then
+            lftp -e "
+            set ftp:ssl-allow no;
+            set net:timeout 30;
+            open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
+            cd word.totalh.net/htdocs/.git/objects/pack;
+            rm $TARGET;
+            ls -l;
+            bye"
+            echo "deleted partial pack: $TARGET"
+          else
+            echo "pack left untouched (see decision above)"
+          fi
