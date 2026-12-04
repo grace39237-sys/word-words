@@ -36,6 +36,15 @@
 # "." and ".." (empty) — no .pack file exists on the server, so the pack
 # step is expected to delete nothing.
 #
+# v3 LESSON (run 47396127063): the delete step completed and the
+# verification parsed 2,277 blocks — but the parser was wrong: lftp's `ls`
+# of a MISSING file prints NOTHING (no "No such file", no 550, no line at
+# all), while `ls` of a present file prints its entry line. So an EMPTY
+# block = absent, and a block containing the name = present. Run 47396127063
+# showed exactly that: all 2,257 orphan blocks empty, all 20 British
+# blocks containing their names — the deletion had succeeded and only the
+# parser failed. This v4 fixes the parser accordingly (empty = absent).
+#
 # Trigger manually: gh workflow run cleanup-orphan-audio.yml --ref main
 name: Cleanup orphan book audio (one-off)
 
@@ -146,9 +155,13 @@ jobs:
           bad = []
           for (kind, name), lines in blocks.items():
               joined = "\n".join(lines)
-              # An absent file's error line contains its path, so the
-              # "No such file" / 550 test must come first.
-              if "No such file" in joined or "550" in joined:
+              # lftp's `ls` of a missing file prints NOTHING (verified in
+              # run 47396127063: all 2,257 orphan blocks were empty while
+              # all 20 present British files printed their entry lines).
+              # So: empty block = absent; block containing the name =
+              # present. An error line, if one ever appears, also means
+              # absent — check it first, since it contains the file path.
+              if "No such file" in joined or "550" in joined or not lines:
                   if kind == "ORPHAN":
                       o_absent += 1
                   else:
