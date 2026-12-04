@@ -48,7 +48,7 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 
 ## 2. Work log
 
-### 2026-12-04 — v29 "Aesop's fables as a living picture book" (branch `kids-ux-v29`, pushed, **not merged yet**)
+### 2026-12-04 — v29 "Aesop's fables as a living picture book" (branch `kids-ux-v29`, **merged to `main` 2026-12-04** → auto-deploy)
 - The Stories shelf now opens a **web book** (`js/storybook.js`, CSS at the end of `styles.v23.css`, view `view-storybook`): cover (level chips 🌱🌿🌳) → 3 illustrated pages (sentences spread evenly over the start / middle / end picture) → The End (moral, confetti, Read again / More stories). Swipe, ◀ ▶ or arrow keys; 3-D page turn.
 - **Pictures move.** Each of the 48 paintings has soft-edged "hot spots" (`data/story_motion.json`, % coordinates, hand-placed): a copy of the painting is masked around an animal and gently breathes / nods / hops / sways its tail / flutters (birds); foliage sways, suns and lanterns glow. On top: slow camera zoom/pan and drifting leaves, butterflies, fireflies, dust, snow or sparkles per story. These are small motions of the painting itself, not drawn walking or talking characters (that needs separate character art).
 - **Read to me** plays the existing sentence audio (`audio/story_<id>_<level>_<n>.mp3`), lights up the sentence and the word being spoken (timed by character length), turns the page by itself and ends on The End. Tap a 🔊 to hear one sentence; dotted words still open the meaning popup. Narration speed follows the existing setting.
