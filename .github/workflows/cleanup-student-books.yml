@@ -57,6 +57,8 @@ jobs:
           cls word.totalh.net/htdocs/books/ > books_before.txt;
           bye"
           echo "server books/ count: $(wc -l < books_before.txt)"
+          echo "--- first 3 raw listing lines (format check) ---"
+          head -3 books_before.txt | cat -A
 
       - name: Delete listed files present on the server
         env:
@@ -66,11 +68,24 @@ jobs:
         run: |
           set -e
           python3 - <<'PY'
+          # The FTP listing may come back as bare names, long LIST lines, full
+          # paths, or space-separated columns depending on the server (this
+          # server's cls output did NOT match bare names on the first run).
+          # Take every whitespace-separated token's basename, so all formats
+          # reduce to plain filenames; junk tokens (perms, dates, "total")
+          # never match a book filename and are harmless.
+          def names(path):
+              out = set()
+              for l in open(path):
+                  for tok in l.split():
+                      out.add(tok.split('/')[-1])
+              return out
           students = [l.strip()[len("books/"):] for l in open(".github/workflows/student-books-list.txt") if l.strip()]
-          before = set(l.strip() for l in open("books_before.txt") if l.strip())
+          before = names("books_before.txt")
           present = [s for s in students if s in before]
           missing = [s for s in students if s not in before]
           print(f"students in list: {len(students)}")
+          print(f"server books/ entries listed: {len(before)}")
           print(f"students present on server: {len(present)}")
           print(f"students already absent: {len(missing)}")
           with open("present_names.txt", "w") as f:
@@ -110,9 +125,15 @@ jobs:
           cls word.totalh.net/htdocs/books/ > books_after.txt;
           bye"
           python3 - <<'PY'
+          def names(path):
+              out = set()
+              for l in open(path):
+                  for tok in l.split():
+                      out.add(tok.split('/')[-1])
+              return out
           students = set(l.strip()[len("books/"):] for l in open(".github/workflows/student-books-list.txt") if l.strip())
-          before = set(l.strip() for l in open("books_before.txt") if l.strip())
-          after = set(l.strip() for l in open("books_after.txt") if l.strip())
+          before = names("books_before.txt")
+          after = names("books_after.txt")
           present = int(open("present_count.txt").read().strip())
           remaining = students & after
           teachers = set(s[:-5] + "_teacher.html" for s in students)
