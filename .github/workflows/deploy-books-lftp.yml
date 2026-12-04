@@ -1,0 +1,103 @@
+# One-off fast deploy of the British book audio + fixed books (Phase 4).
+# The normal FTP-Deploy-Action uploads 32k files sequentially (~1-2/s) and
+# cannot finish this 3 GB payload inside GitHub's 6 h job limit (run
+# 47330253553 was cancelled at 2h17m, ~28% through new files, replacements
+# untouched). lftp mirror --parallel uploads the same files far faster and
+# is resumable (re-run to pick up where it stopped).
+# Mirrors ONLY books/ (the only content changed since v29.1) and uploads a
+# freshly generated .ftp-deploy-sync-state.json so the next normal deploy
+# sees the server as in sync. NO --delete: server-only files (mango_key.php
+# etc.) and the 2,257 orphan American audio files are left alone.
+# Trigger manually: gh workflow run deploy-books-lftp.yml --ref deploy-lftp
+name: Deploy books via lftp (one-off)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-books:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Generate sync-state file (same format as FTP-Deploy-Action)
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, time
+          ROOT = "."
+          EXCLUDE_TOP = {"audio", "images_5000_exclusive", "compare"}
+          STATE = ".ftp-deploy-sync-state.json"
+          DESCRIPTION = ("DO NOT DELETE THIS FILE. This file is used to keep track of which files "
+              "have been synced in the most recent deployment. If you delete this file a resync "
+              "will need to be done (which can take a while) - read more: "
+              "https://github.com/SamKirkland/FTP-Deploy-Action")
+          records = []
+          for dirpath, dirnames, filenames in os.walk(ROOT):
+              rel = os.path.relpath(dirpath, ROOT)
+              parts = [] if rel == "." else rel.split(os.sep)
+              if ".git" in parts or ".github" in parts:
+                  dirnames[:] = []
+                  continue
+              if len(parts) == 1 and parts[0] in EXCLUDE_TOP:
+                  dirnames[:] = []
+                  continue
+              dirnames[:] = [d for d in dirnames
+                             if d not in (".git", ".github")
+                             and not (len(parts) == 0 and d in EXCLUDE_TOP)]
+              for fn in filenames:
+                  if fn == STATE:
+                      continue
+                  if len(parts) == 0 and fn.startswith(".git"):
+                      continue
+                  p = os.path.join(dirpath, fn)
+                  relp = os.path.relpath(p, ROOT).replace(os.sep, "/")
+                  h = hashlib.sha256()
+                  with open(p, "rb") as f:
+                      for chunk in iter(lambda: f.read(1 << 20), b""):
+                          h.update(chunk)
+                  records.append({"type": "file", "name": relp,
+                                  "size": os.path.getsize(p), "hash": h.hexdigest()})
+          records.sort(key=lambda r: r["name"])
+          state = {"description": DESCRIPTION, "version": "1.0.0",
+                   "generatedTime": int(time.time() * 1000), "data": records}
+          with open(STATE, "w", encoding="utf-8") as f:
+              json.dump(state, f, indent=4)
+          print(f"state: {len(records)} files, "
+                f"{sum(r['size'] for r in records) / 1e9:.2f} GB")
+          PY
+
+      - name: Mirror books/ via lftp
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp -e "
+          set ftp:ssl-allow no;
+          set net:timeout 30;
+          set net:max-retries 5;
+          set net:reconnect-interval-base 5;
+          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
+          mirror --reverse --parallel=6 --verbose --no-perms --no-time books/ word.totalh.net/htdocs/books/;
+          bye"
+
+      - name: Upload sync-state file
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp -e "
+          set ftp:ssl-allow no;
+          set net:timeout 30;
+          open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
+          cd word.totalh.net/htdocs;
+          put .ftp-deploy-sync-state.json;
+          bye"
