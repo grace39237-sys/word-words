@@ -38,6 +38,7 @@ jobs:
           dangerous-clean-slate: false
           exclude: |
             **/.git*
+            **/.git/**
             **/.github/**
             audio/**
             images_5000_exclusive/**
