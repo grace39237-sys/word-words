@@ -268,11 +268,45 @@ window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault();
 });
 
-/* ---------- wide mode (Full width toggle) ---------- */
+/* ---------- fullscreen (topbar ⛶ Full button) + wide mode ---------- */
 var WIDE_MODE_KEY = 'wordwords.wideMode';
 function isWideMode() { try { return localStorage.getItem(WIDE_MODE_KEY) === '1'; } catch (e) {} return false; }
 function applyWideMode() { var on = isWideMode(); try { document.body.classList.toggle('wide', on); } catch (e) {} var b = $('wideBtn'); if (b) { try { b.classList.toggle('on', on); } catch (e) {} } return on; }
 function setWideMode(on) { try { localStorage.setItem(WIDE_MODE_KEY, on ? '1' : '0'); } catch (e) {} return applyWideMode(); }
+/* Button state follows document.fullscreenElement, so Esc exits update it too. */
+function syncFullscreenButton() {
+  var on = false;
+  try { on = !!document.fullscreenElement; } catch (e) {}
+  var b = $('wideBtn');
+  if (on) {
+    try { document.body.classList.add('wide'); } catch (e) {}
+    if (b) { try { b.textContent = '✕ Exit'; b.setAttribute('aria-label', 'Exit full screen'); b.classList.add('on'); } catch (e) {} }
+  } else {
+    applyWideMode();
+    if (b) { try { b.textContent = '⛶ Full'; b.setAttribute('aria-label', 'Full screen'); } catch (e) {} }
+  }
+  return on;
+}
+/* Real fullscreen; falls back to the wide toggle where the API is missing
+   or the request is rejected (e.g. iPhone Safari). */
+function toggleFullscreen() {
+  var fs = null;
+  try { fs = document.fullscreenElement; } catch (e) {}
+  if (fs) {
+    try { if (document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+    return;
+  }
+  var el = null;
+  try { el = document.documentElement; } catch (e) {}
+  if (el && el.requestFullscreen) {
+    try {
+      var p = el.requestFullscreen({ navigationUI: 'hide' });
+      if (p && p.catch) p.catch(function () { setWideMode(!isWideMode()); });
+      return;
+    } catch (e) {}
+  }
+  setWideMode(!isWideMode());
+}
 
 /* ---------- init ---------- */
 function init() {
@@ -281,8 +315,9 @@ function init() {
   window.addEventListener('offline', updateOfflineBar);
 
   $('backBtn').addEventListener('click', goBack);
-  var wb = $('wideBtn'); if (wb) wb.addEventListener('click', function () { setWideMode(!isWideMode()); });
-  applyWideMode();
+  var wb = $('wideBtn'); if (wb) wb.addEventListener('click', function () { toggleFullscreen(); });
+  document.addEventListener('fullscreenchange', syncFullscreenButton);
+  syncFullscreenButton();
   $('btnCards').addEventListener('click', function () { startCards(false); });
   $('btnCardsContinue').addEventListener('click', function () { startCards(true); });
   $('btnQuizMix').addEventListener('click', function () { startQuiz('mix'); });
