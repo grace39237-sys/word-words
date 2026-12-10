@@ -10,7 +10,7 @@ var PACKS = [];
 
 var SUBJECTS = [
   { id: 'classword', name: 'Class Word', icon: '🏫', tone: 'yellow', desc: 'KG · P1–P7' },
-  { id: 'plus', name: 'Oxford Plus', icon: '📚', tone: 'mint', desc: '7,089 words' },
+  { id: 'plus', name: 'Oxford Plus', icon: '📚', tone: 'mint', desc: '7,088 words' },
   { id: 'studybooks', name: 'Study Books', icon: '📖', tone: 'peach', desc: 'Read and learn' },
   { id: 'quizhub', name: 'Quiz', icon: '📝', tone: 'pink', desc: 'P1–P7 · 4 subjects' },
   { id: 'stories', name: 'Stories', icon: '🦊', tone: 'sun', desc: "Aesop's fables" },
@@ -34,6 +34,8 @@ var GRADES = [
   { id: 'p7', name: 'Primary 7', short: 'P.7' }
 ];
 var DATA_OK = false;
+var DATA_STATE = 'loading';       // words.json + packs.json: 'loading' | 'ok' | 'fail'
+var CLASSWORDS_STATE = 'loading'; // class_words.json: 'loading' | 'ok' | 'fail'
 var CURR = null; // curriculum data (grades p1-p7 x 4 subjects)
 var CLASSWORDS = null; // class words: {KG:[...], P1:[...], ...}
 var SUBJ2CURR = { english: 'english', math: 'mathematics', social: 'sst', science: 'science' };
@@ -71,15 +73,69 @@ function toast(msg) {
 }
 
 /* ---------- storage ---------- */
+/* "I know it" progress.
+   Old format (wsp_master_<id>): positions in the word list. Those break when words are added
+   to or reordered in the data files, so progress is now saved as the words themselves
+   (wsp_mw_<id>). getMastered/setMastered still speak in positions of the pack's list, so
+   the rest of the app is unchanged; old saves are converted the first time the words are loaded. */
 function masterKey(id) { return 'wsp_master_' + id; }
+function masterWordsKey(id) { return 'wsp_mw_' + id; }
 function bestKey(id) { return 'wsp_best_' + id; }
-function getMastered(id) {
-  try { return JSON.parse(localStorage.getItem(masterKey(id)) || '[]'); }
-  catch (e) { return []; }
+/* the word list a pack id counts in, and the positions that belong to it */
+function packWordList(id) {
+  if (/^p\d+$/.test(id)) {
+    if (!DATA_OK || !WORDS.length) return null;
+    var pk = null;
+    for (var i = 0; i < PACKS.length; i++) if (PACKS[i].id === id) { pk = PACKS[i]; break; }
+    return pk ? { list: WORDS, from: pk.from, to: Math.min(pk.to, WORDS.length) } : null;
+  }
+  if (!CLASSWORDS) return null;
+  var m = /^cw-kg-(.+)$/.exec(id);
+  if (m) {
+    var tw = (CLASSWORDS.KG || []).filter(function (w) { return w.topic === m[1]; });
+    return { list: tw, from: 0, to: tw.length };
+  }
+  m = /^cw-(kg|p[1-7])$/.exec(id);
+  if (m) { var l = CLASSWORDS[m[1].toUpperCase()] || []; return { list: l, from: 0, to: l.length }; }
+  return null;
 }
-function setMastered(id, arr) { localStorage.setItem(masterKey(id), JSON.stringify(arr)); }
-function getBest(id) { return parseInt(localStorage.getItem(bestKey(id)) || '0', 10); }
-function setBest(id, v) { localStorage.setItem(bestKey(id), String(v)); }
+function wordKey(w) { return String(w).toLowerCase(); }
+function readMasteredWords(id, pl) {
+  try {
+    var v = localStorage.getItem(masterWordsKey(id));
+    if (v !== null) return JSON.parse(v) || [];
+  } catch (e) { return []; }
+  // first time with the new format: convert the old positions while the data is here
+  var old = [];
+  try { old = JSON.parse(localStorage.getItem(masterKey(id)) || '[]') || []; } catch (e) { old = []; }
+  if (!pl) return null; // data not loaded yet: cannot convert
+  var words = [];
+  old.forEach(function (i) { var w = pl.list[i]; if (w && w.w && words.indexOf(wordKey(w.w)) === -1) words.push(wordKey(w.w)); });
+  try { localStorage.setItem(masterWordsKey(id), JSON.stringify(words)); } catch (e) {}
+  return words;
+}
+function getMastered(id) {
+  var pl = packWordList(id);
+  var words = readMasteredWords(id, pl);
+  if (!pl || words === null) {
+    // data not loaded yet: old positions are the best guess
+    try { return JSON.parse(localStorage.getItem(masterKey(id)) || '[]') || []; } catch (e) { return []; }
+  }
+  var set = {};
+  words.forEach(function (w) { set[w] = 1; });
+  var out = [];
+  for (var i = pl.from; i < pl.to; i++) { var w = pl.list[i]; if (w && w.w && set[wordKey(w.w)]) out.push(i); }
+  return out;
+}
+function setMastered(id, arr) {
+  var pl = packWordList(id);
+  if (!pl) { try { localStorage.setItem(masterKey(id), JSON.stringify(arr)); } catch (e) {} return; }
+  var words = [];
+  arr.forEach(function (i) { var w = pl.list[i]; if (w && w.w && words.indexOf(wordKey(w.w)) === -1) words.push(wordKey(w.w)); });
+  try { localStorage.setItem(masterWordsKey(id), JSON.stringify(words)); } catch (e) {}
+}
+function getBest(id) { try { return parseInt(localStorage.getItem(bestKey(id)) || '0', 10) || 0; } catch (e) { return 0; } }
+function setBest(id, v) { try { localStorage.setItem(bestKey(id), String(v)); } catch (e) {} }
 function canShowImg() {
   // In the Windows app (file://) all images are bundled locally, so they
   // show even when offline. On the website they need the network.
@@ -142,7 +198,8 @@ function goBack() {
 
 /* ---------- offline banner ---------- */
 function updateOfflineBar() {
-  $('offlinebar').hidden = navigator.onLine;
+  // the Windows app (file://) has everything on the computer: no warning there
+  $('offlinebar').hidden = navigator.onLine || location.protocol === 'file:';
 }
 
 /* ---------- audio ---------- */

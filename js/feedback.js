@@ -80,6 +80,10 @@ function sendQuizFeedback() {
   }).catch(function () { $('qfbMsg').textContent = 'Failed. Try again.'; });
 }
 document.addEventListener('DOMContentLoaded', function () {
+  // the Windows app (file://) has no server to receive reports: hide the report buttons
+  if (location.protocol === 'file:') {
+    ['btnFeedback', 'sqFeedbackBtn'].forEach(function (id) { var b = $(id); if (b) b.hidden = true; });
+  }
   $('btnFeedback').addEventListener('click', openFeedback);
   $('fbCancel').addEventListener('click', closeFeedback);
   $('fbSend').addEventListener('click', sendFeedback);

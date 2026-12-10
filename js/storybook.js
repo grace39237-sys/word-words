@@ -335,7 +335,12 @@ function sbStop() {
   var v = document.getElementById('view-storybook');
   if (v) v.classList.remove('sbfull');
   document.body.classList.remove('sb-immersive');
-  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+  // leave full screen only if the story book itself is full screen; the topbar ⛶ Full
+  // (whole page) must stay on while the child moves between pages
+  try {
+    var fs = document.fullscreenElement;
+    if (fs && v && (fs === v || v.contains(fs)) && document.exitFullscreen) document.exitFullscreen();
+  } catch (e) {}
   if (!SB) return;
   SB.reading = false; SB.seq++;
   cancelAnimationFrame(SB.raf); clearTimeout(SB.flipTimer);

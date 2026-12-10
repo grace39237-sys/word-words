@@ -17,14 +17,11 @@ function fetchJsonWithRetry(url) {
   return attempt();
 }
 
+/* Only the stories are loaded here. The Bible tile opens its own page (bible/biblestory),
+   so data/bible.json is no longer downloaded every time Stories is opened. */
 function loadReading(cb) {
-  var n = 0;
-  function done() { if (++n === 2 && cb) cb(); }
-  if (STORIES && BIBLE) { if (cb) cb(); return; }
-  if (!STORIES) fetchJsonWithRetry('data/stories.json').then(function (d) { if (d) STORIES = d; done(); });
-  else done();
-  if (!BIBLE) fetchJsonWithRetry('data/bible.json').then(function (d) { if (d) BIBLE = d; done(); });
-  else done();
+  if (STORIES) { if (cb) cb(); return; }
+  fetchJsonWithRetry('data/stories.json').then(function (d) { if (d) STORIES = d; if (cb) cb(); });
 }
 
 function renderReadLevels(kind) {
@@ -69,7 +66,6 @@ function renderReadLevels(kind) {
 }
 
 function renderStories() { loadReading(function () { renderReadLevels('stories'); }); }
-function renderBible() { loadReading(function () { renderReadLevels('bible'); }); }
 
 function openReader(kind, item, level) {
   readerKind = kind; readerItem = item; readerLevel = level || 'starter';
