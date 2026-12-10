@@ -106,7 +106,9 @@ function buildQuiz(pack, qtype) {
   for (var i = pack.from; i < pack.to; i++) ws.push({ gi: i, w: W()[i].w, img: W()[i].img, def: W()[i].def, ex: W()[i].ex });
   var withImg = ws.filter(function (x) { return x.img; });
   var withDef = ws.filter(function (x) { return x.def; });
-  var withEx = ws.filter(function (x) { return x.ex; });
+  // sentence questions need the word to be blanked out of its example ("I got a bag" has no "get" to hide)
+  ws.forEach(function (x) { x.blank = x.ex ? blankWord(x.ex, x.w) : ''; if (x.blank.indexOf('______') === -1) x.blank = ''; });
+  var withEx = ws.filter(function (x) { return x.blank; });
   var withListen = ws.filter(function (x) { return x.ex && x.ex.split(' ').length <= 12; });
   var online = canShowImg();
   var cand = shuffleArr(ws.slice());
@@ -119,7 +121,7 @@ function buildQuiz(pack, qtype) {
     } else if (qtype === 'define') {
       if (c.def && withDef.length >= 4) types.push('d2w');
     } else if (qtype === 'sentence') {
-      if (c.ex && withEx.length >= 4) types.push('e2w');
+      if (c.blank && withEx.length >= 4) types.push('e2w');
     } else if (qtype === 'listen') {
       if (c.ex && c.ex.split(' ').length <= 12 && withListen.length >= 4) types.push('listen');
     } else if (qtype === 'spell') {
@@ -127,7 +129,7 @@ function buildQuiz(pack, qtype) {
     } else if (qtype === 'mix') {
       if (online && c.img && withImg.length >= 4) { types.push('w2i'); types.push('i2w'); }
       if (c.def && withDef.length >= 4) types.push('d2w');
-      if (c.ex && withEx.length >= 4) types.push('e2w');
+      if (c.blank && withEx.length >= 4) types.push('e2w');
       if (c.ex && c.ex.split(' ').length <= 12) types.push('listen');
     }
     if (!types.length) continue;
@@ -144,13 +146,14 @@ function buildQuiz(pack, qtype) {
     } else if (t === 'e2w') {
       q.opts = shuffleArr(pickOthers(ws, c.gi, 3).concat([c]));
       q.answer = c.w;
-      q.promptEx = blankWord(c.ex, c.w);
+      q.promptEx = c.blank;
       q.ae = exampleAudioPath(c.w);
     } else if (t === 'listen') {
       q.ae = exampleAudioPath(c.w);
       var lwords = c.ex.split(' ');
       q.tiles = shuffleArr(lwords.map(function (w, i) { return { w: w, i: i }; }));
       q.answer = lwords.map(function (_, i) { return i; });
+      q.words = lwords; // checked by the words themselves: two "the" tiles may be swapped
       q.word = c.w;
     } else if (t === 'spell') {
       q.promptImg = c.img;
@@ -186,6 +189,7 @@ function renderQuestion() {
   var q = quiz.qs[quiz.qi];
   quiz.answered = false;
   quiz.triedWrong = false;
+  quiz.tok = (quiz.tok || 0) + 1;
   $('quizCount').textContent = 'Question ' + (quiz.qi + 1) + ' of ' + quiz.qs.length;
   $('quizScore').textContent = 'Score: ' + quiz.score;
   setFb($('quizFeedback'), '', '');
@@ -294,11 +298,11 @@ function renderQuestion() {
     var lskip = document.createElement('button');
     lskip.className = 'bigbtn gray listenbtn';
     lskip.textContent = '⏭ Skip';
-    lskip.addEventListener('click', function () { nextQuestion(); });
+    lskip.addEventListener('click', function () { if (!quiz.answered) nextQuestion(); });
     lrow2.appendChild(lhint); lrow2.appendChild(lskip);
     lwrap.appendChild(lrow2);
     opts.appendChild(lwrap);
-    setTimeout(function () { if (!quiz.answered) playAudio(q.ae, 1); }, 400);
+    quizLater(function () { if (!quiz.answered) playAudio(q.ae, 1); }, 400);
   } else if (q.type === 'spell') {
     var im2 = document.createElement('img');
     im2.src = q.promptImg;
@@ -322,6 +326,16 @@ function renderQuestion() {
     var qp = $('quizPrompt');
     if (qp) qp.innerHTML = '<p style="color:red">Quiz Error: ' + esc(String(err && err.message || err)) + '</p>';
   }
+}
+/* Run fn after ms, but only if the child is still on the same question of this quiz
+   (pressing ← during the wait must not bring the quiz or its result back). */
+function quizLater(fn, ms) {
+  var quizNow = quiz, tok = quiz ? quiz.tok : 0;
+  return setTimeout(function () {
+    if (quiz !== quizNow || quiz.tok !== tok) return;
+    if ($('view-quiz').hidden) return;
+    fn();
+  }, ms);
 }
 function makeWordOpt(o, q, opts) {
   var b = document.createElement('button');
@@ -377,13 +391,19 @@ function answerMCQ(right, btn) {
         if (audioEl) { audioEl.onended = null; audioEl.onerror = null; }
         nextQuestion();
       };
-      var advTo = setTimeout(advNext, 6000);
+      var advTo = quizLater(advNext, 6000);
       if (audioEl) {
-        audioEl.onended = function () { clearTimeout(advTo); advNext(); };
-        audioEl.onerror = function () { clearTimeout(advTo); advNext(); };
+        var tokNow = quiz.tok;
+        var onAudioEnd = function () {
+          clearTimeout(advTo);
+          if (quiz && quiz.tok === tokNow && !$('view-quiz').hidden) advNext();
+          else if (audioEl) { audioEl.onended = null; audioEl.onerror = null; }
+        };
+        audioEl.onended = onAudioEnd;
+        audioEl.onerror = onAudioEnd;
       }
     } else if (quiz.autoAdvance) {
-      setTimeout(nextQuestion, 450);
+      quizLater(nextQuestion, 450);
     } else {
       $('quizNext').hidden = false;
     }
@@ -405,15 +425,15 @@ function listenTap(tile, ans, bank) {
 function listenHint(q, ans, bank) {
   if (quiz.answered) return;
   var p = 0;
-  while (p < q.answer.length && p < ans.children.length &&
-         parseInt(ans.children[p].getAttribute('data-i'), 10) === q.answer[p]) {
+  while (p < q.words.length && p < ans.children.length &&
+         ans.children[p].textContent === q.words[p]) {
     p++;
   }
-  if (p >= q.answer.length) return;
+  if (p >= q.words.length) return;
   while (ans.children.length > p) bank.appendChild(ans.children[p]);
-  var need = q.answer[p], tile = null;
+  var need = q.words[p], tile = null;
   for (var i = 0; i < bank.children.length; i++) {
-    if (parseInt(bank.children[i].getAttribute('data-i'), 10) === need) { tile = bank.children[i]; break; }
+    if (bank.children[i].textContent === need) { tile = bank.children[i]; break; }
   }
   if (tile) ans.appendChild(tile);
   quiz.triedWrong = true;
@@ -426,13 +446,14 @@ function answerListen(q, ans) {
   var fb = $('quizFeedback');
   var picked = [];
   for (var i = 0; i < ans.children.length; i++) {
-    picked.push(parseInt(ans.children[i].getAttribute('data-i'), 10));
+    picked.push(ans.children[i].textContent);
   }
   if (!picked.length) { toast('Tap the words first!'); return; }
-  var ok = picked.length === q.answer.length;
+  // compare the words, not tile numbers: a sentence with two "the" is right in either order
+  var ok = picked.length === q.words.length;
   if (ok) {
     for (var j = 0; j < picked.length; j++) {
-      if (picked[j] !== q.answer[j]) { ok = false; break; }
+      if (picked[j] !== q.words[j]) { ok = false; break; }
     }
   }
   if (ok) {
@@ -442,7 +463,7 @@ function answerListen(q, ans) {
     setFb(fb, 'ok', 'Correct!');
     playSfx('correct');
     $('quizScore').textContent = 'Score: ' + quiz.score;
-    if (quiz.autoAdvance) setTimeout(nextQuestion, 900);
+    if (quiz.autoAdvance) quizLater(nextQuestion, 900);
     else $('quizNext').hidden = false;
   } else {
     quiz.triedWrong = true;
@@ -629,7 +650,8 @@ function matchTap(side, idx) {
       setFb(fb, 'ok', 'All matched in ' + r.tries + ' tries!');
       confetti(40);
       touchStreak();
-      setTimeout(newMatchRound, 2000);
+      var roundNow = match.round;
+      setTimeout(function () { if (match && match.round === roundNow && !$('view-match').hidden) newMatchRound(); }, 2000);
     } else {
       $('matchCount').textContent = 'Round ' + match.rounds + ' · Matched ' + r.done + ' / 5';
       $('matchScore').textContent = 'Score: ' + match.score;

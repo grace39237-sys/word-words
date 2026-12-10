@@ -2,8 +2,11 @@
 # for management; ~450MB). Book audio (books/audio/) is also stored here.
 # Server-only secret — lives ONLY in mango_key.php on the server, never here
 mango_key.php
-# User feedback data
+# User feedback data (feedback_data.php is the protected file feedback.php writes)
 feedback.json
+feedback_data.php
+# Mango rate-limit counters (only used if the server temp folder is not writable)
+mango_rate/
 # Editor / OS artefacts
 .DS_Store
 # Old versioned files

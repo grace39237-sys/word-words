@@ -232,12 +232,17 @@ function renderOxford() {
   var list = $('packList');
   list.innerHTML = '';
   if (!DATA_OK) {
-    list.innerHTML = '<p class="subtitle">⚠️ Could not load words.<br>Check your connection and reload.</p>';
+    // still downloading on a slow connection: wait (data.js redraws this page when ready)
+    list.innerHTML = DATA_STATE === 'loading'
+      ? '<p class="subtitle">⏳ Loading words…</p>'
+      : '<p class="subtitle">⚠️ Could not load words.<br>Check your connection and reload.</p>';
     return;
   }
   var note = document.createElement('p');
   note.className = 'lvlhead';
-  note.textContent = '354 words per level';
+  var counts = PACKS.map(function (p) { return p.count; });
+  var lo = Math.min.apply(null, counts), hi = Math.max.apply(null, counts);
+  note.textContent = (lo === hi ? lo : lo + '–' + hi) + ' words per level';
   list.appendChild(note);
 
   var grid = document.createElement('div');
@@ -320,7 +325,14 @@ function openClassWord() {
 function renderClassGrades() {
   var list = $('cwList');
   list.innerHTML = '';
+  list.removeAttribute('data-wait');
   if (!CLASSWORDS) {
+    if (CLASSWORDS_STATE === 'loading') {
+      // still downloading: data.js redraws this page when the words arrive
+      list.setAttribute('data-wait', '1');
+      list.innerHTML = '<p class="subtitle">\u23f3 Loading words\u2026</p>';
+      return;
+    }
     list.innerHTML = '<p class="subtitle">\u26a0\ufe0f Could not load words.<br>Check your connection and reload.</p>';
     return;
   }
@@ -387,7 +399,7 @@ function openMode(p) {
   var mastered = getMastered(p.id).length;
   var left = Math.max(0, p.count - mastered);
   $('modeInfo').textContent = p.count + ' words' + (p.src === 'classword' ? '' : ' · Level ' + p.title.replace('Level ', '') + ' of 20');
-  $('modeProgFill').style.width = Math.round(mastered / p.count * 100) + '%';
+  $('modeProgFill').style.width = (p.count ? Math.round(mastered / p.count * 100) : 0) + '%';
   $('modeProgText').textContent = mastered + ' of ' + p.count + ' words known';
   // Continue = only the words not marked "I know it" yet
   var cont = $('btnCardsContinue');

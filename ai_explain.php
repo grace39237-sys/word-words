@@ -29,6 +29,62 @@ function ai_fail($msg) {
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') ai_fail('POST only.');
 if (NVIDIA_API_KEY === '') ai_fail('Mango is not ready yet. Try again later.');
 
+/* ---------- rate limit ----------
+ * Without a limit anyone could call this file in a loop and use up the NVIDIA key's quota.
+ * Per visitor (IP, stored only as a hash): 20 questions per 10 minutes, 150 per day.
+ * For the whole site: 3000 per day. Counts live in small files outside the web folder
+ * when possible. If nothing can be written, requests are allowed (never block children
+ * because of a server folder problem). */
+define('AI_LIMIT_SHORT', 20);       // per visitor in 10 minutes
+define('AI_LIMIT_DAY', 150);        // per visitor per day
+define('AI_LIMIT_SITE_DAY', 3000);  // whole site per day
+function ai_rate_dir() {
+  foreach ([sys_get_temp_dir() . '/wordwords_mango_rate', __DIR__ . '/mango_rate'] as $d) {
+    if (is_dir($d) || @mkdir($d, 0700, true)) {
+      if (is_writable($d)) {
+        // in the web folder: make sure the count files cannot be listed or read
+        if (strpos($d, __DIR__) === 0 && !file_exists($d . '/index.php')) @file_put_contents($d . '/index.php', "<?php http_response_code(404);\n");
+        return $d;
+      }
+    }
+  }
+  return '';
+}
+// add one hit to a counter file; returns the hits inside the window (including this one)
+function ai_rate_hit($file, $window, $now) {
+  $fh = @fopen($file, 'c+');
+  if (!$fh) return 0;
+  @flock($fh, LOCK_EX);
+  $times = json_decode((string)stream_get_contents($fh), true);
+  if (!is_array($times)) $times = [];
+  $times = array_values(array_filter($times, function ($t) use ($now, $window) { return is_int($t) && $t > $now - $window; }));
+  $times[] = $now;
+  ftruncate($fh, 0); rewind($fh);
+  fwrite($fh, json_encode($times));
+  fflush($fh); @flock($fh, LOCK_UN); fclose($fh);
+  return count($times);
+}
+function ai_rate_check() {
+  $dir = ai_rate_dir();
+  if ($dir === '') return;
+  $now = time();
+  $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+  $id = substr(hash('sha256', 'wordwords|' . $ip), 0, 32);
+  $day = date('Ymd', $now);
+  // occasionally remove old count files
+  if (mt_rand(1, 200) === 1) {
+    foreach ((array)glob($dir . '/*.json') as $f) { if (@filemtime($f) < $now - 2 * 86400) @unlink($f); }
+  }
+  if (ai_rate_hit($dir . '/site_' . $day . '.json', 86400, $now) > AI_LIMIT_SITE_DAY) {
+    ai_fail('Mango is resting for today. Try again tomorrow.');
+  }
+  $short = ai_rate_hit($dir . '/s_' . $id . '.json', 600, $now);
+  if ($short > AI_LIMIT_SHORT) ai_fail('Mango needs a short rest. Try again in a few minutes.');
+  if (ai_rate_hit($dir . '/d_' . $id . '_' . $day . '.json', 86400, $now) > AI_LIMIT_DAY) {
+    ai_fail('Mango is resting for today. Try again tomorrow.');
+  }
+}
+
 // Models sometimes wrap JSON in ```json fences, or (reasoning models) put a
 // <think> trace before the answer; strip both before decoding.
 function ai_json($text) {
@@ -72,9 +128,10 @@ function ai_chat($system, $user, $maxTokens) {
   return $decoded['choices'][0]['message']['content'] ?? '';
 }
 
-$raw = file_get_contents('php://input');
-$in = json_decode($raw, true);
+$raw = file_get_contents('php://input', false, null, 0, 10000);
+$in = json_decode((string)$raw, true);
 if (!is_array($in)) ai_fail('No input given.');
+ai_rate_check();
 
 // Question mode (subject quiz): explain what the question is asking.
 // NEVER the answer. Handled here and exits; word mode below is untouched.
@@ -82,7 +139,8 @@ if (isset($in['mode']) && $in['mode'] === 'question') {
   if (!isset($in['question'])) ai_fail('No question given.');
   $question = trim((string)$in['question']);
   // Chip questions come from our own quiz bank (trusted): length check only.
-  if ($question === '' || strlen($question) > 2000) {
+  // the longest question in the quiz bank is about 730 characters
+  if ($question === '' || strlen($question) > 1000) {
     ai_fail('That question looks odd. Try again.');
   }
   // The quiz bank type (sent by the client) picks type-specific guidance,

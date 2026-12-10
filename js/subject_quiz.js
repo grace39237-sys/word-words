@@ -17,22 +17,58 @@ var SQ_INFO = {
   themesocial: { name: 'Theme Quiz', icon: '🎯', file: 'theme_social' }
 };
 
-function loadSubjectQuizData() {
-  var grades = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
-  Object.keys(SQ_INFO).forEach(function(subj) {
-    var file = SQ_INFO[subj].file;
-    grades.forEach(function(g) {
-      fetch('data/quiz_' + g + '_' + file + '.json').then(function(r) {
-        return r.json();
-      }).then(function(data) {
-        if (!SQ_DATA[subj]) SQ_DATA[subj] = {};
-        SQ_DATA[subj][g] = data;
-      }).catch(function() {
-        if (!SQ_DATA[subj]) SQ_DATA[subj] = {};
-        SQ_DATA[subj][g] = [];
-      });
-    });
+/* Quiz files are loaded only when a class + subject is opened (they are ~19 MB in all,
+   too much to download at every start on mobile data). SQ_DATA[subj][grade] stays
+   undefined until its file has arrived (or failed -> []). */
+var SQ_PENDING = {};
+function sqLoadOne(subj, g, cb) {
+  if (!SQ_DATA[subj]) SQ_DATA[subj] = {};
+  if (SQ_DATA[subj][g] !== undefined) { cb(); return; }
+  var key = subj + '/' + g;
+  if (SQ_PENDING[key]) { SQ_PENDING[key].push(cb); return; }
+  SQ_PENDING[key] = [cb];
+  fetch('data/quiz_' + g + '_' + SQ_INFO[subj].file + '.json?v=2').then(function(r) {
+    if (!r.ok) throw 0;
+    return r.json();
+  }).then(function(data) {
+    SQ_DATA[subj][g] = Array.isArray(data) ? data.filter(sqValid) : [];
+  }).catch(function() {
+    SQ_DATA[subj][g] = [];
+  }).then(function() {
+    var cbs = SQ_PENDING[key] || [];
+    delete SQ_PENDING[key];
+    cbs.forEach(function(f) { try { f(); } catch (e) {} });
   });
+}
+/* a subject's own questions + its theme questions for one class */
+function sqThemeKey(subj) { return subj === 'english' ? 'theme' : 'theme' + subj; }
+function sqEnsure(subj, g, cb) {
+  var left = 2;
+  function one() { if (--left === 0) cb(); }
+  sqLoadOne(subj, g, one);
+  if (SQ_INFO[sqThemeKey(subj)]) sqLoadOne(sqThemeKey(subj), g, one); else one();
+}
+function sqLoaded(subj, g) { return !!(SQ_DATA[subj] && SQ_DATA[subj][g] !== undefined); }
+
+/* A question whose data cannot be shown or answered is left out instead of breaking the quiz. */
+function sqValid(q) {
+  if (!q || typeof q.question !== 'string') return false;
+  var a = q.answer, o = q.options;
+  var list = function(x) { return Array.isArray(x) && x.length > 0; };
+  switch (q.type) {
+    case 'multiple_choice': return list(o) && o.indexOf(a) !== -1;
+    case 'true_false': return typeof a === 'string' && /^(true|false|correct|wrong|yes|no)$/i.test(a.trim());
+    case 'matching': return !!a && typeof a === 'object' && !Array.isArray(a) && Object.keys(a).length > 0;
+    case 'fill_blank': return a !== null && a !== undefined && String(a).trim() !== '';
+    case 'sequencing': return list(a);
+    case 'categorization': return !!a && typeof a === 'object' && !Array.isArray(a) && Object.keys(a).every(function(k) { return Array.isArray(a[k]); });
+    case 'multi_select': return list(a) && list(o) && a.every(function(x) { return o.indexOf(x) !== -1; });
+    case 'comprehension': return list(o) ? o.indexOf(a) !== -1 : (a !== null && a !== undefined && String(a).trim() !== '');
+    default: return false;
+  }
+}
+
+function loadSubjectQuizData() {
   checkBookQuizLink();
   checkBooksLink();
 }
@@ -52,36 +88,31 @@ function startBookQuiz(subject, gradeId, termNum, theme) {
   sqSubject = subject;
   var gradeNames = {p1: 'Primary 1', p2: 'Primary 2', p3: 'Primary 3', p4: 'Primary 4', p5: 'Primary 5', p6: 'Primary 6', p7: 'Primary 7'};
   var termName = 'Term ' + termNum;
-  var tries = 0;
-  var iv = setInterval(function() {
-    tries++;
+  sqEnsure(subject, gradeId, function() {
+    sqSubject = subject;
     var all = sqData(gradeId);
-    var themeKey = (sqSubject === 'english') ? 'theme' : ('theme' + sqSubject);
-    var themeAll = (SQ_DATA[themeKey] || {})[gradeId];
-    if ((all.length && themeAll !== undefined) || tries > 40) {
-      clearInterval(iv);
-      var inTerm = all.filter(function(q) { return (q.term || 'Term 1') === termName && q.type !== 'fill_blank'; });
-      var qs = [];
-      var label = '\ud83c\udfb2 ' + termName + ' Random';
-      if (theme && themeAll && themeAll.length) {
-        qs = themeAll.filter(function(q) { return (q.term || 'Term 1') === termName && q.unit === theme; });
-        if (qs.length >= 4) { label = '\ud83c\udfb2 ' + theme; } else { qs = []; }
-      }
-      if (!qs.length && theme) {
-        qs = inTerm.filter(function(q) { return sqUnitMatches(q.unit, theme); });
-        if (qs.length >= 4) { label = '\ud83c\udfb2 ' + theme; } else { qs = []; }
-      }
-      if (!qs.length) qs = inTerm;
-      if (!qs.length) qs = all.filter(function(q) { return q.type !== 'fill_blank'; });
-      if (!qs.length) { toast('No questions yet.'); show('home'); renderHome(); return; }
-      qs = shuffleArr(qs.slice()).slice(0, 10);
-      sqQuiz = {qs: qs, qi: 0, score: 0, unit: label, gradeId: gradeId, gradeName: gradeNames[gradeId] || gradeId.toUpperCase()};
-      sqSel = { gradeId: gradeId, gradeName: sqQuiz.gradeName, subject: sqSubject, term: termName, unit: null };
-      sqQuiz.term = termName;
-      show('sq_quiz');
-      renderSQQuestion();
+    var themeAll = (SQ_DATA[sqThemeKey(subject)] || {})[gradeId];
+    var inTerm = all.filter(function(q) { return (q.term || 'Term 1') === termName && q.type !== 'fill_blank'; });
+    var qs = [];
+    var label = '\ud83c\udfb2 ' + termName + ' Random';
+    if (theme && themeAll && themeAll.length) {
+      qs = themeAll.filter(function(q) { return (q.term || 'Term 1') === termName && q.unit === theme; });
+      if (qs.length >= 4) { label = '\ud83c\udfb2 ' + theme; } else { qs = []; }
     }
-  }, 250);
+    if (!qs.length && theme) {
+      qs = inTerm.filter(function(q) { return sqUnitMatches(q.unit, theme); });
+      if (qs.length >= 4) { label = '\ud83c\udfb2 ' + theme; } else { qs = []; }
+    }
+    if (!qs.length) qs = inTerm;
+    if (!qs.length) qs = all.filter(function(q) { return q.type !== 'fill_blank'; });
+    if (!qs.length) { toast('No questions yet.'); show('home'); renderHome(); return; }
+    qs = shuffleArr(qs.slice()).slice(0, 10);
+    sqQuiz = {qs: qs, qi: 0, score: 0, unit: label, gradeId: gradeId, gradeName: gradeNames[gradeId] || gradeId.toUpperCase()};
+    sqSel = { gradeId: gradeId, gradeName: sqQuiz.gradeName, subject: sqSubject, term: termName, unit: null };
+    sqQuiz.term = termName;
+    show('sq_quiz');
+    renderSQQuestion();
+  });
 }
 function checkBookQuizLink() {
   var m = /^#sq=(english|science|math|social),(p[1-7]),([123])(?:,(.*))?$/.exec(location.hash || '');
@@ -161,6 +192,15 @@ function renderSQPick(gradeId, gradeName, keep) {
   var back = $('sqTermsBack'); if (back) back.parentNode.style.display = 'none';
   var c = $('sqTermList');
   c.innerHTML = '';
+  if (!sqLoaded(sqSubject, gradeId)) {
+    c.innerHTML = '<div class="sqhint">⏳ Loading questions…</div>';
+    var wantSubj = sqSubject;
+    sqLoadOne(wantSubj, gradeId, function() {
+      // still on the same page? then draw it now that the questions are here
+      if (!$('view-sq_terms').hidden && sqSubject === wantSubj) renderSQPick(gradeId, gradeName, keep);
+    });
+    return;
+  }
   var qs = sqData(gradeId);
   var byTerm = {};
   qs.forEach(function(q) {
@@ -253,13 +293,17 @@ function startSubjectQuiz(gradeId, gradeName, unit, typeFilter, term) {
 
 function renderSQQuestion() {
   var q = sqQuiz.qs[sqQuiz.qi];
+  // a new token per question: answer clicks and delayed "next" timers from an older
+  // question (or a quiz the child already left) are ignored
+  sqQuiz.tok = (sqQuiz.tok || 0) + 1;
+  sqQuiz.locked = false;
   // Topbar breadcrumb
   setTopCrumbs([
     {label: '🏠 Home', fn: function() { show('home'); renderHome(); }},
     {label: '📝 Quiz', fn: openQuizHub},
     {label: sqQuiz.gradeName, fn: function() { var g = GRADES.filter(function(x) { return x.id === sqQuiz.gradeId; })[0]; if (g) openQuizSubjects(g); else openQuizHub(); }},
     {label: sqInfo().icon + ' ' + sqInfo().name.replace(' Quiz', ''), fn: function() { renderSQPick(sqQuiz.gradeId, sqQuiz.gradeName, true); }},
-    {label: esc(sqQuiz.unit), fn: function() { renderSQPick(sqQuiz.gradeId, sqQuiz.gradeName, true); }},
+    {label: sqQuiz.unit, fn: function() { renderSQPick(sqQuiz.gradeId, sqQuiz.gradeName, true); }},
     {label: '❓ Quiz'}
   ]);
   $('sqQCount').textContent = 'Q' + (sqQuiz.qi + 1) + ' of ' + sqQuiz.qs.length;
@@ -271,15 +315,17 @@ function renderSQQuestion() {
   var area = $('sqQArea');
   area.innerHTML = '';
 
-  // Show image if present
+  // Show image if present (a missing picture is hidden, not shown as a broken icon)
   if (q.image) {
     var img = document.createElement('img');
-    img.src = 'images_quiz/' + q.image;
+    img.alt = '';
     img.style.maxWidth = '100%';
     img.style.maxHeight = '200px';
     img.style.borderRadius = '12px';
     img.style.display = 'block';
     img.style.margin = '0 auto 12px';
+    img.onerror = function() { img.style.display = 'none'; };
+    img.src = 'images_quiz/' + q.image;
     area.appendChild(img);
   }
 
@@ -303,7 +349,30 @@ function renderSQQuestion() {
     comprehension: renderSQ_Comprehension
   };
   var fn = renderers[q.type] || renderSQ_MCQ;
-  fn(q, area);
+  try {
+    fn(q, area);
+  } catch (e) {
+    // never leave the child on a blank screen: skip a question that cannot be drawn
+    var tok = sqQuiz.tok;
+    toast('Skipping a broken question…');
+    setTimeout(function() { if (sqQuiz && sqQuiz.tok === tok && !$('view-sq_quiz').hidden) sqNext(); }, 800);
+  }
+}
+
+/* Run fn after ms, but only if the child is still on the same question of this quiz. */
+function sqLater(fn, ms) {
+  var quizNow = sqQuiz, tok = sqQuiz ? sqQuiz.tok : 0;
+  setTimeout(function() {
+    if (sqQuiz !== quizNow || sqQuiz.tok !== tok) return;
+    if ($('view-sq_quiz').hidden) return;
+    fn();
+  }, ms);
+}
+/* Answer once per question: returns false when this question was already answered. */
+function sqLock() {
+  if (!sqQuiz || sqQuiz.locked) return false;
+  sqQuiz.locked = true;
+  return true;
 }
 
 function sqNext() {
@@ -312,6 +381,7 @@ function sqNext() {
     renderSQQuestion();
   } else {
     // Done
+    sqQuiz.tok = (sqQuiz.tok || 0) + 1;
     show('sq_result');
     $('sqResultScore').textContent = sqQuiz.score + ' / ' + sqQuiz.qs.length;
     var pct = Math.round(sqQuiz.score / sqQuiz.qs.length * 100);
@@ -327,69 +397,86 @@ function sqNext() {
 
 function sqCorrect() {
   sqQuiz.score++;
+  $('sqQScore').textContent = 'Score: ' + sqQuiz.score;
   playSfx('correct');
   toastMango('ok', 'Correct!');
-  setTimeout(sqNext, 1200);
+  sqLater(sqNext, 1200);
 }
 
-function sqWrong(correctAnswer) {
+function sqWrong(correctAnswer, delay) {
   playSfx('wrong');
   var msg = 'Try again!';
   if (correctAnswer) msg += ' Answer: ' + correctAnswer;
   toastMango('no', msg);
+  sqLater(sqNext, delay || 2000);
+}
+
+/* disable every button/input of the current question (after it is answered) */
+function sqFreeze(area) {
+  Array.prototype.forEach.call(area.querySelectorAll('button, input'), function(el) { el.disabled = true; });
 }
 
 // --- Type renderers ---
 
-function renderSQ_MCQ(q, area) {
+function sqQuestionText(q, area) {
   var p = document.createElement('p');
   p.className = 'quizq';
   p.textContent = q.question;
   area.appendChild(p);
-  var opts = shuffleArr(q.options.slice());
-  var answered = false;
+}
+function sqHintLine(text, area) {
+  var hint = document.createElement('p');
+  hint.className = 'muted';
+  hint.style.textAlign = 'center';
+  hint.textContent = text;
+  area.appendChild(hint);
+}
+function sqUnique(arr) {
+  var out = [];
+  arr.forEach(function(x) { if (out.indexOf(x) === -1) out.push(x); });
+  return out;
+}
+
+function renderSQ_MCQ(q, area) {
+  sqQuestionText(q, area);
+  var opts = shuffleArr(sqUnique(q.options));
   opts.forEach(function(opt) {
     var b = document.createElement('button');
     b.className = 'opt';
     b.textContent = opt;
     b.addEventListener('click', function() {
-      if (answered) return;
-      answered = true;
+      if (!sqLock()) return;
       if (opt === q.answer) {
         b.classList.add('correct');
         sqCorrect();
       } else {
         b.classList.add('wrong');
         sqWrong(q.answer);
-        setTimeout(sqNext, 2000);
       }
     });
     area.appendChild(b);
   });
 }
 
+/* "True"/"False" (also "Correct"/"Wrong", "Yes"/"No") -> true/false */
+function sqTruth(a) { return /^(true|correct|yes)$/i.test(String(a).trim()); }
+
 function renderSQ_TF(q, area) {
-  var p = document.createElement('p');
-  p.className = 'quizq';
-  p.textContent = q.question;
-  area.appendChild(p);
-  var answered = false;
+  sqQuestionText(q, area);
   ['True', 'False'].forEach(function(opt) {
     var b = document.createElement('button');
     b.className = 'opt';
     b.textContent = opt === 'True' ? '⭕ True' : '❌ False';
     b.addEventListener('click', function() {
-      if (answered) return;
-      answered = true;
-      var correct = (q.answer.toLowerCase() === 'true');
+      if (!sqLock()) return;
+      var correct = sqTruth(q.answer);
       var picked = (opt === 'True');
       if (picked === correct) {
         b.classList.add('correct');
         sqCorrect();
       } else {
         b.classList.add('wrong');
-        sqWrong(q.answer);
-        setTimeout(sqNext, 2000);
+        sqWrong(correct ? 'True' : 'False');
       }
     });
     area.appendChild(b);
@@ -397,15 +484,8 @@ function renderSQ_TF(q, area) {
 }
 
 function renderSQ_Matching(q, area) {
-  var p = document.createElement('p');
-  p.className = 'quizq';
-  p.textContent = q.question;
-  area.appendChild(p);
-  var hint = document.createElement('p');
-  hint.className = 'muted';
-  hint.style.textAlign = 'center';
-  hint.textContent = '👆 Tap one from left, then its match on right';
-  area.appendChild(hint);
+  sqQuestionText(q, area);
+  sqHintLine('👆 Tap one from left, then its match on right', area);
   // q.answer is {key: value}
   var pairs = Object.keys(q.answer).map(function(k) { return {k: k, v: q.answer[k]}; });
   var lefts = shuffleArr(pairs.map(function(x) { return x.k; }));
@@ -423,7 +503,7 @@ function renderSQ_Matching(q, area) {
     b.className = 'matchitem';
     b.textContent = k;
     b.addEventListener('click', function() {
-      if (b.classList.contains('done')) return;
+      if (sqQuiz.locked || b.classList.contains('done')) return;
       if (selLeft) selLeft.classList.remove('sel');
       selLeft = b;
       b.classList.add('sel');
@@ -435,7 +515,7 @@ function renderSQ_Matching(q, area) {
     b.className = 'matchitem';
     b.textContent = v;
     b.addEventListener('click', function() {
-      if (!selLeft || b.classList.contains('done')) return;
+      if (sqQuiz.locked || !selLeft || b.classList.contains('done')) return;
       var k = selLeft.textContent;
       if (q.answer[k] === v) {
         selLeft.classList.add('done');
@@ -443,11 +523,15 @@ function renderSQ_Matching(q, area) {
         selLeft.classList.remove('sel');
         selLeft = null;
         matched++;
-        playSfx('correct');
         if (matched === pairs.length) {
+          if (!sqLock()) return;
           sqQuiz.score++;
+          $('sqQScore').textContent = 'Score: ' + sqQuiz.score;
+          playSfx('correct');
           toast('✅ All matched!');
-          setTimeout(sqNext, 1200);
+          sqLater(sqNext, 1200);
+        } else {
+          playSfx('correct');
         }
       } else {
         playSfx('wrong');
@@ -463,35 +547,114 @@ function renderSQ_Matching(q, area) {
   area.appendChild(wrap);
 }
 
+/* ---------- fill in the blank: fair checking ----------
+   Small differences (capitals, full stop, extra spaces, curly apostrophes) are not
+   counted as mistakes. "a / b" and "a or b" accept either part; a part in brackets may
+   be left out ("(or b)" also accepts b). Long answers (sentences, "answers may vary") cannot be checked letter by
+   letter, so the child sees the model answer and says if theirs was right. */
+function sqNormAns(s) {
+  return String(s).toLowerCase()
+    .replace(/[‘’`]/g, "'")
+    .replace(/[“”"]/g, '')
+    .replace(/[^a-z0-9'%/.\- ]+/g, ' ')
+    .replace(/\s+/g, ' ').trim()
+    .replace(/[.\s]+$/, '');
+}
+function sqAnswerVariants(ans) {
+  var a = String(ans);
+  var out = [a, a.replace(/\([^)]*\)/g, ' ')];
+  a.split(/\s+\/\s+|\s+or\s+|;\s*/i).forEach(function(part) {
+    // only short choices ("north / northern"), not parts of a long sentence
+    if (part.trim() && sqNormAns(part).split(' ').length <= 3) { out.push(part); out.push(part.replace(/\([^)]*\)/g, ' ')); }
+  });
+  // "pupils (or learners)" -> "learners" is right too
+  var m = a.match(/\(\s*or\s+[^)]*\)/gi);
+  if (m) m.forEach(function(x) { out.push(x.replace(/^\(\s*or\s+/i, '').replace(/\)$/, '')); });
+  return sqUnique(out.map(sqNormAns).filter(function(x) { return x; }));
+}
+function sqFillMatches(val, ans) {
+  var v = sqNormAns(val);
+  if (!v) return false;
+  var vars = sqAnswerVariants(ans);
+  if (vars.indexOf(v) !== -1) return true;
+  // numeric tolerance: "20" = "20.0" for math
+  var vn = parseFloat(v), an = parseFloat(sqNormAns(ans));
+  if (/^-?[\d.]+$/.test(v) && !isNaN(vn) && !isNaN(an) && Math.abs(vn - an) < 1e-9) return true;
+  // the same words without little words like "a", "the"
+  var strip = function(s) { return s.replace(/\b(a|an|the)\b/g, ' ').replace(/\s+/g, ' ').trim(); };
+  return vars.some(function(x) { return strip(x) && strip(x) === strip(v); });
+}
+/* answers a computer cannot fairly check word for word */
+function sqNeedsSelfCheck(ans) {
+  var a = String(ans);
+  if (/vary|e\.g\.|for example|any (one|two|three)/i.test(a)) return true;
+  var words = sqNormAns(a.replace(/\([^)]*\)/g, ' ')).split(' ').filter(function(x) { return x; });
+  return words.length > 3;
+}
+
 function renderSQ_FillBlank(q, area) {
-  var p = document.createElement('p');
-  p.className = 'quizq';
-  p.textContent = q.question;
-  area.appendChild(p);
+  sqQuestionText(q, area);
   var input = document.createElement('input');
   input.type = 'text';
   input.className = 'spellinput';
   input.placeholder = 'Type your answer';
+  input.autocomplete = 'off';
   area.appendChild(input);
   var btn = document.createElement('button');
   btn.className = 'bigbtn green';
   btn.textContent = 'Check ✓';
+  var selfCheck = sqNeedsSelfCheck(q.answer);
   btn.addEventListener('click', function() {
-    var val = input.value.trim().toLowerCase();
-    var ans = String(q.answer).trim().toLowerCase();
-    var ok = (val === ans);
-    if (!ok) {
-      // numeric tolerance: "20" = "20.0" for math
-      var vn = parseFloat(val), an = parseFloat(ans);
-      if (!isNaN(vn) && !isNaN(an) && String(vn) === String(an)) ok = true;
-      else if (!isNaN(vn) && !isNaN(an) && Math.abs(vn - an) < 1e-9) ok = true;
-    }
-    if (ok) {
+    if (sqQuiz.locked) return;
+    var val = input.value.trim();
+    if (!val && !selfCheck) { toast('Type your answer first!'); return; }
+    if (val && sqFillMatches(val, q.answer)) {
+      if (!sqLock()) return;
+      sqFreeze(area);
       sqCorrect();
-    } else {
-      sqWrong(q.answer);
-      setTimeout(sqNext, 2000);
+      return;
     }
+    if (!selfCheck) {
+      if (!sqLock()) return;
+      sqFreeze(area);
+      sqWrong(q.answer);
+      return;
+    }
+    // long answer: show the model answer, the child decides
+    if (!sqLock()) return;
+    sqFreeze(area);
+    var box = document.createElement('div');
+    box.className = 'passage';
+    box.style.textAlign = 'left';
+    box.textContent = '📘 Answer: ' + q.answer;
+    area.appendChild(box);
+    var ask = document.createElement('p');
+    ask.className = 'muted';
+    ask.style.textAlign = 'center';
+    ask.textContent = val ? 'Is your answer the same as this?' : 'Did you know this answer?';
+    area.appendChild(ask);
+    var row = document.createElement('div');
+    row.style.display = 'flex'; row.style.gap = '10px'; row.style.justifyContent = 'center'; row.style.flexWrap = 'wrap';
+    var yes = document.createElement('button');
+    yes.className = 'bigbtn green';
+    yes.textContent = '✓ Yes, I was right';
+    var no = document.createElement('button');
+    no.className = 'bigbtn orange';
+    no.textContent = '✗ No, not yet';
+    var decided = false;
+    yes.addEventListener('click', function() {
+      if (decided) return; decided = true; yes.disabled = no.disabled = true;
+      sqCorrect();
+    });
+    no.addEventListener('click', function() {
+      if (decided) return; decided = true; yes.disabled = no.disabled = true;
+      playSfx('wrong');
+      toastMango('no', 'Good try! Read the answer once more.');
+      sqLater(sqNext, 1500);
+    });
+    row.appendChild(yes); row.appendChild(no);
+    area.appendChild(row);
+    try { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
   });
   area.appendChild(btn);
   input.addEventListener('keydown', function(e) {
@@ -500,18 +663,11 @@ function renderSQ_FillBlank(q, area) {
 }
 
 function renderSQ_Sequencing(q, area) {
-  var p = document.createElement('p');
-  p.className = 'quizq';
-  p.textContent = q.question;
-  area.appendChild(p);
-  var hint = document.createElement('p');
-  hint.className = 'muted';
-  hint.style.textAlign = 'center';
-  hint.textContent = '👆 Tap words in order';
-  area.appendChild(hint);
-  // q.answer is ordered array
+  sqQuestionText(q, area);
+  sqHintLine('👆 Tap words in order', area);
+  // q.answer is ordered array. Tiles are tracked as elements (not by text),
+  // so a word that appears twice can still be moved back correctly.
   var items = shuffleArr(q.answer.slice());
-  var selected = [];
   var bank = document.createElement('div');
   bank.className = 'listenbank';
   var ansArea = document.createElement('div');
@@ -525,15 +681,9 @@ function renderSQ_Sequencing(q, area) {
     b.className = 'listentile';
     b.textContent = item;
     b.addEventListener('click', function() {
-      if (b.parentNode === bank) {
-        bank.removeChild(b);
-        ansArea.appendChild(b);
-        selected.push(item);
-      } else {
-        ansArea.removeChild(b);
-        bank.appendChild(b);
-        selected = selected.filter(function(x) { return x !== item; });
-      }
+      if (sqQuiz.locked) return;
+      if (b.parentNode === bank) ansArea.appendChild(b);
+      else bank.appendChild(b);
     });
     bank.appendChild(b);
   });
@@ -543,29 +693,29 @@ function renderSQ_Sequencing(q, area) {
   btn.className = 'bigbtn green';
   btn.textContent = 'Check ✓';
   btn.addEventListener('click', function() {
+    if (sqQuiz.locked) return;
+    var selected = Array.prototype.map.call(ansArea.children, function(t) { return t.textContent; });
+    if (!selected.length) { toast('Tap the words first!'); return; }
+    if (!sqLock()) return;
+    sqFreeze(area);
     var correct = selected.length === q.answer.length &&
-      selected.every(function(v, i) { return v === q.answer[i]; });
+      selected.every(function(v, i) { return v === String(q.answer[i]); });
     if (correct) {
       sqCorrect();
     } else {
-      sqWrong(q.answer.join(' → '));
-      setTimeout(sqNext, 2500);
+      sqWrong(q.answer.join(' → '), 2500);
     }
   });
   area.appendChild(btn);
 }
 
 function renderSQ_Categorization(q, area) {
-  var p = document.createElement('p');
-  p.className = 'quizq';
-  p.textContent = q.question;
-  area.appendChild(p);
-  // q.answer is {cat1: [items], cat2: [items]}, q.options is all items
+  sqQuestionText(q, area);
+  // q.answer is {cat1: [items], cat2: [items]}, q.options is all items (may add distractors).
+  // Every answer item is always offered, even when q.options forgot some of them.
   var cats = Object.keys(q.answer);
-  // Guard: a categorization entry missing options used to brick the quiz
-  // (null.slice() threw after the question text rendered). Fall back to the
-  // flattened answer groups so it still renders.
-  var catOpts = (q.options && q.options.length) ? q.options : Object.keys(q.answer).reduce(function(a, k) { return a.concat(q.answer[k]); }, []);
+  var answerItems = cats.reduce(function(a, k) { return a.concat(q.answer[k]); }, []);
+  var catOpts = sqUnique(((Array.isArray(q.options) && q.options.length) ? q.options : []).concat(answerItems));
   var items = shuffleArr(catOpts.slice());
   var assignments = {}; // item -> category
   var catDivs = {};
@@ -592,6 +742,7 @@ function renderSQ_Categorization(q, area) {
     b.className = 'listentile';
     b.textContent = item;
     b.addEventListener('click', function() {
+      if (sqQuiz.locked) return;
       if (selItem) selItem.classList.remove('sel');
       selItem = b;
       b.classList.add('sel');
@@ -599,79 +750,67 @@ function renderSQ_Categorization(q, area) {
     bank.appendChild(b);
   });
   area.appendChild(bank);
-  // Click category to assign selected item
+  // Tap a group box to put the selected item in it (the whole box is the target)
   cats.forEach(function(cat) {
-    catDivs[cat].parentNode.addEventListener('click', function(e) {
-      if (selItem && e.target.closest('.catlist')) {
-        var item = selItem.textContent;
-        // Remove from previous
-        Object.keys(assignments).forEach(function(k) {
-          if (assignments[k] === item) delete assignments[k];
-        });
-        // Actually store per item
-        selItem.style.display = 'none';
-        var chip = document.createElement('span');
-        chip.className = 'catchip';
-        chip.textContent = item;
-        chip.addEventListener('click', function(ev) {
-          ev.stopPropagation();
-          delete assignments[item];
-          selItem.style.display = '';
-          chip.remove();
-        });
-        catDivs[cat].appendChild(chip);
-        assignments[item] = cat;
-        selItem.classList.remove('sel');
-        selItem = null;
-      }
+    catDivs[cat].parentNode.addEventListener('click', function() {
+      if (sqQuiz.locked || !selItem) return;
+      var tile = selItem;          // keep this tile for the chip's "take back"
+      var item = tile.textContent;
+      tile.style.display = 'none';
+      tile.classList.remove('sel');
+      selItem = null;
+      var chip = document.createElement('span');
+      chip.className = 'catchip';
+      chip.textContent = item;
+      chip.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        if (sqQuiz.locked) return;
+        delete assignments[item];
+        tile.style.display = '';   // the item goes back to the word bank
+        chip.remove();
+      });
+      catDivs[cat].appendChild(chip);
+      assignments[item] = cat;
     });
   });
   var btn = document.createElement('button');
   btn.className = 'bigbtn green';
   btn.textContent = 'Check ✓';
   btn.addEventListener('click', function() {
+    if (sqQuiz.locked) return;
+    if (!Object.keys(assignments).length) { toast('Sort the words first!'); return; }
+    if (!sqLock()) return;
+    sqFreeze(area);
     var correct = true;
     cats.forEach(function(cat) {
-      var expected = q.answer[cat] || [];
-      expected.forEach(function(item) {
+      (q.answer[cat] || []).forEach(function(item) {
         if (assignments[item] !== cat) correct = false;
       });
     });
-    // Also check no extra assignments
+    // no distractor may be put in a group
     Object.keys(assignments).forEach(function(item) {
-      var found = false;
-      cats.forEach(function(cat) {
-        if ((q.answer[cat] || []).indexOf(item) !== -1 && assignments[item] === cat) found = true;
-      });
-      if (!found) correct = false;
+      if ((q.answer[assignments[item]] || []).indexOf(item) === -1) correct = false;
     });
     if (correct) {
       sqCorrect();
     } else {
-      sqWrong('Check the categories');
-      setTimeout(sqNext, 2500);
+      sqWrong(cats.map(function(c) { return c + ': ' + q.answer[c].join(', '); }).join(' | '), 3500);
     }
   });
   area.appendChild(btn);
 }
 
 function renderSQ_MultiSelect(q, area) {
-  var p = document.createElement('p');
-  p.className = 'quizq';
-  p.textContent = q.question;
-  area.appendChild(p);
-  var hint = document.createElement('p');
-  hint.className = 'muted';
-  hint.style.textAlign = 'center';
-  hint.textContent = '👆 Tap all correct answers, then Check';
-  area.appendChild(hint);
-  var opts = shuffleArr(q.options.slice());
+  sqQuestionText(q, area);
+  sqHintLine('👆 Tap all correct answers, then Check', area);
+  var opts = shuffleArr(sqUnique(q.options));
   var selected = {};
   opts.forEach(function(opt) {
     var b = document.createElement('button');
     b.className = 'opt';
     b.textContent = opt;
     b.addEventListener('click', function() {
+      if (sqQuiz.locked) return;
       if (selected[opt]) {
         delete selected[opt];
         b.classList.remove('sel');
@@ -686,15 +825,18 @@ function renderSQ_MultiSelect(q, area) {
   btn.className = 'bigbtn green';
   btn.textContent = 'Check ✓';
   btn.addEventListener('click', function() {
+    if (sqQuiz.locked) return;
     var picked = Object.keys(selected).sort();
-    var correct = q.answer.slice().sort();
+    if (!picked.length) { toast('Tap your answers first!'); return; }
+    if (!sqLock()) return;
+    sqFreeze(area);
+    var correct = sqUnique(q.answer).sort();
     var isCorrect = picked.length === correct.length &&
       picked.every(function(v, i) { return v === correct[i]; });
     if (isCorrect) {
       sqCorrect();
     } else {
-      sqWrong(correct.join(', '));
-      setTimeout(sqNext, 2500);
+      sqWrong(correct.join(', '), 2500);
     }
   });
   area.appendChild(btn);
@@ -704,7 +846,7 @@ function renderSQ_Comprehension(q, area) {
   // Comprehension uses MC/TF/FillBlank formats underneath; dispatch by structure
   if (q.options && q.options.length) {
     renderSQ_MCQ(q, area);
-  } else if (String(q.answer).toLowerCase() === 'true' || String(q.answer).toLowerCase() === 'false') {
+  } else if (/^(true|false)$/i.test(String(q.answer).trim())) {
     renderSQ_TF(q, area);
   } else {
     renderSQ_FillBlank(q, area);

@@ -48,6 +48,27 @@ and measured tap targets, contrast and data coverage. Guidance/help text stays i
 
 ## 2. Work log
 
+### 2026-12-10 — full code review: bug fixes, quiz data repair, server hardening (branch `claude/kind-galileo-cjbog0`)
+| # | Change | Files |
+|---|---|---|
+| 1 | **Subject quiz: each question can be answered only once.** Tapping Check 3× used to add 3 points and skip 2 questions (score could pass 10/10). All types now lock after the answer; "next question" timers are ignored once the child has left the quiz. | `js/subject_quiz.js` |
+| 2 | **Quiz data repaired**: 48 P1 Science questions had options/hint/explanation shifted one field (Multi Select showed a blank screen); 17 Matching answers stored as lists or "A - b; C - d" text → `{A: b}`; 24 one-item "matching" questions with options → multiple choice; 2 answers differing from their option only by capitals; 4 True/False answers "Correct/Wrong" → "True/False"; 9 duplicate options removed. The app also skips any question whose data cannot be answered instead of breaking. | `data/quiz_*.json` (13 files), `js/subject_quiz.js` |
+| 3 | **Sorting**: tapping a placed word takes it back to the word bank (used to throw an error and lose the word). Every answer word is offered even if `options` forgot it. **Sequencing**: tiles are tracked as tiles, so repeated words can be moved back. | `js/subject_quiz.js` |
+| 4 | **Fill in the blank — fair checking**: capitals, full stop, spaces, curly apostrophes, "a/the" don't count; "x / y" and "x or y" accept either. Long answers (more than 3 words, "answers may vary" — 6,219 of 16,297) show the model answer and the child taps "Yes, I was right" / "No, not yet". | `js/subject_quiz.js` |
+| 5 | **Quiz files load only when needed**: one class + subject at a time (was all 56 files, 19 MB, at every start). "⏳ Loading questions…" while it arrives. Missing quiz pictures (`images_quiz/` is not in the repo) are hidden instead of a broken icon. | `js/subject_quiz.js`, `js/common.js` |
+| 6 | **Listening quiz**: sentences with a repeated word ("the … the") are checked by the words, so swapping the two is right (2,094 sentences). **Sentence quiz** only uses words that really get blanked out (782 example sentences like "I got a bag" for *get* had no blank). Leaving the quiz during the short wait no longer brings back the next question/result. Skip after a right answer no longer skips two. | `js/quiz.js` |
+| 7 | **Oxford Level 20 was broken** (flashcards/quiz crashed): `packs.json` said words 6726–7089 but there are 7,088 words → 6726–7088, 362 words. Packs are also clamped to the word list in code. Home tile shows the real word count. | `data/packs.json`, `js/data.js`, `js/common.js`, `js/home.js` |
+| 8 | **"I know it" progress saved by word, not by position** (`wsp_mw_<id>`). Old saves (`wsp_master_<id>`) are converted automatically the first time; adding/reordering words no longer moves children's progress onto other words. | `js/common.js` |
+| 9 | **"Loading words…"** instead of "Could not load words" while Oxford/Class Word data is still downloading; the page draws itself when it arrives. | `js/data.js`, `js/home.js` |
+| 10 | **Topbar ⛶ Full stays on** when moving between pages (closing the story book used to exit full screen on every page change). | `js/storybook.js` |
+| 11 | **Windows app (file://)**: no "You're offline" banner; Ask Mango and 🐛 report buttons hidden (no server there). Stories no longer download the unused `bible.json`. | `js/common.js`, `js/ai_explain.js`, `js/feedback.js`, `js/reader.js` |
+| 12 | **feedback.php**: quiz 🐛 reports were always refused (they have no `word`) — now saved. Reports go to `feedback_data.php` (first line blocks web access) instead of the public `feedback.json`, which is moved in and deleted on first use. Input is type- and size-checked. **Read reports over FTP: skip the first line, one JSON report per line.** | `feedback.php`, `.gitignore` |
+| 13 | **ai_explain.php rate limit**: 20 questions / 10 min and 150 / day per visitor (IP hash), 3000 / day for the whole site, so the NVIDIA key cannot be drained. Quiz-question text limit 2000 → 1000 chars. | `ai_explain.php`, `.gitignore` |
+
+Cache-bust: `?v=` bumped for changed JS; `packs.json?v=2`, `quiz_*.json?v=2`.
+Checked: Playwright (Chromium) — website served from the repo and Windows file:// mode: 25 scripted checks (each bug above reproduced before / passing after), no page errors; PHP 8 built-in server for both PHP files (feedback save/refuse/protect, rate-limit after 20 requests).
+Not fixable in code: `images_quiz/` (3,074 quiz pictures) and `bible/biblestory.html` (offline Bible) are not in this repo; the Windows app must start Edge/Chrome with `--allow-file-access-from-files` or no data loads.
+
 ### 2026-12-04 — dialogue-question audio plays on reveal (merged to `main`)
 - Bug: with Listen ON, a revealed dialogue question played nothing (browser live-check 2026-12-04). Root cause: in flowNext()'s question branch the choicebox was appended but autoPlayNew() was never called (it runs only from toggleListen() and addText() for narration). The question/option audio files existed; the player just never played them.
 - Fix (32 teacher files, one line each): after the choicebox append, `if(narrOn){var s=segs();playFrom(s,s.length-1-blk.opts.length)}` — plays the question first, then the options in order. Listen OFF stays silent; tapping an option still plays its follow-up narration.
