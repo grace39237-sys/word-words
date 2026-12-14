@@ -53,15 +53,21 @@ function renderHome() {
   var list = $('subjectList');
   list.innerHTML = '';
   SUBJECTS.forEach(function (s) {
-    list.appendChild(subjectTile(s, function () {
+    var tile = subjectTile(s, function () {
       if (s.id === 'plus') openOxford();
       else if (s.id === 'studybooks') { show('books'); renderBooks(); }
       else if (s.id === 'classword') openClassWord();
       else if (s.id === 'quizhub') openQuizHub();
       else if (s.id === 'stories') { show('stories'); renderStories(); }
       else if (s.id === 'bible') { location.href = (location.protocol === 'file:') ? 'bible/biblestory.html' : '/bible/biblestory.php'; }
+      else if (s.id === 'library') { window.open('https://changwon79-max.github.io/library/', '_blank'); }
       else renderGrades(s);
-    }));
+    });
+    if (s.id === 'library') {
+      tile.id = 'libraryTile';
+      tile.style.display = navigator.onLine ? '' : 'none';
+    }
+    list.appendChild(tile);
   });
   updateHero();
 }

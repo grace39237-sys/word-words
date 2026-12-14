@@ -14,7 +14,8 @@ var SUBJECTS = [
   { id: 'studybooks', name: 'Study Books', icon: '📖', tone: 'peach', desc: 'Read and learn' },
   { id: 'quizhub', name: 'Quiz', icon: '📝', tone: 'pink', desc: 'P1–P7 · 4 subjects' },
   { id: 'stories', name: 'Stories', icon: '🦊', tone: 'sun', desc: "Aesop's fables" },
-  { id: 'bible', name: 'Bible', icon: '✝️', tone: 'lilac', desc: '39 stories' }
+  { id: 'bible', name: 'Bible', icon: '✝️', tone: 'lilac', desc: '39 stories' },
+  { id: 'library', name: 'Library', icon: '📕', tone: 'sky', desc: 'Story books' }
 ];
 /* The four subject quizzes now live inside the Quiz tile on the home screen. */
 var QUIZ_SUBJECTS = [
@@ -200,6 +201,13 @@ function goBack() {
 function updateOfflineBar() {
   // the Windows app (file://) has everything on the computer: no warning there
   $('offlinebar').hidden = navigator.onLine || location.protocol === 'file:';
+  // Mango + problem reports need the server (forwarded to the live site when
+  // online by the app's preload.js), so hide those buttons only while the
+  // device has no network; they reappear when back online.
+  var fb = $('btnFeedback'); if (fb) fb.hidden = !navigator.onLine;
+  var qfb = $('sqFeedbackBtn'); if (qfb) qfb.hidden = !navigator.onLine;
+  // the Library card links out to the library site, so it needs the network too
+  var lt = $('libraryTile'); if (lt) lt.style.display = navigator.onLine ? '' : 'none';
 }
 
 /* ---------- audio ---------- */

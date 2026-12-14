@@ -197,7 +197,7 @@
   function placeBar() {
     if (!bar) return;
     var view = visibleView();
-    if (!view) {
+    if (!view || !navigator.onLine) {
       bar.style.display = 'none';
       if (panelOpen) closePanel();
       lastView = '';
@@ -373,8 +373,6 @@
   }
 
   function init() {
-    // the Windows app (file://) has no server, so Mango cannot answer there: no button
-    if (location.protocol === 'file:') return;
     try {
       injectStyles();
       buildUI();
